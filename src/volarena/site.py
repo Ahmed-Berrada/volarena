@@ -196,7 +196,7 @@ def chart(scores: pd.DataFrame, rows: pd.DataFrame, asset: str, horizon: str) ->
     The SVG stretches to its box (lines keep their pixel width); tick labels and the
     legend are HTML, so text stays legible at any width.
     """
-    models = list(rows["model"])
+    models = list(dict.fromkeys(rows["model"]))
     bench = benchmark(horizon)
     g = scores[(scores["asset"] == asset) & (scores["horizon"] == horizon)]
     wide = g[g["status"] == "ok"].pivot_table(index="window_start", columns="model", values="qlike")
@@ -364,7 +364,7 @@ border:1px solid currentColor;line-height:1.4}
 margin:.2rem 0 0}
 .counts b{color:var(--ink);font-weight:600}
 .chart{margin:1.1rem 0 0}.chart figcaption{font-size:.85rem;color:var(--mute);margin-bottom:.4rem}
-.plot{position:relative;height:200px;margin-left:3.2rem}
+.plot{position:relative;height:200px;margin:.9rem 0 0 3.2rem}
 .plot svg{display:block;width:100%;height:100%;overflow:visible}
 .grid{stroke:var(--soft);stroke-width:1}
 .ln{fill:none;stroke-width:1.6;stroke-linejoin:round}.ln.bench{stroke:var(--bench);stroke-width:2.8}
@@ -389,7 +389,8 @@ list-style:none;padding:0;margin:.75rem 0}
 footer{margin-top:4rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;
 color:var(--mute)}
 @media (max-width:40rem){main{padding-top:1.75rem}th,td{padding:.4rem .45rem}
-.facts div{padding:.6rem .75rem .6rem 0}}
+.facts div{padding:.6rem .75rem .6rem 0}
+.sm-hide{display:none}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 """
 
@@ -490,7 +491,7 @@ def _upcoming_html(groups: list[dict], now: pd.Timestamp) -> str:
         models = sorted(g["family"], key=lambda m: (_FAM_ORDER.get(g["family"][m], 9), m))
         assets = [a for a in ASSET_NAMES if any((m, a) in g["values"] for m in models)]
         rows = "".join(
-            f"<tr><td class='l'>{esc(m)}</td><td class='l'>{_family(g['family'][m])}</td>"
+            f"<tr><td class='l'>{esc(m)}</td><td class='l sm-hide'>{_family(g['family'][m])}</td>"
             + "".join(f"<td>{_fmt(g['values'].get((m, a)), '.1f')}</td>" for a in assets)
             + "</tr>"
             for m in models
@@ -507,7 +508,8 @@ def _upcoming_html(groups: list[dict], now: pd.Timestamp) -> str:
             f"<li class='mute'>ledger entry {esc(seqs)}</li></ol>"
             "<div class='wrap' tabindex='0' role='region' "
             f"aria-label='Forecasts for the {esc(hz)} window'><table>"
-            "<thead><tr><th class='l' scope='col'>Model</th><th class='l' scope='col'>Family</th>"
+            "<thead><tr><th class='l' scope='col'>Model</th>"
+            "<th class='l sm-hide' scope='col'>Family</th>"
             + "".join(f"<th scope='col'>{esc(a)} vol %</th>" for a in assets)
             + f"</tr></thead><tbody>{rows}</tbody></table></div></section>"
         )
@@ -524,25 +526,41 @@ _FAM_ORDER = {
 }
 
 
+# Below this many common windows a ranking is noise: ranks, ratios and p-values are hidden
+# and the table is labelled "too early" (one window can give a ratio of 30,000).
+MIN_RANK_N = {"1h": 24, "1d": 7, "1w": 4}
+
+
 def _board_table(rows: pd.DataFrame, asset: str, horizon: str) -> str:
     bench = benchmark(horizon)
+    early = int(rows["n"].iloc[0]) < MIN_RANK_N.get(horizon, 1)
     body = []
     for _, r in rows.iterrows():
         is_b = r["model"] == bench
-        p = "–" if is_b else _fmt(r["vs_har_p"], ".3f")
+        p = "–" if is_b or early else _fmt(r["vs_har_p"], ".3f")
+        rank = "–" if early else str(int(r["rank"]))
+        ratio = "–" if early else _fmt(r["ratio"], ".3f")
         body.append(
-            f"<tr{' class=is-bench' if is_b else ''}><td>{int(r['rank'])}</td>"
+            f"<tr{' class=is-bench' if is_b else ''}><td>{rank}</td>"
             f"<td class='l'>{esc(r['model'])}"
             f"{'<span class=btag>benchmark</span>' if is_b else ''}</td>"
-            f"<td class='l'>{_family(r['family'])}</td><td>{int(r['n'])}</td>"
-            f"<td>{r['qlike']:.4f}</td><td>{_fmt(r['ratio'], '.3f')}</td><td>{p}</td>"
+            f"<td class='l sm-hide'>{_family(r['family'])}</td><td>{int(r['n'])}</td>"
+            f"<td>{r['qlike']:.4f}</td><td>{ratio}</td><td>{p}</td>"
             f"<td>{_fmt(r['provisional'] * 100, '.0f')}%</td></tr>"
         )
-    return (
+    warn = (
+        f"<p class='counts'><strong>Too early to rank:</strong> {int(rows['n'].iloc[0])} "
+        f"common window(s), fewer than {MIN_RANK_N.get(horizon, 1)}. Losses are shown for "
+        "transparency; ranks, ratios and p-values appear once the sample is large enough.</p>"
+        if early
+        else ""
+    )
+    return warn + (
         "<div class='wrap' tabindex='0' role='region' "
         f"aria-label='{esc(asset)} · {esc(horizon)} leaderboard'><table>"
         "<thead><tr><th scope='col'>#</th><th class='l' scope='col'>Model</th>"
-        "<th class='l' scope='col'>Family</th><th scope='col'>n</th><th scope='col'>QLIKE</th>"
+        "<th class='l sm-hide' scope='col'>Family</th><th scope='col'>n</th>"
+        "<th scope='col'>QLIKE</th>"
         "<th scope='col'>vs bench</th><th scope='col'>DM p</th>"
         "<th scope='col'>Provisional</th></tr></thead>"
         f"<tbody>{''.join(body)}</tbody></table></div>"
@@ -592,10 +610,10 @@ def _boards_html(scores: pd.DataFrame, lb: pd.DataFrame, records: list[dict]) ->
             unranked = sorted(all_models - set(rows["model"]))
             counts = (
                 "<p class='counts'>"
-                f"<span><b>{int(rows['n'].iloc[0])}</b> common windows</span>"
+                f"<span><b>{int(rows['n'].iloc[0])}</b> common windows.</span>"
+                "<span>All forecasts scored so far:</span>"
                 f"<span><b>{c['ok']}</b> ok</span><span><b>{c['unproven']}</b> unproven</span>"
-                f"<span><b>{c['void']}</b> void</span><span><b>{c['late']}</b> late</span>"
-                "<span>forecast scores, all models</span></p>"
+                f"<span><b>{c['void']}</b> void</span><span><b>{c['late']}</b> late</span></p>"
             )
             note = (
                 f"<p class='counts'>Not ranked yet (under 80 % of windows): "
