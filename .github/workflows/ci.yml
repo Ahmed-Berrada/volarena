@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "7 6 * * *" # daily watchdog
+  workflow_dispatch:
+
+jobs:
+  test:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run ruff check src tests
+      - run: uv run pytest -q
+
+  integrity:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history: the timing check reads commit dates
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - name: Hash chain and batch hashes
+        run: uv run volarena verify
+      - name: Every batch was committed before its first window opened
+        run: uv run volarena verify-timing
+      - name: Watchdog - the live job issued a forecast in the last 3 hours
+        if: github.event_name == 'schedule'
+        run: uv run volarena watchdog --max-age-hours 3

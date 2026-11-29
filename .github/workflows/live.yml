@@ -1,0 +1,59 @@
+# The live benchmark. Runs twice an hour; every step is idempotent (see src/volarena/live.py).
+# A forecast is valid only if the commit that contains it is pushed before its window opens.
+name: live
+
+on:
+  schedule:
+    - cron: "20,45 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: live
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Update data, issue forecasts, score closed windows, build the site
+        run: uv run volarena run || echo "DATA_FAILED=1" >> "$GITHUB_ENV"
+      - name: Verify the ledger before publishing
+        run: uv run volarena verify
+      - name: Commit and push
+        run: |
+          git config user.name "volarena-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data live site
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -q -m "live: $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3 4; do
+            git push && exit 0
+            sleep $((i * 5)); git pull --rebase -q
+          done
+          exit 1
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Fail loudly if the data source failed (GitHub e-mails the workflow owner)
+        if: env.DATA_FAILED == '1'
+        run: exit 1
+
+  deploy:
+    needs: run
+    if: always() && needs.run.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4
