@@ -4,6 +4,7 @@
 name: live
 
 on:
+  # Three chances per 1h window (ADR-004); an external trigger is planned (ADR-007c).
   schedule:
     - cron: "8,23,38 * * * *"
   workflow_dispatch:
