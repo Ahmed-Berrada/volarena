@@ -220,6 +220,9 @@ External submissions are deferred indefinitely (ADR-016).
 | Date | Change | Reason |
 |---|---|---|
 | 2026-11-29 | v1.0 frozen at go-live | Genesis ledger entry |
+| 2026-11-29 | **A1.** A Sigstore attestation (`actions/attest-build-provenance`, Rekor) of `live/ledger.jsonl` and the day's forecast files runs on every publishing run before the push. A daily OpenTimestamps anchor of the ledger head (`live/ots/<date>.txt` + `.ots`) runs in the first run at 03 UTC. The validity rule (§ 5) is unchanged: RFC 3161 tokens decide. The two new proofs are additional evidence | ADR-007b/d (P1). Strengthens the proof of timing; affects no forecast |
+| 2026-11-29 | **A2.** Model `dvol@1` (family `implied`, Deribit DVOL; BTC and ETH only) enters the live benchmark from its first issued window. F = (DVOL/100)² · H/8760, using the last print known at or before S − 1 h; no forecast if that print is older than 3 h. The DVOL series is fetched into a temporary directory and never published | ADR-014. Market benchmark for extension C. Not a TSFM, so the H1 family is unchanged |
+| 2026-11-29 | **A3.** A self-stopping `keeper` workflow dispatches `live` at the issuance slots while GitHub's native schedule does not fire | Operational. Runs are idempotent |
 
 ## 9. Data terms
 

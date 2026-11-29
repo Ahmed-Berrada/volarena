@@ -189,3 +189,4 @@ detectable with this sample", not as "no difference"; H1e is the test of "no dif
 | Date | Change | Reason |
 |---|---|---|
 | 2026-11-29 | v1.0 frozen at go-live | Genesis ledger entry |
+| 2026-11-29 | **A2.** `dvol@1` (Deribit implied volatility, BTC and ETH) is added as a market benchmark. It is reported in every table and in the MCS. It is not part of the H1 family. Its BT/PR evaluation uses Deribit history from 2021-03-24 | Extension C (DECISIONS § 1, ADR-014) |

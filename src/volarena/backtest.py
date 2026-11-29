@@ -35,7 +35,13 @@ def run(
     """
     starts = horizon.starts(start, end)[::step]
     starts = starts[starts - pd.Timedelta(hours=2) >= full.index[0]]
-    models = [m for m in models if horizon in m.horizons]
+    asset = full.attrs.get("asset")
+    models = [
+        m
+        for m in models
+        if horizon in m.horizons
+        and (getattr(m, "assets", None) is None or asset is None or asset in m.assets)
+    ]
     batched = [m for m in models if getattr(m, "batched", False)]
     rows: list[tuple] = []
     states: dict[str, object] = {}

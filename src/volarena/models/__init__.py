@@ -7,6 +7,7 @@ import os
 
 from volarena.models.base import Model
 from volarena.models.classic import Ewma, Garch, Har, RandomWalk
+from volarena.models.dvol import Dvol
 
 
 def baseline_models() -> list[Model]:
@@ -22,8 +23,13 @@ def baseline_models() -> list[Model]:
     ]
 
 
+def market_models() -> list[Model]:
+    """Implied-volatility benchmarks (ADR-014): Deribit DVOL, BTC and ETH only."""
+    return [Dvol()]
+
+
 def all_models() -> list[Model]:
-    models = baseline_models()
+    models = baseline_models() + market_models()
     try:  # TSFMs are an optional dependency group (uv sync --group tsfm)
         from volarena.models.tsfm import tsfm_models
 

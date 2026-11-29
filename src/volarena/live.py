@@ -85,6 +85,14 @@ def update(now: pd.Timestamp, data_dir: Path = config.DATA_DIR) -> dict[str, int
         except Exception as exc:
             log.error("update %s failed: %r", a.name, exc)
             out[a.name] = f"error: {exc!r}"
+    # Implied-volatility inputs (dvol model). A failure here only affects that model.
+    from volarena.data import deribit
+
+    for cur in ("BTC", "ETH"):
+        try:
+            deribit.upsert(cur, deribit.recent(cur, hours=72, now=now))
+        except Exception as exc:
+            log.warning("DVOL %s update failed: %r", cur, exc)
     return out
 
 
@@ -212,7 +220,9 @@ def fit_view(full: pd.DataFrame, window_start: pd.Timestamp) -> pd.DataFrame:
 
 
 def predict_view(full: pd.DataFrame, window_start: pd.Timestamp) -> pd.DataFrame:
-    return information_set(full, window_start).iloc[-PREDICT_ROWS:]
+    view = information_set(full, window_start).iloc[-PREDICT_ROWS:]
+    view.attrs = dict(full.attrs)  # carries "asset" for models that need it (dvol)
+    return view
 
 
 def forecast_window(
@@ -258,6 +268,7 @@ def issue(
         except FileNotFoundError as exc:
             errors.append(f"{a.name}: {exc}")
             continue
+        full.attrs["asset"] = a.name
         for w in windows:
             try:
                 hist = predict_view(full, w.start)
@@ -271,6 +282,8 @@ def issue(
             batched = [m for m in models if getattr(m, "batched", False)]
             for m in models:
                 if w.horizon not in m.horizons:
+                    continue
+                if getattr(m, "assets", None) is not None and a.name not in m.assets:
                     continue
                 base = {
                     "model": m.id,

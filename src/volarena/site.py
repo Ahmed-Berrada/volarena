@@ -1,4 +1,8 @@
-"""Static leaderboard: ``site/index.html`` + ``site/leaderboard.json``, no build step.
+"""Static leaderboard site: ``site/index.html``, ``site/leaderboard.json``, ``site/api.json``.
+
+No build step, no JavaScript, no external request: charts are inline SVG generated here, so
+the page works offline and under a strict Content-Security-Policy (set by a meta tag that
+whitelists the inline stylesheet by hash).
 
 Ranks by mean QLIKE over the *common* windows of each (asset, horizon): a window counts
 only if every listed model has an ``ok`` score for it, so all models are compared on the
@@ -7,9 +11,12 @@ same sample.
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import html
 import json
 from pathlib import Path
+from urllib.parse import quote
 
 import numpy as np
 import pandas as pd
@@ -18,6 +25,27 @@ from volarena import config
 from volarena.ledger import Ledger
 from volarena.report import benchmark
 from volarena.scoring import diebold_mariano
+
+REPO = "https://github.com/Ahmed-Berrada/volarena"
+BLOB = f"{REPO}/blob/main"
+RAW = "https://raw.githubusercontent.com/Ahmed-Berrada/volarena/live"
+SITE_URL = "https://ahmed-berrada.github.io/volarena/"
+LIVE_SINCE = "2026-11-29"
+API_SCHEMA_VERSION = "1"
+# The code repository's docs directory (the live job runs the site from the ``main``
+# checkout). Pre-registered results are linked, never parsed, once this file exists.
+DOCS_DIR = Path(__file__).resolve().parents[2] / "docs"
+RESULTS_V1 = DOCS_DIR / "results-v1.md"
+CHART_MIN_WINDOWS = 10
+CHART_MODELS = 4  # best-ranked models drawn next to the benchmark
+CHART_POINTS = 240  # each line is downsampled to at most this many points
+HORIZONS = ("1h", "1d", "1w")
+HORIZON_HOURS = {"1h": 1, "1d": 24, "1w": 168}
+HORIZON_NAME = {"1h": "1-hour", "1d": "1-day", "1w": "1-week"}
+ASSET_NAMES = [a.name for a in config.ASSETS]
+
+
+# --- data --------------------------------------------------------------------------------
 
 
 def leaderboard(scores: pd.DataFrame) -> pd.DataFrame:
@@ -30,13 +58,18 @@ def leaderboard(scores: pd.DataFrame) -> pd.DataFrame:
         keep = wide.columns[wide.notna().mean() >= 0.8]
         common = wide[keep].dropna()
         mse_wide = g.pivot_table(index="window_start", columns="model", values="mse")
+        prov = g.assign(p=~g["final"].astype(bool)).pivot_table(
+            index="window_start", columns="model", values="p", aggfunc="max"
+        )
+        bench = benchmark(horizon)
+        bench_q = float(common[bench].mean()) if bench in common and len(common) else np.nan
         for m in keep:
-            bench = benchmark(horizon)
             dm = (
                 diebold_mariano(common[m], common[bench])
                 if bench in common and m != bench
                 else None
             )
+            q = float(common[m].mean()) if len(common) else np.nan
             out.append(
                 {
                     "asset": asset,
@@ -44,9 +77,14 @@ def leaderboard(scores: pd.DataFrame) -> pd.DataFrame:
                     "model": m,
                     "family": g.loc[g["model"] == m, "family"].iloc[0],
                     "n": len(common),
-                    "qlike": float(common[m].mean()) if len(common) else np.nan,
+                    "qlike": q,
                     "mse": float(mse_wide.loc[common.index, m].mean()) if len(common) else np.nan,
+                    "benchmark": bench,
+                    "ratio": q / bench_q if bench_q and np.isfinite(bench_q) else np.nan,
                     "vs_har_p": dm.p_value if dm else np.nan,
+                    "provisional": float(prov.loc[common.index, m].astype(float).mean())
+                    if len(common)
+                    else np.nan,
                 }
             )
     df = pd.DataFrame(out)
@@ -56,65 +94,670 @@ def leaderboard(scores: pd.DataFrame) -> pd.DataFrame:
     return df.sort_values(["horizon", "asset", "rank"])
 
 
+def _status_counts(scores: pd.DataFrame, asset: str, horizon: str) -> dict[str, int]:
+    g = scores[(scores["asset"] == asset) & (scores["horizon"] == horizon)]
+    c = g["status"].value_counts()
+    return {s: int(c.get(s, 0)) for s in ("ok", "unproven", "void", "late")}
+
+
+def _proof_times(live_dir: Path) -> dict[int, pd.Timestamp]:
+    path = live_dir / "proofs.csv"
+    if not path.exists():
+        return {}
+    df = pd.read_csv(path)
+    return {int(s): pd.Timestamp(t) for s, t in zip(df["seq"], df["proof_time"], strict=True)}
+
+
+def annualised_vol(forecast: float, horizon: str) -> float:
+    """Total variance over the window -> annualised volatility in percent."""
+    return float(np.sqrt(forecast * 8760 / HORIZON_HOURS[horizon]) * 100)
+
+
+def upcoming(ledger: Ledger, proofs: dict[int, pd.Timestamp], now: pd.Timestamp) -> list[dict]:
+    """Committed windows that have not closed yet, grouped by (horizon, window_start)."""
+    groups: dict[tuple, dict] = {}
+    for e, recs in ledger.batches():
+        for r in recs:
+            end = pd.Timestamp(r["window_end"])
+            if end <= now:
+                continue
+            k = (r["window_start"], HORIZONS.index(r["horizon"]))
+            g = groups.setdefault(
+                k,
+                {
+                    "horizon": r["horizon"],
+                    "start": pd.Timestamp(r["window_start"]),
+                    "end": end,
+                    "issued": pd.Timestamp(r["issued_at"]),
+                    "proof": None,
+                    "seqs": set(),
+                    "values": {},
+                    "family": {},
+                },
+            )
+            g["issued"] = min(g["issued"], pd.Timestamp(r["issued_at"]))
+            g["seqs"].add(e["seq"])
+            p = proofs.get(e["seq"])
+            if p is not None and (g["proof"] is None or p > g["proof"]):
+                g["proof"] = p  # latest proof among the batches: the bound that holds for all
+            g["values"][(r["model"], r["asset"])] = annualised_vol(r["forecast"], r["horizon"])
+            g["family"][r["model"]] = r["family"]
+    return [groups[k] for k in sorted(groups)]
+
+
+# --- formatting --------------------------------------------------------------------------
+
+
+def esc(x) -> str:
+    return html.escape(str(x), quote=True)
+
+
+def _t(ts: pd.Timestamp | None, fmt: str = "%Y-%m-%d %H:%M") -> str:
+    return "pending" if ts is None else f"{pd.Timestamp(ts).tz_convert('UTC'):{fmt}} UTC"
+
+
+def _dur(td: pd.Timedelta) -> str:
+    s = int(abs(td.total_seconds()))
+    d, s = divmod(s, 86400)
+    h, s = divmod(s, 3600)
+    m, s = divmod(s, 60)
+    if d:
+        return f"{d} d {h} h"
+    if h:
+        return f"{h} h {m:02d} min"
+    return f"{m} min {s:02d} s" if m else f"{s} s"
+
+
+def _family(f: str) -> str:
+    key = "tsfm" if f.startswith("tsfm") else f
+    label = {"tsfm-zero-shot": "TSFM zero-shot", "tsfm-finetuned": "TSFM fine-tuned"}.get(f, f)
+    return f"<span class='fam fam-{esc(key)}'>{esc(label)}</span>"
+
+
+def _fmt(x: float, spec: str, empty: str = "–") -> str:
+    return empty if x is None or not np.isfinite(x) else format(x, spec)
+
+
+# --- charts ------------------------------------------------------------------------------
+
+
+def _nice_step(span: float) -> float:
+    raw = span / 3 if span > 0 else 1e-3
+    mag = 10 ** np.floor(np.log10(raw))
+    for k in (1, 2, 2.5, 5, 10):
+        if k * mag >= raw:
+            return float(k * mag)
+    return float(10 * mag)
+
+
+def chart(scores: pd.DataFrame, rows: pd.DataFrame, asset: str, horizon: str) -> str:
+    """Cumulative mean QLIKE on the common windows, benchmark plus the best-ranked models.
+
+    The SVG stretches to its box (lines keep their pixel width); tick labels and the
+    legend are HTML, so text stays legible at any width.
+    """
+    models = list(rows["model"])
+    bench = benchmark(horizon)
+    g = scores[(scores["asset"] == asset) & (scores["horizon"] == horizon)]
+    wide = g[g["status"] == "ok"].pivot_table(index="window_start", columns="model", values="qlike")
+    common = wide[[m for m in models if m in wide]].dropna().sort_index()
+    if len(common) < CHART_MIN_WINDOWS:
+        return ""
+    drawn = [m for m in models if m != bench][:CHART_MODELS]
+    if bench in common:
+        drawn.append(bench)
+    cum = common[drawn].expanding().mean()
+    n = len(cum)
+    idx = np.unique(np.linspace(0, n - 1, min(n, CHART_POINTS)).round().astype(int))
+    cum = cum.iloc[idx]
+    tail = cum.iloc[len(cum) // 10 :]  # the first windows are noisy: keep them off the scale
+    lo, hi = float(tail.min().min()), float(tail.max().max())
+    step = _nice_step(hi - lo)
+    y0 = np.floor(lo / step) * step
+    while y0 + 3 * step < hi:
+        step = _nice_step(step * 3.3)
+        y0 = np.floor(lo / step) * step
+    y1 = y0 + 3 * step
+    w, h = 1000.0, 300.0
+
+    def path(s: pd.Series) -> str:
+        xs = (idx / max(n - 1, 1)) * w
+        ys = h - (s.to_numpy() - y0) / (y1 - y0) * h
+        return "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in zip(xs, ys, strict=True))
+
+    grid = "".join(
+        f"<line x1='0' x2='{w:.0f}' y1='{h * k / 3:.1f}' y2='{h * k / 3:.1f}' "
+        "class='grid' vector-effect='non-scaling-stroke'/>"
+        for k in range(4)
+    )
+    lines, legend = [], []
+    for i, m in enumerate(drawn):
+        cls = "bench" if m == bench else f"s{i + 1}"
+        lines.append(
+            f"<path d='{path(cum[m])}' class='ln {cls}' vector-effect='non-scaling-stroke'/>"
+        )
+        tag = " <span class='mute'>benchmark</span>" if m == bench else ""
+        legend.append(
+            f"<li><span class='sw {cls}'></span>{esc(m)}{tag}"
+            f"<span class='num'>{float(common[m].mean()):.4f}</span></li>"
+        )
+    ticks = "".join(
+        f"<span class='yt y{k}'>{y0 + k * step:.{max(0, -int(np.floor(np.log10(step))) + 1)}f}"
+        "</span>"
+        for k in range(4)
+    )
+    first, last = pd.Timestamp(common.index[0]), pd.Timestamp(common.index[-1])
+    label = (
+        f"Cumulative mean QLIKE, {asset} {horizon}, {n} common windows from "
+        f"{first:%Y-%m-%d} to {last:%Y-%m-%d}. Final values: "
+        + "; ".join(f"{m} {float(common[m].mean()):.4f}" for m in drawn)
+    )
+    return (
+        "<figure class='chart'>"
+        f"<figcaption>Cumulative mean QLIKE over the {n} common windows</figcaption>"
+        f"<div class='plot'><div class='yticks' aria-hidden='true'>{ticks}</div>"
+        f"<svg viewBox='0 0 {w:.0f} {h:.0f}' preserveAspectRatio='none' role='img' "
+        f"aria-label='{esc(label)}'><clipPath id='c-{asset}-{horizon}'>"
+        f"<rect width='{w:.0f}' height='{h:.0f}'/></clipPath>{grid}"
+        f"<g clip-path='url(#c-{asset}-{horizon})'>{''.join(lines)}</g></svg></div>"
+        f"<div class='xticks' aria-hidden='true'><span>{first:%b %d, %H:%M}</span>"
+        f"<span>{last:%b %d, %H:%M}</span></div>"
+        f"<ul class='legend'>{''.join(legend)}</ul></figure>"
+    )
+
+
+def timeline(g: dict, now: pd.Timestamp) -> str:
+    """Proportional bar: lead time (commit to open) on the left 40 %, the window after it."""
+    w, split = 1000.0, 400.0
+    issued, start, end = g["issued"], g["start"], g["end"]
+
+    def x(t: pd.Timestamp) -> float:
+        if t <= start:
+            lead = (start - issued).total_seconds() or 1
+            return max(0.0, split * (1 - (start - t).total_seconds() / lead))
+        return min(w, split + (w - split) * (t - start) / (end - start))
+
+    marks = [("commit", x(issued)), ("open", split), ("close", w)]
+    if g["proof"] is not None:
+        marks.insert(1, ("stamp", x(g["proof"])))
+    if issued <= now <= end:
+        marks.append(("now", x(now)))
+    lines = "".join(
+        f"<line x1='{v:.1f}' x2='{v:.1f}' y1='{2 if k == 'now' else 6}' "
+        f"y2='{22 if k == 'now' else 18}' class='mk mk-{k}' vector-effect='non-scaling-stroke'/>"
+        for k, v in marks
+    )
+    return (
+        f"<svg class='tl' viewBox='0 0 {w:.0f} 24' preserveAspectRatio='none' aria-hidden='true'>"
+        f"<line x1='0' x2='{split:.0f}' y1='12' y2='12' class='seg-lead' "
+        "vector-effect='non-scaling-stroke'/>"
+        f"<line x1='{split:.0f}' x2='{w:.0f}' y1='12' y2='12' class='seg-win' "
+        f"vector-effect='non-scaling-stroke'/>{lines}</svg>"
+    )
+
+
+# --- page --------------------------------------------------------------------------------
+
 CSS = """
-:root{--bg:#fbfaf7;--fg:#1d1d1b;--mute:#6b6a65;--line:#e4e1da;--acc:#1f5f8b;--card:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#141413;--fg:#ecebe6;--mute:#9c9a92;
---line:#2e2d2a;--acc:#7fb3d9;--card:#1c1c1a}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
-font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:960px;margin:0 auto;padding:32px 16px}h1{font-size:28px;margin:0 0 4px}
-h2{font-size:18px;margin:32px 0 8px}p{color:var(--mute);margin:4px 0}a{color:var(--acc)}
-.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}th{font-weight:600;color:var(--mute)}
-tr:last-child td{border-bottom:0}.fam{color:var(--mute)}
+:root{--bg:#f3f5f7;--surface:#fff;--ink:#132030;--mute:#5b6878;--rule:#d8dee5;
+--soft:#e9edf1;--acc:#0b57a4;--bench:#b35309;--c1:#0b57a4;--c2:#7a3fd1;--c3:#0f7a6d;
+--c4:#8a96a3;--naive:#6b7785;--econ:#0b57a4;--tsfm:#7a3fd1;--implied:#0f7a6d;--ok:#1d7a46;
+--serif:Charter,"Bitstream Charter","Iowan Old Style","Sitka Text",Cambria,Georgia,serif;
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0e151d;--surface:#151e28;--ink:#e3e9ef;
+--mute:#94a2b1;--rule:#283544;--soft:#1c2733;--acc:#7db3ec;--bench:#f2a65e;--c1:#7db3ec;
+--c2:#b99af2;--c3:#5cc6b6;--c4:#7d8a98;--naive:#9aa6b3;--econ:#7db3ec;--tsfm:#b99af2;
+--implied:#5cc6b6;--ok:#62c48d;color-scheme:dark}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+main{max-width:68rem;margin:0 auto;padding:2.5rem 1rem 4rem}
+a{color:var(--acc);text-underline-offset:.15em}
+a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acc);
+outline-offset:2px;border-radius:2px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.2;margin:0}
+h1{font-size:clamp(2.25rem,6vw,3.5rem);letter-spacing:-.01em}
+.tag{font-family:var(--serif);font-size:clamp(1.25rem,3vw,1.6rem);margin:.35rem 0 1rem;
+line-height:1.3}
+.lede{max-width:44rem;color:var(--mute);margin:0}
+h2{font-size:1.6rem;margin:3.5rem 0 .5rem;scroll-margin-top:3.5rem}
+h3{font-size:1.2rem;margin:0}
+p{margin:.5rem 0;max-width:46rem}.mute{color:var(--mute)}
+code,.mono{font-family:var(--mono);font-size:.88em}
+.num,td,.facts dd{font-variant-numeric:tabular-nums}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--rule);
+margin:2rem -1rem 0;padding:.6rem 1rem;overflow-x:auto;white-space:nowrap}
+nav a{display:inline-block;margin-right:1.25rem;color:var(--ink);text-decoration:none;
+font-size:.95rem}nav a:hover{color:var(--acc);text-decoration:underline}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr));gap:0;
+margin:2rem 0 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.facts div{padding:.75rem 1rem .75rem 0}
+.facts dt{font-size:.82rem;color:var(--mute)}.facts dd{margin:0;font-size:1.02rem}
+.panel{min-width:0;background:var(--surface);border:1px solid var(--rule);border-radius:6px;
+padding:1rem 1.1rem;margin:1rem 0}
+.win h3{display:flex;flex-wrap:wrap;gap:.25rem .75rem;align-items:baseline}
+.win h3 .mute{font-family:var(--sans);font-size:.9rem;font-weight:400}
+.tl{display:block;width:100%;height:24px;margin:.9rem 0 .4rem}
+.seg-lead{stroke:var(--acc);stroke-width:4;stroke-dasharray:6 4;opacity:.55}
+.seg-win{stroke:var(--rule);stroke-width:4}
+.mk{stroke:var(--ink);stroke-width:2}.mk-stamp{stroke:var(--acc);stroke-width:3}
+.mk-now{stroke:var(--bench);stroke-width:2}
+.steps{display:flex;flex-wrap:wrap;gap:.35rem 1.5rem;list-style:none;padding:0;margin:0 0 .8rem;
+font-size:.9rem}.steps b{font-weight:600}.steps .lead{color:var(--acc)}
+.wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:.5rem 0 0}
+.wrap:focus-visible{outline:2px solid var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+.note{color:var(--mute);font-size:.85rem;margin:.3rem 0 0}
+th,td{padding:.45rem .6rem;border-bottom:1px solid var(--soft);text-align:right;
+white-space:nowrap}th{font-weight:600;font-size:.82rem;color:var(--mute);
+border-bottom-color:var(--rule);vertical-align:bottom}
+th.l,td.l{text-align:left}tbody tr:last-child td{border-bottom:0}
+tr.is-bench td{background:color-mix(in srgb,var(--bench) 9%,transparent)}
+tr.is-bench td:first-child{box-shadow:inset 3px 0 0 var(--bench)}
+.fam{display:inline-block;font-size:.78rem;padding:.05rem .45rem;border-radius:999px;
+border:1px solid currentColor;line-height:1.4}
+.fam-naive{color:var(--naive)}.fam-econometric{color:var(--econ)}.fam-tsfm{color:var(--tsfm)}
+.fam-implied{color:var(--implied)}.fam-ml{color:var(--mute)}
+.btag{font-size:.75rem;color:var(--bench);margin-left:.4rem}
+.board{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem;margin-top:1rem}
+.counts{display:flex;flex-wrap:wrap;gap:.2rem 1rem;font-size:.85rem;color:var(--mute);
+margin:.2rem 0 0}
+.counts b{color:var(--ink);font-weight:600}
+.chart{margin:1.1rem 0 0}.chart figcaption{font-size:.85rem;color:var(--mute);margin-bottom:.4rem}
+.plot{position:relative;height:200px;margin-left:3.2rem}
+.plot svg{display:block;width:100%;height:100%;overflow:visible}
+.grid{stroke:var(--soft);stroke-width:1}
+.ln{fill:none;stroke-width:1.6;stroke-linejoin:round}.ln.bench{stroke:var(--bench);stroke-width:2.8}
+.ln.s1{stroke:var(--c1)}.ln.s2{stroke:var(--c2)}.ln.s3{stroke:var(--c3)}.ln.s4{stroke:var(--c4)}
+.yticks{position:absolute;inset:0 auto 0 -3.2rem;width:2.9rem;font-size:.75rem;color:var(--mute)}
+.yt{position:absolute;right:0;transform:translateY(50%);font-variant-numeric:tabular-nums}
+.y0{bottom:0}.y1{bottom:33.333%}.y2{bottom:66.667%}.y3{bottom:100%}
+.xticks{display:flex;justify-content:space-between;margin-left:3.2rem;font-size:.75rem;
+color:var(--mute);padding-top:.25rem}
+.legend{display:flex;flex-wrap:wrap;gap:.3rem 1.25rem;list-style:none;padding:0;margin:.6rem 0 0;
+font-size:.85rem}.legend .num{margin-left:.4rem;color:var(--mute)}
+.sw{display:inline-block;width:.9rem;height:3px;vertical-align:middle;margin-right:.4rem;
+background:var(--c4)}.sw.bench{background:var(--bench);height:4px}.sw.s1{background:var(--c1)}
+.sw.s2{background:var(--c2)}.sw.s3{background:var(--c3)}
+.empty{color:var(--mute)}
+pre{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:.9rem 1rem;
+overflow-x:auto;font:.84rem/1.6 var(--mono);margin:.6rem 0}
+.cmt{color:var(--mute)}
+ol.verify{padding-left:1.25rem;max-width:46rem}ol.verify li{margin:.4rem 0}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.4rem 2rem;
+list-style:none;padding:0;margin:.75rem 0}
+footer{margin-top:4rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;
+color:var(--mute)}
+@media (max-width:40rem){main{padding-top:1.75rem}th,td{padding:.4rem .45rem}
+.facts div{padding:.6rem .75rem .6rem 0}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 """
+
+FAVICON = (
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>"
+    "<rect width='32' height='32' rx='6' fill='#132030'/>"
+    "<path d='M4 22 L10 15 L15 19 L21 9 L28 13' fill='none' stroke='#f2a65e' "
+    "stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>"
+)
+DESCRIPTION = (
+    "Live, tamper-evident benchmark of realized-volatility forecasts for BTC, ETH and SOL: "
+    "econometric models against time-series foundation models, every forecast hash-chained "
+    "and timestamped before its window opens."
+)
+
+
+def _head(css: str) -> str:
+    digest = base64.b64encode(hashlib.sha256(css.encode()).digest()).decode()
+    csp = (
+        f"default-src 'none'; style-src 'sha256-{digest}'; img-src data:; "
+        "base-uri 'none'; form-action 'none'"
+    )
+    icon = "data:image/svg+xml," + quote(FAVICON)
+    return (
+        "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
+        "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+        f"<meta http-equiv='Content-Security-Policy' content=\"{csp}\">"
+        "<title>VolArena</title>"
+        f"<meta name='description' content='{esc(DESCRIPTION)}'>"
+        "<meta property='og:type' content='website'>"
+        "<meta property='og:title' content='VolArena'>"
+        f"<meta property='og:description' content='{esc(DESCRIPTION)}'>"
+        f"<meta property='og:url' content='{SITE_URL}'>"
+        "<meta name='twitter:card' content='summary'>"
+        f"<link rel='icon' href='{esc(icon)}'>"
+        f"<style>{css}</style></head><body>"
+    )
+
+
+def _facts(entries, proofs, scores, now) -> str:
+    head = entries[-1]["hash"][:12] if entries else "none"
+    last_proof = max(proofs.values()) if proofs else None
+    scored = (
+        scores[scores["status"].isin(["ok", "unproven"])]
+        .drop_duplicates(["asset", "horizon", "window_start"])
+        .shape[0]
+        if not scores.empty
+        else 0
+    )
+    since = entries[0]["issued_at"][:10] if entries else LIVE_SINCE
+    items = [
+        ("Last update", _t(now, "%b %d, %H:%M")),
+        ("Ledger entries", f"{len(entries):,}"),
+        (
+            "Chain head",
+            f"<code title='{esc(entries[-1]['hash'])}'>{head}</code>" if entries else "none",
+        ),
+        ("Last RFC 3161 proof", _t(last_proof, "%b %d, %H:%M")),
+        ("Scored windows", f"{scored:,}"),
+        ("Live since", since),
+    ]
+    return (
+        "<dl class='facts'>"
+        + "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in items)
+        + "</dl>"
+    )
+
+
+def _upcoming_html(groups: list[dict], now: pd.Timestamp) -> str:
+    out = [
+        "<h2 id='upcoming'>Committed, not yet scored</h2>",
+        "<p>Each forecast below is already in the hash-chained ledger and was timestamped by "
+        "an independent RFC 3161 authority before its window opened. Nobody, including us, "
+        "knows the outcome yet. Values are annualised volatility in percent, "
+        "√(variance × 8760 / hours) × 100.</p>",
+    ]
+    if not groups:
+        out.append(
+            "<p class='empty'>No committed window is open right now. The next "
+            "forecasts are issued up to one hour before each window opens.</p>"
+        )
+        return "".join(out)
+    for g in groups:
+        hz = g["horizon"]
+        state = (
+            f"opens in {_dur(g['start'] - now)}"
+            if g["start"] > now
+            else f"open, closes in {_dur(g['end'] - now)}"
+        )
+        fmt = "%H:%M" if hz == "1h" else "%a %b %d, %H:%M"
+        lead = g["start"] - (g["proof"] if g["proof"] is not None else g["issued"])
+        proof = (
+            f"<li><b>Timestamped</b> {_t(g['proof'], '%H:%M:%S')}</li>"
+            if g["proof"] is not None
+            else "<li><b>Timestamp</b> not verified yet</li>"
+        )
+        seqs = ", ".join(str(s) for s in sorted(g["seqs"]))
+        models = sorted(g["family"], key=lambda m: (_FAM_ORDER.get(g["family"][m], 9), m))
+        assets = [a for a in ASSET_NAMES if any((m, a) in g["values"] for m in models)]
+        rows = "".join(
+            f"<tr><td class='l'>{esc(m)}</td><td class='l'>{_family(g['family'][m])}</td>"
+            + "".join(f"<td>{_fmt(g['values'].get((m, a)), '.1f')}</td>" for a in assets)
+            + "</tr>"
+            for m in models
+        )
+        out.append(
+            f"<section class='panel win' aria-label='{esc(hz)} window {g['start']:%Y-%m-%d %H:%M}'>"
+            f"<h3>{HORIZON_NAME[hz]} window, {g['start']:{fmt}} to {g['end']:{fmt}} UTC"
+            f"<span class='mute'>{state}</span></h3>"
+            f"{timeline(g, now)}"
+            "<ol class='steps'>"
+            f"<li><b>Committed</b> {_t(g['issued'], '%H:%M:%S')}</li>{proof}"
+            f"<li><b>Opens</b> {_t(g['start'], fmt)}</li>"
+            f"<li class='lead'>Sealed {_dur(lead)} before the open</li>"
+            f"<li class='mute'>ledger entry {esc(seqs)}</li></ol>"
+            "<div class='wrap' tabindex='0' role='region' "
+            f"aria-label='Forecasts for the {esc(hz)} window'><table>"
+            "<thead><tr><th class='l' scope='col'>Model</th><th class='l' scope='col'>Family</th>"
+            + "".join(f"<th scope='col'>{esc(a)} vol %</th>" for a in assets)
+            + f"</tr></thead><tbody>{rows}</tbody></table></div></section>"
+        )
+    return "".join(out)
+
+
+_FAM_ORDER = {
+    "naive": 0,
+    "econometric": 1,
+    "ml": 2,
+    "tsfm-zero-shot": 3,
+    "tsfm-finetuned": 4,
+    "implied": 5,
+}
+
+
+def _board_table(rows: pd.DataFrame, asset: str, horizon: str) -> str:
+    bench = benchmark(horizon)
+    body = []
+    for _, r in rows.iterrows():
+        is_b = r["model"] == bench
+        p = "–" if is_b else _fmt(r["vs_har_p"], ".3f")
+        body.append(
+            f"<tr{' class=is-bench' if is_b else ''}><td>{int(r['rank'])}</td>"
+            f"<td class='l'>{esc(r['model'])}"
+            f"{'<span class=btag>benchmark</span>' if is_b else ''}</td>"
+            f"<td class='l'>{_family(r['family'])}</td><td>{int(r['n'])}</td>"
+            f"<td>{r['qlike']:.4f}</td><td>{_fmt(r['ratio'], '.3f')}</td><td>{p}</td>"
+            f"<td>{_fmt(r['provisional'] * 100, '.0f')}%</td></tr>"
+        )
+    return (
+        "<div class='wrap' tabindex='0' role='region' "
+        f"aria-label='{esc(asset)} · {esc(horizon)} leaderboard'><table>"
+        "<thead><tr><th scope='col'>#</th><th class='l' scope='col'>Model</th>"
+        "<th class='l' scope='col'>Family</th><th scope='col'>n</th><th scope='col'>QLIKE</th>"
+        "<th scope='col'>vs bench</th><th scope='col'>DM p</th>"
+        "<th scope='col'>Provisional</th></tr></thead>"
+        f"<tbody>{''.join(body)}</tbody></table></div>"
+    )
+
+
+def _boards_html(scores: pd.DataFrame, lb: pd.DataFrame, records: list[dict]) -> str:
+    out = [
+        "<h2 id='leaderboard'>Leaderboard</h2>",
+        "<p>Models are ranked by mean QLIKE (lower is better) on the windows that every "
+        "listed model has scored. <em>vs bench</em> is the ratio of mean QLIKE to the "
+        "benchmark's (log-har-s at 1h, log-har at 1d and 1w) and <em>DM p</em> the two-sided "
+        "Diebold–Mariano p-value against it. Scores stay provisional for 72 hours after a "
+        "window closes, while late data is reconciled with the exchange archive. Only final, "
+        "proven scores enter the pre-registered tests; this table is descriptive.</p>",
+    ]
+    if lb.empty:
+        out.append(
+            "<p class='empty'><strong>No scored windows yet.</strong> Scores appear "
+            "here as soon as the first committed windows close.</p>"
+        )
+    first_close: dict[str, pd.Timestamp] = {}
+    for r in records:
+        t = pd.Timestamp(r["window_end"])
+        if r["horizon"] not in first_close or t < first_close[r["horizon"]]:
+            first_close[r["horizon"]] = t
+    for hz in HORIZONS:
+        out.append(f"<h2 id='h-{hz}'>{HORIZON_NAME[hz]} windows</h2>")
+        sub = lb[lb["horizon"] == hz] if not lb.empty else lb
+        if sub.empty:
+            when = first_close.get(hz)
+            out.append(
+                f"<p class='empty'>No {hz} window scored yet."
+                + (f" The first committed {hz} window closes {_t(when)}." if when else "")
+                + "</p>"
+            )
+            continue
+        out.append("<div class='board'>")
+        for asset in ASSET_NAMES:
+            rows = sub[sub["asset"] == asset]
+            if rows.empty:
+                continue
+            c = _status_counts(scores, asset, hz)
+            all_models = set(
+                scores[(scores["asset"] == asset) & (scores["horizon"] == hz)]["model"]
+            )
+            unranked = sorted(all_models - set(rows["model"]))
+            counts = (
+                "<p class='counts'>"
+                f"<span><b>{int(rows['n'].iloc[0])}</b> common windows</span>"
+                f"<span><b>{c['ok']}</b> ok</span><span><b>{c['unproven']}</b> unproven</span>"
+                f"<span><b>{c['void']}</b> void</span><span><b>{c['late']}</b> late</span>"
+                "<span>forecast scores, all models</span></p>"
+            )
+            note = (
+                f"<p class='counts'>Not ranked yet (under 80 % of windows): "
+                f"{esc(', '.join(unranked))}</p>"
+                if unranked
+                else ""
+            )
+            out.append(
+                f"<section class='panel' aria-labelledby='t-{asset}-{hz}'>"
+                f"<h3 id='t-{asset}-{hz}'>{esc(asset)}</h3>{counts}"
+                f"{_board_table(rows, asset, hz)}{note}{chart(scores, rows, asset, hz)}"
+                "</section>"
+            )
+        out.append("</div>")
+    return "".join(out)
+
+
+def _cmd(cmd: str, comment: str) -> str:
+    return f"{cmd:<46}<span class='cmt'># {comment}</span>\n"
+
+
+def _verify_html(entries: list[dict]) -> str:
+    seq = entries[-1]["seq"] if entries else 0
+    tsr = f"state/live/tsa/{seq}.freetsa.tsr"
+    cmds = (
+        f"git clone {REPO}.git && cd volarena\n"
+        "uv sync\n"
+        + _cmd("git fetch origin live && git worktree add state live", "the live state")
+        + "export VOLARENA_ROOT=state\n\n"
+        + _cmd("uv run volarena verify", "hash chain, batches, schema")
+        + _cmd("uv run volarena verify-timing", "append-only history")
+        + _cmd("uv run volarena verify-tsa --since-hours 1e6", "every RFC 3161 proof")
+        + "\n"
+        f"<span class='cmt'># one proof by hand: entry {seq}, FreeTSA</span>\n"
+        f"H=$(jq -r 'select(.seq=={seq}).hash' state/live/ledger.jsonl)\n"
+        f"openssl ts -verify -digest $H -in {tsr} \\\n"
+        "  -CAfile docs/tsa/freetsa-ca.pem -untrusted docs/tsa/freetsa-tsa.crt\n"
+        f"openssl ts -reply -in {tsr} -text | grep 'Time stamp'"
+    )
+    links = [
+        ("Protocol v1.0", f"{BLOB}/docs/PROTOCOL.md"),
+        ("Pre-registration", f"{BLOB}/docs/PREREGISTRATION.md"),
+        ("Decision record", f"{BLOB}/docs/DECISIONS.md"),
+        ("Data API", f"{BLOB}/docs/DATA_API.md"),
+        ("ledger.jsonl (raw)", f"{RAW}/live/ledger.jsonl"),
+        ("scores.csv (raw)", f"{RAW}/live/scores.csv"),
+        ("proofs.csv (raw)", f"{RAW}/live/proofs.csv"),
+        ("reconcile.csv (raw)", f"{RAW}/live/reconcile.csv"),
+        ("Pinned TSA certificates", f"{REPO}/tree/main/docs/tsa"),
+        ("leaderboard.json", "leaderboard.json"),
+        ("api.json", "api.json"),
+        ("Source code", REPO),
+    ]
+    return (
+        "<h2 id='verify'>How to verify</h2>"
+        "<ol class='verify'>"
+        "<li>The ledger chains every batch of forecasts by SHA-256: changing one number "
+        "breaks every later link.</li>"
+        "<li>Each entry hash is timestamped by FreeTSA and DigiCert (RFC 3161). A forecast "
+        "counts only if a verified timestamp precedes its window; otherwise it is shown as "
+        "unproven and kept out of the tests.</li>"
+        "<li>The genesis entry records the SHA-256 of the protocol, the pre-registration and "
+        "the decision record, so the rules cannot move after the start.</li></ol>"
+        f"<pre><code>{cmds}</code></pre>"
+        "<ul class='links'>"
+        + "".join(f"<li><a href='{esc(u)}'>{esc(t)}</a></li>" for t, u in links)
+        + "</ul>"
+    )
+
+
+def _results_html() -> str:
+    if RESULTS_V1.exists():
+        body = (
+            f"<p>The confirmatory analysis is published in "
+            f"<a href='{BLOB}/docs/{RESULTS_V1.name}'>docs/{esc(RESULTS_V1.name)}</a>. "
+            "It follows the pre-registration; the leaderboard above stays descriptive.</p>"
+        )
+    else:
+        body = (
+            "<p>The hypotheses, samples and tests were fixed before the first forecast "
+            f"(<a href='{BLOB}/docs/PREREGISTRATION.md'>pre-registration</a>). An interim, "
+            "descriptive look is scheduled for 2027-02-14 and the confirmatory analysis for "
+            "2027-12-01. Results will be linked here when published.</p>"
+        )
+    return "<h2 id='results'>Pre-registered results</h2>" + body
 
 
 def render(scores: pd.DataFrame, ledger: Ledger, now: pd.Timestamp) -> str:
+    now = pd.Timestamp(now)
+    now = now.tz_localize("UTC") if now.tzinfo is None else now.tz_convert("UTC")
     lb = leaderboard(scores) if not scores.empty else pd.DataFrame()
     entries = ledger.entries()
-    head = entries[-1]["hash"][:16] if entries else "none"
+    proofs = _proof_times(ledger.root)
+    records = ledger.records()
     parts = [
-        "<!doctype html><html lang='en'><head><meta charset='utf-8'>",
-        "<meta name='viewport' content='width=device-width,initial-scale=1'>",
-        "<title>VolArena leaderboard</title>",
-        f"<style>{CSS}</style></head><body><main>",
-        "<h1>VolArena</h1>",
-        "<p>Live realized-volatility forecasts, committed before each window opens and "
-        "scored after it closes. Lower QLIKE is better. "
-        "<a href='https://github.com/Ahmed-Berrada/volarena/blob/main/docs/PROTOCOL.md'>"
-        "Protocol</a>.</p>",
-        f"<p>Updated {now:%Y-%m-%d %H:%M} UTC · {len(entries)} ledger entries · "
-        f"chain head <code>{head}</code></p>",
+        _head(CSS),
+        "<main><header><h1>VolArena</h1>",
+        "<p class='tag'>Volatility forecasts, committed before the market moves.</p>",
+        "<p class='lede'>A live benchmark of realized-volatility forecasts for BTC, ETH and "
+        "SOL at 1-hour, 1-day and 1-week horizons, pitting econometric models (HAR, GARCH) "
+        "against time-series foundation models. Every forecast is hash-chained and "
+        "timestamped by two independent authorities before its window opens, then scored "
+        "with QLIKE once the window closes. It is a methodological audit, not a trading "
+        "signal: one venue (Binance spot), three highly correlated assets.</p></header>",
+        _facts(entries, proofs, scores, now),
+        "<nav aria-label='Sections'><a href='#upcoming'>Committed</a>"
+        "<a href='#h-1h'>1 hour</a><a href='#h-1d'>1 day</a><a href='#h-1w'>1 week</a>"
+        "<a href='#verify'>Verify</a><a href='#results'>Results</a>"
+        "<a href='#data'>Data</a></nav>",
+        _upcoming_html(upcoming(ledger, proofs, now), now),
+        _boards_html(scores, lb, records),
+        _verify_html(entries),
+        _results_html(),
+        "<h2 id='data'>Data</h2>"
+        "<p>Everything on this page is computed from public files on the <code>live</code> "
+        f"branch. <a href='{BLOB}/docs/DATA_API.md'>DATA_API.md</a> documents every file, "
+        "field and unit; <a href='api.json'>api.json</a> indexes the raw URLs and "
+        "<a href='leaderboard.json'>leaderboard.json</a> holds the table above. No exchange "
+        "price is published, only derived statistics.</p>",
+        f"<footer>Protocol {config.PROTOCOL_VERSION}. Built {_t(now)} from "
+        f"<a href='{REPO}'>{REPO.removeprefix('https://')}</a>. "
+        "TiRex is built with technology from NXAI.</footer>",
+        "</main></body></html>",
     ]
-    if lb.empty:
-        parts.append(
-            "<h2>No scored windows yet</h2><p>The first windows close within the "
-            "hour after the live start.</p>"
-        )
-    groups = [] if lb.empty else lb.groupby(["horizon", "asset"], sort=False)
-    for (horizon, asset), g in groups:
-        parts.append(
-            f"<h2>{html.escape(asset)} · {html.escape(horizon)} "
-            f"<span class='fam'>({int(g['n'].iloc[0])} windows)</span></h2>"
-        )
-        parts.append(
-            "<div class='wrap'><table><thead><tr><th>#</th><th>Model</th>"
-            "<th>Family</th><th>QLIKE</th><th>MSE</th><th>DM p vs benchmark</th>"
-            "</tr></thead><tbody>"
-        )
-        for _, r in g.iterrows():
-            p = "" if np.isnan(r["vs_har_p"]) else f"{r['vs_har_p']:.3f}"
-            parts.append(
-                f"<tr><td>{int(r['rank'])}</td><td>{html.escape(r['model'])}</td>"
-                f"<td class='fam'>{html.escape(r['family'])}</td><td>{r['qlike']:.4f}</td>"
-                f"<td>{r['mse']:.3e}</td><td>{p}</td></tr>"
-            )
-        parts.append("</tbody></table></div>")
-    parts.append("</main></body></html>")
     return "\n".join(parts)
+
+
+def api_index(now: pd.Timestamp, ledger: Ledger) -> dict:
+    entries = ledger.entries()
+    days = sorted({e["file"].removeprefix("forecasts/").removesuffix(".jsonl") for e in entries})
+    return {
+        "schema_version": API_SCHEMA_VERSION,
+        "protocol": config.PROTOCOL_VERSION,
+        "updated": pd.Timestamp(now).isoformat(),
+        "docs": f"{BLOB}/docs/DATA_API.md",
+        "base": RAW,
+        "files": {
+            "hourly": {
+                "url": RAW + "/data/hourly/{asset}/{yyyy_mm}.csv",
+                "format": "csv",
+                "assets": ASSET_NAMES,
+            },
+            "forecasts": {
+                "url": RAW + "/live/forecasts/{date}.jsonl",
+                "format": "jsonl",
+                "dates": days,
+            },
+            "ledger": {"url": f"{RAW}/live/ledger.jsonl", "format": "jsonl"},
+            "tsa": {
+                "url": RAW + "/live/tsa/{seq}.{tsa}.tsr",
+                "format": "der",
+                "tsa": ["freetsa", "digicert"],
+                "seq_range": [0, entries[-1]["seq"]] if entries else [],
+            },
+            "proofs": {"url": f"{RAW}/live/proofs.csv", "format": "csv"},
+            "scores": {"url": f"{RAW}/live/scores.csv", "format": "csv"},
+            "reconcile": {"url": f"{RAW}/live/reconcile.csv", "format": "csv"},
+            "leaderboard": {"url": f"{SITE_URL}leaderboard.json", "format": "json"},
+        },
+        "chain_head": entries[-1]["hash"] if entries else None,
+        "ledger_entries": len(entries),
+    }
 
 
 def build(
@@ -122,16 +765,19 @@ def build(
 ) -> Path:
     path = live_dir / "scores.csv"
     scores = pd.read_csv(path) if path.exists() else pd.DataFrame()
+    ledger = Ledger(live_dir)
     site_dir.mkdir(parents=True, exist_ok=True)
-    (site_dir / "index.html").write_text(render(scores, Ledger(live_dir), now))
+    (site_dir / "index.html").write_text(render(scores, ledger, now))
     lb = leaderboard(scores) if not scores.empty else pd.DataFrame()
     (site_dir / "leaderboard.json").write_text(
         json.dumps(
             {
-                "updated": now.isoformat(),
+                "schema_version": API_SCHEMA_VERSION,
+                "updated": pd.Timestamp(now).isoformat(),
                 "rows": json.loads(lb.to_json(orient="records")) if not lb.empty else [],
             },
             indent=1,
         )
     )
+    (site_dir / "api.json").write_text(json.dumps(api_index(now, ledger), indent=1))
     return site_dir / "index.html"

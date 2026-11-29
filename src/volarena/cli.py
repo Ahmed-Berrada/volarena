@@ -200,6 +200,7 @@ def cmd_backtest(args) -> int:
     from volarena.windows import Horizon
 
     full = store.load(args.asset)
+    full.attrs["asset"] = args.asset
     models = baseline_models() if args.baselines_only else all_models()
     if args.models:
         models = [m for m in models if m.name in args.models]

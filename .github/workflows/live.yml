@@ -52,6 +52,7 @@ jobs:
         run: |
           echo "PUSHED=$(grep -c . state/live/ledger.jsonl 2>/dev/null || echo 0)" >> "$GITHUB_ENV"
           echo "VOLARENA_RAW_DIR=$RUNNER_TEMP/raw" >> "$GITHUB_ENV"
+          echo "VOLARENA_DVOL_DIR=$RUNNER_TEMP/dvol" >> "$GITHUB_ENV"
       - name: Update, reconcile (02 UTC), forecast + RFC 3161 stamp, score, build site
         working-directory: code
         run: uv run volarena run || echo "RUN_FAILED=1" >> "$GITHUB_ENV"
