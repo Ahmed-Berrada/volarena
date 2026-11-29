@@ -233,7 +233,16 @@ def cmd_report(args) -> int:
     return 0
 
 
+# Sub-commands whose options belong to another module's own parser.
+DELEGATED = {"analyze": "volarena.analysis", "look": "volarena.sequential"}
+
+
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] in DELEGATED:
+        import importlib
+
+        return importlib.import_module(DELEGATED[argv[0]]).main(argv[1:])
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
     p = argparse.ArgumentParser(prog="volarena")
     sub = p.add_subparsers(dest="cmd", required=True)
