@@ -3,8 +3,9 @@
 name: live
 
 on:
-  schedule:
-    - cron: "20,45 * * * *"
+  # Schedule disabled until the architecture review is closed; enable to go live.
+  # schedule:
+  #   - cron: "20,45 * * * *"
   workflow_dispatch:
 
 permissions:

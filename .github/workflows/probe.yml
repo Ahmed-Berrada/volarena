@@ -1,0 +1,38 @@
+# Checks, from a GitHub-hosted runner, which market-data endpoints answer (geo-blocking).
+name: probe-data-sources
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Runner location
+        run: curl -s https://ipinfo.io/json | python3 -c "import json,sys;d=json.load(sys.stdin);print(d.get('country'),d.get('region'),d.get('org'))" || true
+      - name: HTTP status per endpoint
+        run: |
+          probe() { printf '%-28s %s\n' "$1" "$(curl -s -o /tmp/body -w '%{http_code}' --max-time 20 "$2")"; head -c 160 /tmp/body; echo; }
+          probe binance-api          "https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=2"
+          probe binance-data-api     "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=2"
+          probe binance-archive      "https://data.binance.vision/data/spot/daily/klines/BTCUSDT/1m/BTCUSDT-1m-2026-11-27.zip.CHECKSUM"
+          probe binance-us           "https://api.binance.us/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=2"
+          probe coinbase             "https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=60"
+          probe kraken               "https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1"
+          probe bitstamp             "https://www.bitstamp.net/api/v2/ohlc/btcusd/?step=60&limit=2"
+          probe okx                  "https://www.okx.com/api/v5/market/candles?instId=BTC-USDT&bar=1m&limit=2"
+          probe bybit                "https://api.bybit.com/v5/market/kline?category=spot&symbol=BTCUSDT&interval=1&limit=2"
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - name: VolArena fetch path end to end
+        run: |
+          uv run python -c "
+          import pandas as pd
+          from volarena.data import binance
+          from volarena.data.hourly import hourly_from_minutes
+          now = pd.Timestamp.now(tz='UTC')
+          s = binance.recent('BTCUSDT', now - pd.Timedelta(hours=3), now)
+          print(len(s), 'bars, last', s.index[-1])
+          print(hourly_from_minutes(s).tail(2))
+          "
