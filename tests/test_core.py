@@ -385,3 +385,23 @@ def test_reconcile_overwrites_with_the_archive(tmp_path, monkeypatch):
     back = store.load("BTC", data_dir)
     assert back["rv"].iloc[5] == pytest.approx(hourly_from_minutes(arch)["rv"].iloc[5])
     assert (live_dir / "reconcile.csv").exists()
+
+
+def test_backtest_skips_origins_without_enough_tsfm_history():
+    from volarena import backtest
+    from volarena.models.tsfm import Chronos2
+
+    class FakeTSFM(Chronos2):
+        def predict_many(self, contexts, horizon):
+            return [1e-3] * len(contexts)
+
+    full = synthetic_hourly(24 * 7 * 60)  # about 60 weeks: early 1w origins lack 52 blocks
+    out = backtest.run(
+        full,
+        Horizon.W1,
+        [FakeTSFM()],
+        full.index[0] + pd.Timedelta(days=10),
+        full.index[-1] - pd.Timedelta(days=8),
+    )
+    f = out["forecast"]
+    assert f.isna().any() and f.notna().any()  # early origins skipped, later ones forecast

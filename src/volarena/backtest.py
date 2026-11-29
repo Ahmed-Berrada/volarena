@@ -46,16 +46,21 @@ def run(
     rows: list[tuple] = []
     states: dict[str, object] = {}
     fitted_at: dict[str, pd.Timestamp] = {}
-    pending: list[tuple[pd.Timestamp, float | None, np.ndarray]] = []
+    pending: list[tuple[pd.Timestamp, float | None, np.ndarray | None]] = []
 
     def flush() -> None:
-        # Zero-shot batched models (TSFMs): one inference call for many origins.
+        # Zero-shot batched models (TSFMs): one inference call for many origins. An origin
+        # whose context cannot be built (too little history) gets no forecast, as live.
+        ok_idx = [i for i, (_, _, c) in enumerate(pending) if c is not None]
         for m in batched:
-            try:
-                fs = m.predict_many([c for _, _, c in pending], horizon)
-            except Exception as exc:
-                log.warning("batch predict failed %s: %r", m.id, exc)
-                fs = [np.nan] * len(pending)
+            fs = [np.nan] * len(pending)
+            if ok_idx:
+                try:
+                    out = m.predict_many([pending[i][2] for i in ok_idx], horizon)
+                    for i, f in zip(ok_idx, out, strict=True):
+                        fs[i] = f
+                except Exception as exc:
+                    log.warning("batch predict failed %s: %r", m.id, exc)
             for (s_, rv_, _), f in zip(pending, fs, strict=True):
                 ok = np.isfinite(f) and f > 0
                 rows.append((s_, m.id, m.family, f if ok else np.nan, rv_))
@@ -67,7 +72,12 @@ def run(
         if batched:
             from volarena.models.tsfm import context
 
-            pending.append((s, rv, context(hist, horizon)))
+            try:
+                ctx = context(hist, horizon)
+            except ValueError as exc:  # e.g. fewer than 52 weekly blocks for 1w
+                log.debug("no context %s: %r", s, exc)
+                ctx = None
+            pending.append((s, rv, ctx))
             if len(pending) >= BATCH:
                 flush()
         origin = refit_origin(s)
