@@ -8,7 +8,7 @@ mlruns/
 *.zip
 results/*.csv
 results/*.txt
-data/
-live/
-site/
-state/
+/data/
+/live/
+/site/
+/state/
