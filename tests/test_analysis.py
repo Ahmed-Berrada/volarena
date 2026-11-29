@@ -165,3 +165,32 @@ def test_analyze_end_to_end(tmp_path):
     assert (main["status"] == "exploratory (seen before freeze)").all()
     assert main["dm_p_holm"].ge(main["dm_p"]).all()
     assert "Main" in A.to_markdown(t)
+
+
+def test_pair_is_empty_when_a_model_is_missing_for_an_asset():
+    import pandas as pd
+
+    from volarena.analysis import _pair
+
+    df = pd.DataFrame(
+        {
+            "window_start": ["a", "b"],
+            "model": ["log-har@1"] * 2,
+            "qlike": [0.1, 0.2],
+            "forecast": [1.0, 1.0],
+            "realized": [1.0, 1.0],
+        }
+    )
+    assert _pair(df, "moirai-2@1", "log-har@1").empty
+
+
+def test_step_hours_is_resolution_independent():
+    import pandas as pd
+
+    from volarena.analysis import _step_hours
+
+    weekly = pd.date_range("2025-11-03", periods=10, freq="7D", tz="UTC")
+    for idx in (weekly, weekly.astype(str), weekly.as_unit("s"), weekly.as_unit("us")):
+        assert _step_hours(pd.Index(idx)) == 168.0
+    daily = pd.date_range("2025-11-01", periods=10, freq="D", tz="UTC").astype(str)
+    assert _step_hours(pd.Index(daily)) == 24.0

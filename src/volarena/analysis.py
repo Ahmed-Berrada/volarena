@@ -338,14 +338,21 @@ def load_live(path) -> pd.DataFrame:
 
 
 def _step_hours(idx: pd.Index) -> float:
-    ix = pd.DatetimeIndex(sorted(set(idx)))
+    # as_unit("ns"): pandas 3 infers the resolution (s/us) when parsing strings, so raw
+    # asi8 values are not nanoseconds unless forced (this bug once made weekly windows look
+    # hourly and inflated the 1d/1w DM statistics).
+    ix = pd.DatetimeIndex(sorted(set(idx))).as_unit("ns")
     if len(ix) < 2:
         return 1.0
     return max(1.0, float(np.median(np.diff(ix.asi8)) / 3.6e12))
 
 
 def _pair(df: pd.DataFrame, model: str, bench: str) -> pd.DataFrame:
+    """Paired losses of ``model`` and ``bench`` on common windows; empty if either model has
+    no forecast in ``df`` (e.g. a model that does not cover this asset or horizon)."""
     sub = df[df["model"].isin([model, bench])]
+    if not {model, bench} <= set(sub["model"]):
+        return pd.DataFrame(columns=["la", "lb", "fa", "fb", "y"])
     w = sub.pivot_table(index="window_start", columns="model", values=["qlike", "forecast"])
     r = sub.drop_duplicates("window_start").set_index("window_start")["realized"]
     out = pd.DataFrame(
