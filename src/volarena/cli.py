@@ -290,6 +290,14 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--out", required=True)
     t.set_defaults(fn=cmd_backtest)
 
+    an = sub.add_parser(
+        "analyze", help="pre-registered analysis (H1-H4, MCS) of backtest or live results"
+    )
+    an.add_argument("rest", nargs=argparse.REMAINDER, help="arguments for volarena.analysis")
+    an.set_defaults(fn=lambda a: __import__("volarena.analysis", fromlist=["main"]).main(a.rest))
+    lk = sub.add_parser("look", help="group-sequential confirmatory look (amendment A4)")
+    lk.add_argument("rest", nargs=argparse.REMAINDER, help="arguments for volarena.sequential")
+    lk.set_defaults(fn=lambda a: __import__("volarena.sequential", fromlist=["main"]).main(a.rest))
     r = sub.add_parser("report", help="summarise backtest CSVs into Markdown")
     r.add_argument("--dir", default="results")
     r.add_argument("--out", default="results/BACKTEST.md")
