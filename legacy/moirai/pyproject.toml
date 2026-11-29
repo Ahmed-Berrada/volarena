@@ -1,0 +1,17 @@
+[project]
+name = "volarena-legacy-moirai"
+version = "0"
+description = "Isolated env for Moirai-2 (uni2ts 2.0.0 needs torch<2.5)"
+requires-python = ">=3.10,<3.13"
+dependencies = ["uni2ts==2.0.0", "numpy<2"]
+
+[tool.uv]
+package = false
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }

@@ -684,15 +684,46 @@ def _verify_html(entries: list[dict]) -> str:
     )
 
 
-def _results_html() -> str:
+def _sequential_html(scores: pd.DataFrame, now: pd.Timestamp) -> str:
+    """Progress of the live group-sequential test (amendment A4): counts only, no estimate,
+    so the page never invites reading results before a scheduled look."""
+    live_start = pd.Timestamp("2026-11-29", tz="UTC")
+    day = (now - live_start).days
+    looks = [90, 120, 150, 180, 210, 240, 270, 300, 330, 365]
+    nxt = next((d for d in looks if d >= day), None)
+    n = 0
+    if not scores.empty and "final" in scores.columns:
+        f = scores[
+            (scores["horizon"] == "1h") & (scores["status"] == "ok") & scores["final"].astype(bool)
+        ]
+        n = f["window_start"].nunique()
+    when = (live_start + pd.Timedelta(days=nxt)).strftime("%Y-%m-%d") if nxt else "–"
+    return (
+        "<p class='counts'>"
+        f"<span>Live day <b>{max(day, 0)}</b></span>"
+        f"<span><b>{n}</b> final 1-hour windows</span>"
+        f"<span>Next confirmatory look: day <b>{nxt}</b> ({when})</span>"
+        f"<span>Decision so far: <b>none</b> (no look reached)</span></p>"
+        if nxt and day < looks[0]
+        else "<p class='counts'>"
+        f"<span>Live day <b>{day}</b></span><span><b>{n}</b> final 1-hour windows</span>"
+        f"<span>Next look: day <b>{nxt}</b> ({when})</span>"
+        "<span>Run <code>volarena look</code> for the current decision</span></p>"
+    )
+
+
+def _results_html(scores: pd.DataFrame | None = None, now: pd.Timestamp | None = None) -> str:
+    seq = _sequential_html(scores, now) if scores is not None and now is not None else ""
     if RESULTS_V1.exists():
         body = (
-            f"<p>The confirmatory analysis is published in "
+            f"<p>The analysis of the frozen-code backtests is published in "
             f"<a href='{BLOB}/docs/{RESULTS_V1.name}'>docs/{esc(RESULTS_V1.name)}</a>. "
-            "It follows the pre-registration; the leaderboard above stays descriptive.</p>"
+            "The live test is group-sequential on the 1-hour horizon "
+            f"(<a href='{BLOB}/docs/POWER.md'>power study</a>); the leaderboard above stays "
+            "descriptive.</p>" + seq
         )
     else:
-        body = (
+        body = seq + (
             "<p>The hypotheses, samples and tests were fixed before the first forecast "
             f"(<a href='{BLOB}/docs/PREREGISTRATION.md'>pre-registration</a>). The live test is "
             "group-sequential on the 1-hour horizon "
@@ -729,7 +760,7 @@ def render(scores: pd.DataFrame, ledger: Ledger, now: pd.Timestamp) -> str:
         _upcoming_html(upcoming(ledger, proofs, now), now),
         _boards_html(scores, lb, records),
         _verify_html(entries),
-        _results_html(),
+        _results_html(scores, now),
         "<h2 id='data'>Data</h2>"
         "<p>Everything on this page is computed from public files on the <code>live</code> "
         f"branch. <a href='{BLOB}/docs/DATA_API.md'>DATA_API.md</a> documents every file, "
