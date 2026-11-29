@@ -1,0 +1,19 @@
+INFO httpx2 HTTP Request: HEAD https://huggingface.co/amazon/chronos-2/resolve/main/adapter_config.json "HTTP/1.1 404 Not Found"
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING huggingface_hub.utils._http Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/170 [00:00<?, ?it/s]Loading weights: 100%|██████████| 170/170 [00:00<00:00, 9406.75it/s]
+INFO root Downloading checkpoint from Hugging Face repo google/timesfm-2.5-200m-pytorch
+INFO root Loading checkpoint from: /home/ahmed/.cache/huggingface/hub/models--google--timesfm-2.5-200m-pytorch/snapshots/1d952420fba87f3c6dee4f240de0f1a0fbc790e3/model.safetensors
+                  qlike       mse
+model                            
+log-har@1      0.192288  0.000222
+dvol@1         0.206219  0.000220
+timesfm-2.5@1  0.208665  0.000242
+harq@1         0.211096  0.000230
+tirex@1        0.222221  0.000302
+chronos-2@1    0.228623  0.000549
+har@1          0.235336  0.000247
+garch@1        0.240737  0.000241
+ewma@1         0.252593  0.000282
+gjr-garch@1    0.261721  0.000262
+rw@1           0.284444  0.000356

@@ -234,7 +234,11 @@ def cmd_report(args) -> int:
 
 
 # Sub-commands whose options belong to another module's own parser.
-DELEGATED = {"analyze": "volarena.analysis", "look": "volarena.sequential"}
+DELEGATED = {
+    "analyze": "volarena.analysis",
+    "look": "volarena.sequential",
+    "risk": "volarena.risk",
+}
 
 
 def main(argv: list[str] | None = None) -> int:
