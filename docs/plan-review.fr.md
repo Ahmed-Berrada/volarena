@@ -1,5 +1,12 @@
 # VolArena + FIXBench : revue du plan et décisions
 
+> **Mise à jour du 29 nov. 2026, soir.** Le calendrier de ce document est abandonné. Le
+> direct a démarré le 29 nov. 2026 à 16:26 UTC (genesis, tag `protocol-v1.0`). Les décisions
+> d'architecture qui font foi sont dans [DECISIONS.md](DECISIONS.md), issues d'une revue
+> par une swarm d'agents : pitch, données, infra, TSFM, méthodo, code, décision. Ce document
+> reste la trace de la première revue.
+
+
 29 nov. 2026 · revue du plan du 28 nov. 2026 · Ahmed BERRADA
 
 Ce document challenge le plan, puis fixe ce qui a été décidé. Il répond aussi aux non-dits
