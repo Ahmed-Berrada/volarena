@@ -122,8 +122,12 @@ forecasts until the window closes.
 - **Diebold–Mariano.** The test is two-sided, uses a Newey–West variance with lag
   max(h − 1, ⌊4(n/100)^(2/9)⌋) and the Harvey–Leybourne–Newbold correction, and compares
   against Student t(n − 1).
-- **Model Confidence Set.** Hansen, Lunde and Nason (2011), with the range statistic, a
-  stationary bootstrap of 2,000 replications, block length n^(1/3) and a fixed seed.
+- **Model Confidence Set.** Hansen, Lunde and Nason (2011), with the T_max statistic, a
+  stationary bootstrap of 2,000 replications, block length n^(1/3) and a fixed seed. T_max
+  was chosen over the range statistic T_R before the live start. On the 2021–2025 BTC 1d
+  backtest, T_R excluded HAR from the set (p = 0.004), while the pairwise DM test and a
+  two-model MCS both found no difference (p ≈ 0.5). The cause was one window in which the
+  HAR − Log-HAR QLIKE difference was −31. T_max gave p = 0.28.
 - The live leaderboard ranks models by mean QLIKE on the windows shared by every model
   that has at least 80 % of them. It reports DM p-values against HAR.
 

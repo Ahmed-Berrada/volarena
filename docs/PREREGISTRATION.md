@@ -67,7 +67,7 @@ beating a weaker one would prove nothing.
 | **H3** | The backtest-to-clean gap is larger for TSFMs than for econometric models | BT versus PR and LV | Difference in differences on mean QLIKE: (TSFM_clean − TSFM_BT) − (bench_clean − bench_BT). The CI comes from a block bootstrap over windows (block 168 h for 1h, 7 for 1d) |
 | **H4** | In stress windows, econometric models lose less accuracy than TSFMs | BT, PR and LV | Mean QLIKE ratio stress/normal per model, with the same DiD and bootstrap as H3 |
 
-The Model Confidence Set (10 %) is reported for every (asset, horizon, sample). It is
+The Model Confidence Set (10 %, T_max statistic: see PROTOCOL.md § 6 for why) is reported for every (asset, horizon, sample). It is
 descriptive, not a hypothesis test.
 
 **Regimes**, defined before any outcome is seen:

@@ -60,6 +60,9 @@ def combine(q: np.ndarray, horizon: Horizon) -> float:
 class Chronos2(Model):
     name, family = "chronos-2", "tsfm-zero-shot"
     checkpoint = "amazon/chronos-2"
+    # Weights added 2025-10-30 (commit 95a9710e); later commits only touch docs. Pinned.
+    revision = "29ec3766d36d6f73f0696f85560a422f50e8498c"
+    released = "2025-10-30"
     batched = True
 
     def __init__(self):
@@ -72,7 +75,9 @@ class Chronos2(Model):
             from chronos import Chronos2Pipeline
 
             torch.set_num_threads(max(1, torch.get_num_threads()))
-            self._pipe = Chronos2Pipeline.from_pretrained(self.checkpoint, device_map="cpu")
+            self._pipe = Chronos2Pipeline.from_pretrained(
+                self.checkpoint, revision=self.revision, device_map="cpu"
+            )
         return self._pipe
 
     def predict_many(self, contexts: list[np.ndarray], horizon: Horizon) -> list[float]:

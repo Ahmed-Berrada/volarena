@@ -91,7 +91,13 @@ def model_confidence_set(
         return pd.Series(np.nan, index=losses.columns, name="mcs_pvalue")
     block = block or max(2, int(round(len(clean) ** (1 / 3))))
     mcs = MCS(
-        clean, size=size, reps=reps, block_size=block, method="R", bootstrap="stationary", seed=seed
+        clean,
+        size=size,
+        reps=reps,
+        block_size=block,
+        method="max",
+        bootstrap="stationary",
+        seed=seed,
     )
     mcs.compute()
     return mcs.pvalues["Pvalue"].reindex(losses.columns).rename("mcs_pvalue")

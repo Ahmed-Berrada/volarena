@@ -232,3 +232,39 @@ def test_site_builds_empty_and_with_scores(tmp_path, monkeypatch):
     site.build(T0, live_dir, site_dir)
     page = (site_dir / "index.html").read_text()
     assert "BTC · 1h" in page and "har@1" in page
+
+
+def test_gap_did_is_zero_when_nothing_changes_and_detects_a_gap():
+    from volarena.report import gap_did
+
+    rng = np.random.default_rng(5)
+    idx = pd.date_range(T0, periods=400, freq="D").astype(str)
+
+    def sample(shift: float) -> pd.DataFrame:
+        b = rng.gamma(2, 0.15, 400)
+        m = b + shift + rng.normal(0, 0.02, 400)
+        return pd.concat(
+            [
+                pd.DataFrame({"window_start": idx, "model": "x", "qlike": m}),
+                pd.DataFrame({"window_start": idx, "model": "b", "qlike": b}),
+            ]
+        )
+
+    same = gap_did(sample(0.0), sample(0.0), "x", "b", block=7)
+    assert same["ci_lo"] < 0 < same["ci_hi"]
+    gap = gap_did(sample(-0.05), sample(0.05), "x", "b", block=7)
+    assert gap["did"] == pytest.approx(0.10, abs=0.01) and gap["ci_lo"] > 0
+
+
+@pytest.mark.parametrize("horizon", list(Horizon))
+def test_tsfm_context_ignores_the_future(horizon):
+    from volarena.models.tsfm import context
+
+    full = synthetic_hourly(24 * 60)
+    s = horizon.floor(full.index[-1] - pd.Timedelta(hours=24 * 8))
+    tampered = full.copy()
+    tampered.loc[tampered.index > s - pd.Timedelta(hours=2), "rv"] *= 50
+    a = context(live.information_set(full, s), horizon)
+    b = context(live.information_set(tampered, s), horizon)
+    np.testing.assert_array_equal(a, b)
+    assert len(a) > 0 and np.isfinite(a).all()
