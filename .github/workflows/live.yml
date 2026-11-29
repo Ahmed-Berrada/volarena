@@ -20,7 +20,6 @@ concurrency:
 env:
   VOLARENA_ROOT: ${{ github.workspace }}/state
   VOLARENA_REQUIRE_TSFM: "1"
-  VOLARENA_RAW_DIR: ${{ runner.temp }}/raw
   UV_LINK_MODE: copy
 
 jobs:
@@ -48,7 +47,9 @@ jobs:
         working-directory: code
         run: uv sync --frozen --group tsfm
       - name: Count entries already published
-        run: echo "PUSHED=$(grep -c . state/live/ledger.jsonl 2>/dev/null || echo 0)" >> "$GITHUB_ENV"
+        run: |
+          echo "PUSHED=$(grep -c . state/live/ledger.jsonl 2>/dev/null || echo 0)" >> "$GITHUB_ENV"
+          echo "VOLARENA_RAW_DIR=$RUNNER_TEMP/raw" >> "$GITHUB_ENV"
       - name: Update, reconcile (02 UTC), forecast + RFC 3161 stamp, score, build site
         working-directory: code
         run: uv run volarena run || echo "RUN_FAILED=1" >> "$GITHUB_ENV"
