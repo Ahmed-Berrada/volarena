@@ -13,6 +13,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  attestations: write
 
 concurrency:
   group: live
@@ -54,6 +55,19 @@ jobs:
       - name: Update, reconcile (02 UTC), forecast + RFC 3161 stamp, score, build site
         working-directory: code
         run: uv run volarena run || echo "RUN_FAILED=1" >> "$GITHUB_ENV"
+      - name: Daily OpenTimestamps anchor of the ledger head (Bitcoin; ADR-007d)
+        if: always()
+        continue-on-error: true
+        working-directory: state
+        run: |
+          [ -f live/ledger.jsonl ] || exit 0
+          mkdir -p live/ots
+          day=$(date -u +%Y-%m-%d)
+          if [ "$(date -u +%H)" = "03" ] && [ ! -f "live/ots/$day.txt" ]; then
+            tail -1 live/ledger.jsonl | python3 -c "import json,sys; e=json.loads(sys.stdin.read()); print(e['seq'], e['hash'])" > "live/ots/$day.txt"
+            uvx --from opentimestamps-client ots stamp "live/ots/$day.txt"
+          fi
+          for f in live/ots/*.ots; do [ -e "$f" ] && uvx --from opentimestamps-client ots upgrade "$f" || true; done
       - name: Verify the ledger
         working-directory: code
         run: uv run volarena verify
@@ -70,7 +84,19 @@ jobs:
             git reset -q --hard HEAD~1
             exit 1
           fi
-          git push origin HEAD:live
+          echo "COMMITTED=1" >> "$GITHUB_ENV"
+      - name: Sigstore attestation of the ledger and today's forecasts (Rekor; ADR-007b)
+        if: env.COMMITTED == '1'
+        continue-on-error: true
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            state/live/ledger.jsonl
+            state/live/forecasts/*.jsonl
+      - name: Push to `live`
+        if: env.COMMITTED == '1'
+        working-directory: state
+        run: git push origin HEAD:live
       - name: Upload the leaderboard
         uses: actions/upload-pages-artifact@v3
         with:
