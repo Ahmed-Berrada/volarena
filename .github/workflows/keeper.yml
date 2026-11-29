@@ -1,0 +1,48 @@
+# Fallback trigger for the live job (ADR-007c). GitHub's scheduler can be late, skip runs,
+# or not start at all on a new repository. workflow_dispatch events created with
+# GITHUB_TOKEN are allowed to start workflows, so this job dispatches `live` at the issuance
+# slots, then dispatches itself before the 6 h job limit. It stops the chain on its own as
+# soon as the native schedule has produced a run in the last 2 hours.
+name: keeper
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: keeper
+  cancel-in-progress: true
+
+jobs:
+  keep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Dispatch live at :08, :23, :38 for up to 5 h 40 min
+        run: |
+          end=$(( $(date +%s) + 340 * 60 ))
+          last=""
+          while [ "$(date +%s)" -lt "$end" ]; do
+            m=$(date -u +%M); slot=$(date -u +%H)$m
+            if { [ "$m" = "08" ] || [ "$m" = "23" ] || [ "$m" = "38" ]; } && [ "$slot" != "$last" ]; then
+              gh workflow run live.yml && echo "dispatched live at $(date -u +%H:%M)"
+              last=$slot
+            fi
+            sleep 20
+          done
+      - name: Hand over to the native schedule if it works, else re-arm
+        run: |
+          since=$(date -u -d '2 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          n=$(gh run list --workflow live.yml --event schedule --limit 20 --json createdAt \
+                --jq "[.[] | select(.createdAt > \"$since\")] | length")
+          if [ "$n" -gt 0 ]; then
+            echo "native schedule produced $n run(s) in the last 2 h: keeper stops"
+          else
+            gh workflow run keeper.yml && echo "keeper re-armed"
+          fi
