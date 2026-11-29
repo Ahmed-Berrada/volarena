@@ -242,9 +242,59 @@ class TiRex(_TSFM):
         return NATIVE_Q, np.asarray(q)
 
 
+class Chronos2FT(Chronos2):
+    """Chronos-2 fine-tuned with LoRA for H2 (amendment A5; scripts/kaggle_finetune.py).
+
+    The checkpoint is a GitHub Release asset. It is loaded only if its SHA-256 equals
+    FT_SHA256, so the live job can only ever run the exact weights that were trained under
+    the frozen recipe. 1h only. Registered once FT_SHA256 is set.
+    """
+
+    name = "chronos-2-ft"
+    family = "tsfm-finetuned"
+    horizons = (Horizon.H1,)
+    FT_URL = "https://github.com/Ahmed-Berrada/volarena/releases/download/chronos-2-ft-v1/chronos-2-ft.tar.gz"
+    FT_SHA256: str | None = None  # set when the Kaggle run of A5 is published
+    released = None  # trained on 2020-2025; holdout 2026-01-01 onwards (A5)
+
+    @property
+    def pipe(self):
+        if self._pipe is None:
+            import hashlib
+            import os
+            import tarfile
+            import urllib.request
+            from pathlib import Path
+
+            import torch
+            from chronos import Chronos2Pipeline
+
+            if not self.FT_SHA256:
+                raise RuntimeError("chronos-2-ft checkpoint not published yet")
+            cache = Path(os.environ.get("HF_HOME", Path.home() / ".cache" / "huggingface"))
+            root = cache / "volarena" / f"chronos-2-ft-{self.FT_SHA256[:12]}"
+            tarball = root.with_suffix(".tar.gz")
+            if not (root / "chronos-2-ft").exists():
+                root.parent.mkdir(parents=True, exist_ok=True)
+                if not tarball.exists():
+                    urllib.request.urlretrieve(self.FT_URL, tarball)
+                digest = hashlib.sha256(tarball.read_bytes()).hexdigest()
+                if digest != self.FT_SHA256:
+                    tarball.unlink()
+                    raise RuntimeError(f"chronos-2-ft checksum mismatch: {digest}")
+                with tarfile.open(tarball) as tf:
+                    tf.extractall(root, filter="data")
+            torch.set_num_threads(4)
+            self._pipe = Chronos2Pipeline.from_pretrained(root / "chronos-2-ft", device_map="cpu")
+        return self._pipe
+
+
 def tsfm_models() -> list[Model]:
     import chronos  # noqa: F401 - fail fast if the optional group is not installed
     import timesfm  # noqa: F401
     import tirex  # noqa: F401
 
-    return [Chronos2(), TimesFM25(), TiRex()]
+    models: list[Model] = [Chronos2(), TimesFM25(), TiRex()]
+    if Chronos2FT.FT_SHA256:
+        models.append(Chronos2FT())
+    return models
