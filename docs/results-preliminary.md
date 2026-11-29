@@ -16,7 +16,7 @@ Full tables:
 
 - At **1d** and **1w**, Log-HAR is the best or tied for best on every asset. It is in every
   Model Confidence Set. HARQ comes close. GARCH-family models lose 25–50 % in QLIKE.
-- At **1h**, the hour-of-day term matters a lot. Log-HAR-S beats Log-HAR by 8–11 % in
+- At **1h**, the hour-of-day term matters a lot. Log-HAR-S beats Log-HAR by 6–11 % in
   QLIKE, with DM p < 0.001 on every asset and in both samples. **A study that benchmarks
   TSFMs at 1h against a non-seasonal HAR would report a spurious TSFM win.** On BTC PR 1h,
   Chronos-2 beats Log-HAR (0.428 against 0.475) but ties Log-HAR-S (0.433, p = 0.86).

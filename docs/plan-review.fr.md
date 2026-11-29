@@ -358,7 +358,7 @@ Le design complet est dans `~/Projects/fixfuzz/docs/DESIGN.md`.
 
 Le détail est dans [results-preliminary.md](results-preliminary.md).
 
-- **La saisonnalité décide du verdict à 1 h.** Log-HAR-S bat Log-HAR de 8 à 11 % (p < 0,001
+- **La saisonnalité décide du verdict à 1 h.** Log-HAR-S bat Log-HAR de 6 à 11 % (6–8 % en BT, 9–11 % en post-release) (p < 0,001
   partout). Face au Log-HAR non saisonnier, Chronos-2 « gagnerait » ; face au saisonnier,
   il fait jeu égal.
 - **Sur l'échantillon propre** (post-release, du 1er nov. 2025 au 27 nov. 2026), Chronos-2
