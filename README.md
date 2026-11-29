@@ -98,16 +98,34 @@ Field definitions are in [PROTOCOL.md § 5.1](docs/PROTOCOL.md#51-ledger-volaren
 
 ## Models
 
+Fourteen models are live, from five TSFM developers plus the options market.
+
 | Family | Models |
 |---|---|
 | Naive | `rw`, `ewma` |
 | Econometric | `har`, `log-har`, `log-har-s` (1h), `harq`, `garch`, `gjr-garch` |
-| TSFM zero-shot | `chronos-2`, `timesfm-2.5`, `tirex` (pinned revisions) |
-| Planned, by amendment | fine-tuned TSFMs, `dvol` implied-volatility benchmark |
+| TSFM zero-shot, primary family | `chronos-2` (Amazon), `timesfm-2.5` (Google), `tirex` (NX-AI) |
+| TSFM zero-shot, secondary family | `moirai-2` (Salesforce), `ttm` (IBM), each in an isolated environment under `legacy/` (amendment A6) |
+| Market | `dvol`: Deribit implied volatility, BTC and ETH (amendment A2) |
+| Fine-tuned | `chronos-2-ft`, a LoRA recipe frozen in amendment A5. It enters once the GPU run is published |
 
-Benchmarks: `log-har` at 1d and 1w, `log-har-s` at 1h. Exact specifications are in
-[PREREGISTRATION.md § 3](docs/PREREGISTRATION.md#3-models). TiRex is built with technology
-from NXAI (NXAI Community License).
+Benchmarks: `log-har-s` at 1h, `log-har` at 1d and 1w. All revisions are pinned. Exact
+specifications are in [PREREGISTRATION.md](docs/PREREGISTRATION.md) and its dated amendments.
+TiRex is built with technology from NXAI (NXAI Community License). Moirai-2 is CC-BY-NC-4.0
+(this benchmark is non-commercial research).
+
+## How conclusions are reached
+
+- **When.** The live test is group-sequential on the 1-hour horizon. Looks happen monthly
+  from day 90 (2027-02-27), with O'Brien–Fleming boundaries that permit an early stop
+  without inflating false positives. [POWER.md](docs/POWER.md) explains why 1h is the
+  primary horizon: at 1d, a 10 % difference would take decades to detect.
+  `volarena look` computes the current decision and refuses to conclude before day 90.
+- **What else.** `volarena analyze` covers H1–H4, equivalence (TOST), Holm and the
+  robustness set. `volarena risk` gives VaR backtests (Kupiec, Christoffersen) and
+  quantile calibration.
+- **Frozen-code backtests** (2021–2026, each TSFM split at its release date):
+  [results-v1.md](docs/results-v1.md), once published.
 
 ## Repository layout
 
