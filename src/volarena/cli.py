@@ -31,6 +31,7 @@ def cmd_backfill(args) -> int:
             s = binance.archive_month(a.symbol, str(m))
             if s is None:
                 logging.info("%s %s: not in archive", a.name, m)
+                prev_tail = None  # never forward-fill across a missing file
                 continue
             if prev_tail is not None:  # carry the previous month's last bar across the seam
                 s = pd.concat([prev_tail, s])
@@ -43,6 +44,7 @@ def cmd_backfill(args) -> int:
         for d in pd.date_range(first_day, yesterday.tz_localize(None), freq="D"):
             s = binance.archive_day(a.symbol, d.strftime("%Y-%m-%d"))
             if s is None:
+                prev_tail = None
                 continue
             if prev_tail is not None:
                 s = pd.concat([prev_tail, s])
@@ -60,18 +62,60 @@ def cmd_update(args) -> int:
 
 
 def cmd_forecast(args) -> int:
-    from volarena.live import issue
+    from volarena.live import issue, stamp
 
     e = issue(_now(args))
-    print("nothing due" if e is None else f"ledger entry {e['seq']}: {e['n_lines']} forecasts")
+    if e is None:
+        print("nothing due")
+        return 0
+    print(f"ledger entry {e['seq']}: {e['n_lines']} forecasts")
+    if not getattr(args, "no_stamp", False):
+        print("timestamps:", stamp(e))
     return 0
 
 
 def cmd_score(args) -> int:
-    from volarena.live import score
+    from volarena.live import proofs, score
 
-    print(f"{score(_now(args))} forecasts scored")
+    if getattr(args, "no_stamp", False):
+        n = score(_now(args))
+    else:
+        known = proofs()
+        n = score(
+            _now(args),
+            proof=lambda r: known.get((r["model"], r["asset"], r["horizon"], r["window_start"])),
+        )
+    print(f"{n} forecasts scored")
     return 0
+
+
+def cmd_reconcile(args) -> int:
+    from volarena.live import reconcile
+
+    print(f"{reconcile(_now(args), days=args.days)} hourly rows reconciled with the archive")
+    return 0
+
+
+def cmd_verify_tsa(args) -> int:
+    """Every ledger entry has at least one verified RFC 3161 token before its first window."""
+    from volarena.ledger import Ledger
+    from volarena.live import now_utc, proofs
+
+    known = proofs()
+    bad = 0
+    since = now_utc() - pd.Timedelta(hours=args.since_hours)
+    for e, recs in Ledger(config.LIVE_DIR).batches():
+        if pd.Timestamp(e["issued_at"]) < since:
+            continue
+        first = min(pd.Timestamp(r["window_start"]) for r in recs)
+        t = known.get(
+            (recs[0]["model"], recs[0]["asset"], recs[0]["horizon"], recs[0]["window_start"])
+        )
+        if t is None or t >= first:
+            bad += 1
+            print(f"UNPROVEN entry {e['seq']}: proof {t}, first window {first}")
+    print("tsa OK" if not bad else f"{bad} unproven entries")
+    return 1 if bad else 0
 
 
 def cmd_site(args) -> int:
@@ -101,6 +145,17 @@ def cmd_verify_timing(args) -> int:
     return 1 if problems else 0
 
 
+def cmd_guard_push(args) -> int:
+    """Exit 1 if any not-yet-pushed ledger entry would be published too late."""
+    from volarena.ledger import late_unpushed
+    from volarena.live import now_utc
+
+    problems = late_unpushed(config.LIVE_DIR, args.pushed_entries, now_utc(), args.margin)
+    for p in problems:
+        print("LATE", p)
+    return 1 if problems else 0
+
+
 def cmd_watchdog(args) -> int:
     from volarena.ledger import Ledger
     from volarena.live import now_utc
@@ -115,18 +170,26 @@ def cmd_watchdog(args) -> int:
 
 
 def cmd_run(args) -> int:
-    """The scheduled job: update, forecast, score, site. A data failure skips forecasting
-    (stale data would be flagged anyway) but still scores and rebuilds the site."""
+    """The scheduled job: update, forecast, score, site. Each step is guarded so that one
+    failure (one asset's feed, one step) never prevents the others. Returns 1 if any step
+    failed, so the workflow reports it."""
+    from volarena.live import update
+
     rc = 0
-    try:
-        cmd_update(args)
-    except Exception as exc:
-        logging.error("update failed: %r", exc)
+    result = update(_now(args))
+    print(result)
+    if any(isinstance(v, str) for v in result.values()):
         rc = 1
-    if rc == 0:
-        cmd_forecast(args)
-    cmd_score(args)
-    cmd_site(args)
+    steps = [cmd_forecast, cmd_score, cmd_site]
+    if _now(args).hour == config.RECONCILE_HOUR_UTC:
+        args.days = 3
+        steps.insert(0, cmd_reconcile)
+    for step in steps:
+        try:
+            step(args)
+        except Exception as exc:
+            logging.exception("%s failed: %r", step.__name__, exc)
+            rc = 1
     return rc
 
 
@@ -146,7 +209,6 @@ def cmd_backtest(args) -> int:
         models,
         args.start,
         args.end,
-        refit_hours=args.refit_hours,
         step=args.step,
     )
     out.to_csv(args.out, index=False)
@@ -190,12 +252,28 @@ def main(argv: list[str] | None = None) -> int:
     ]:
         s = sub.add_parser(name)
         s.add_argument("--now", help="override the clock (UTC), for replays and tests")
+        s.add_argument(
+            "--no-stamp",
+            action="store_true",
+            help="skip RFC 3161 timestamping and proof checks (local tests only)",
+        )
         s.set_defaults(fn=fn)
+    rc = sub.add_parser("reconcile", help="overwrite recent hours from the daily archive")
+    rc.add_argument("--now")
+    rc.add_argument("--days", type=int, default=3)
+    rc.set_defaults(fn=cmd_reconcile)
+    vt = sub.add_parser("verify-tsa", help="check RFC 3161 proofs of recent entries")
+    vt.add_argument("--since-hours", type=float, default=48)
+    vt.set_defaults(fn=cmd_verify_tsa)
 
     sub.add_parser("verify", help="check the ledger hash chain").set_defaults(fn=cmd_verify)
     sub.add_parser("verify-timing", help="check commit dates against window starts").set_defaults(
         fn=cmd_verify_timing
     )
+    g = sub.add_parser("guard-push", help="refuse to publish entries that would be late")
+    g.add_argument("--pushed-entries", type=int, required=True)
+    g.add_argument("--margin", type=float, default=2.0, help="minutes")
+    g.set_defaults(fn=cmd_guard_push)
     w = sub.add_parser("watchdog", help="fail if the live job has gone quiet")
     w.add_argument("--max-age-hours", type=float, default=3)
     w.set_defaults(fn=cmd_watchdog)
@@ -206,7 +284,6 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--start", required=True)
     t.add_argument("--end", required=True)
     t.add_argument("--step", type=int, default=1)
-    t.add_argument("--refit-hours", type=int, default=168)
     t.add_argument("--models", nargs="*")
     t.add_argument("--baselines-only", action="store_true")
     t.add_argument("--out", required=True)

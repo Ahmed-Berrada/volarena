@@ -36,3 +36,18 @@ jobs:
           print(len(s), 'bars, last', s.index[-1])
           print(hourly_from_minutes(s).tail(2))
           "
+      - name: RFC 3161 timestamp authorities
+        run: |
+          uv run python -c "
+          import time
+          from volarena import timestamps as ts
+          d = 'ab' * 32
+          import pathlib, tempfile
+          for tsa in ts.TSAS:
+              t0 = time.time()
+              tok = ts.request_token(d, tsa)
+              p = pathlib.Path(tempfile.mkdtemp()) / 'x.tsr'
+              p.write_bytes(tok)
+              print(tsa, 'genTime', ts.gen_time(tok), 'verified', ts.verify_token(p, d, tsa), round(time.time() - t0, 2), 's')
+              assert ts.verify_token(p, d, tsa)
+          "

@@ -3,6 +3,8 @@ dated protocol amendment (docs/PROTOCOL.md section 7)."""
 
 from __future__ import annotations
 
+import os
+
 from volarena.models.base import Model
 from volarena.models.classic import Ewma, Garch, Har, RandomWalk
 
@@ -27,5 +29,8 @@ def all_models() -> list[Model]:
 
         models += tsfm_models()
     except ImportError:
-        pass
+        # The live job sets VOLARENA_REQUIRE_TSFM=1: a missing group must fail, not
+        # silently shrink the benchmark.
+        if os.environ.get("VOLARENA_REQUIRE_TSFM") == "1":
+            raise
     return models

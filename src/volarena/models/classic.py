@@ -159,7 +159,8 @@ class Garch(Model):
 
     @staticmethod
     def _returns(hist: pd.DataFrame, horizon: Horizon) -> np.ndarray:
-        ret = hist["ret"].to_numpy(dtype=float)
+        ret = hist["ret"].to_numpy(dtype=float).copy()
+        ret[~hist["valid"].to_numpy(dtype=bool)] = np.nan  # forward-filled zeros are not data
         if horizon is Horizon.H1:
             r = ret[-2160:]
         else:

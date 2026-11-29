@@ -12,6 +12,9 @@ from pathlib import Path
 
 PROTOCOL_VERSION = "1.0"
 
+# Single venue for every series (ADR-002). Changing it is a full migration by amendment.
+SOURCE = "binance-spot"
+
 
 @dataclass(frozen=True)
 class Asset:
@@ -29,6 +32,8 @@ ASSET_BY_NAME = {a.name: a for a in ASSETS}
 # --- Realized-variance construction (docs/PROTOCOL.md section 2) ---------------------------
 SUBSAMPLE_STEP_MIN = 5  # return sampling frequency, in minutes
 MIN_BARS_PER_HOUR = 54  # an hour with fewer 1-minute bars (90 %) is invalid
+RV_FLOOR = 1e-12  # a window with realized variance below this is void (QLIKE undefined)
+FINAL_AFTER_HOURS = 72  # scores become final this long after the window closes (ADR-003)
 
 # --- Forecast issuance (docs/PROTOCOL.md section 3) ---------------------------------------
 # Information set for a window that opens at S: every hour that *ended* at or before
@@ -36,7 +41,17 @@ MIN_BARS_PER_HOUR = 54  # an hour with fewer 1-minute bars (90 %) is invalid
 INFO_LAG_HOURS = 1
 # A forecast must be committed (pushed) strictly before the window opens. The job refuses
 # to issue a forecast less than MIN_LEAD_MINUTES before the window opens.
-MIN_LEAD_MINUTES = 5
+MIN_LEAD_MINUTES = 15
+# A record is dropped if the clock is within this margin of its window start at append time.
+APPEND_GUARD_MINUTES = 2
+# If more than this many trailing hours of the information set are missing, the window is
+# skipped for every model (ADR-004).
+STALE_MAX_HOURS = 3
+# Refit grid shared by backtest and live (ADR-008): models are refitted at origins
+# REFIT_ANCHOR + k * REFIT_HOURS, on the information set of that origin.
+REFIT_ANCHOR = "2021-01-01T00:00:00Z"
+REFIT_HOURS = 168
+RECONCILE_HOUR_UTC = 2  # runs in this UTC hour reconcile the last 3 days with the archive
 
 # --- Paths ---------------------------------------------------------------------------------
 REPO_ROOT = Path(os.environ.get("VOLARENA_ROOT", Path(__file__).resolve().parents[2]))

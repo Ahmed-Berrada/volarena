@@ -1,9 +1,10 @@
-"""Pseudo-out-of-sample backtest under the *live* information rule.
+"""Pseudo-out-of-sample backtest under the *live* rules.
 
-For each aligned window start S in [start, end], every model sees exactly
-``live.information_set(full, S)`` (rows up to S - 2h), is refitted every ``refit_hours``
-on that information only, and forecasts the window. This is what makes the
-backtest -> live gap (hypothesis H3) a like-for-like comparison.
+For each aligned window start S in [start, end], every model is handled exactly as the
+live job handles it (``volarena.live``): it is fitted on ``live.fit_view`` (the information
+set of the refit-grid origin <= S, ADR-008), it predicts on ``live.predict_view`` (rows up
+to S - 2 h), and a failed fit or a non-positive forecast means no forecast. This is what
+makes the backtest -> live gap (hypothesis H3) a like-for-like comparison.
 """
 
 from __future__ import annotations
@@ -13,26 +14,19 @@ import logging
 import numpy as np
 import pandas as pd
 
-from volarena.live import information_set
+from volarena.live import fit_view, predict_view, refit_origin
 from volarena.models.base import Model
 from volarena.scoring import mse, qlike, realized
 from volarena.windows import Horizon, Window
 
 log = logging.getLogger("volarena.backtest")
 
-PREDICT_ROWS = 30_000  # rows handed to predict(); covers every model's lookback
 BATCH = 64
-FIT_ROWS = 2 * 365 * 24 + 720 + 48 + 30_000
+FIT_FAILED = object()
 
 
 def run(
-    full: pd.DataFrame,
-    horizon: Horizon,
-    models: list[Model],
-    start,
-    end,
-    refit_hours: int = 168,
-    step: int = 1,
+    full: pd.DataFrame, horizon: Horizon, models: list[Model], start, end, step: int = 1
 ) -> pd.DataFrame:
     """Forecasts, realized values and losses for every (origin, model).
 
@@ -40,12 +34,12 @@ def run(
     so every hour of the day stays represented).
     """
     starts = horizon.starts(start, end)[::step]
-    pos = full.index.get_indexer(starts.map(lambda s: s - pd.Timedelta(hours=2)))
-    rows = []
-    states: dict[str, object] = {}
-    last_fit: dict[str, pd.Timestamp] = {}
+    starts = starts[starts - pd.Timedelta(hours=2) >= full.index[0]]
     models = [m for m in models if horizon in m.horizons]
     batched = [m for m in models if getattr(m, "batched", False)]
+    rows: list[tuple] = []
+    states: dict[str, object] = {}
+    fitted_at: dict[str, pd.Timestamp] = {}
     pending: list[tuple[pd.Timestamp, float | None, np.ndarray]] = []
 
     def flush() -> None:
@@ -56,39 +50,39 @@ def run(
             except Exception as exc:
                 log.warning("batch predict failed %s: %r", m.id, exc)
                 fs = [np.nan] * len(pending)
-            rows.extend(
-                (s_, m.id, m.family, f, rv_) for (s_, rv_, _), f in zip(pending, fs, strict=True)
-            )
+            for (s_, rv_, _), f in zip(pending, fs, strict=True):
+                ok = np.isfinite(f) and f > 0
+                rows.append((s_, m.id, m.family, f if ok else np.nan, rv_))
         pending.clear()
 
-    for s, p in zip(starts, pos, strict=True):
-        if p < 0:
-            continue
+    for s in starts:
         rv = realized(full, Window(horizon, s))
+        hist = predict_view(full, s)
         if batched:
             from volarena.models.tsfm import context
 
-            pending.append(
-                (s, rv, context(full.iloc[max(0, p + 1 - PREDICT_ROWS) : p + 1], horizon))
-            )
+            pending.append((s, rv, context(hist, horizon)))
             if len(pending) >= BATCH:
                 flush()
+        origin = refit_origin(s)
         for m in models:
             if m in batched:
                 continue
-            if m.id not in last_fit or (s - last_fit[m.id]) >= pd.Timedelta(hours=refit_hours):
-                hist_fit = information_set(full, s).iloc[-FIT_ROWS:]
+            if fitted_at.get(m.id) != origin:
                 try:
-                    states[m.id] = m.fit(hist_fit, horizon)
-                except Exception as exc:
+                    states[m.id] = m.fit(fit_view(full, s), horizon)
+                except Exception as exc:  # live excludes the model: do the same
                     log.warning("fit failed %s %s: %r", m.id, s, exc)
-                    states[m.id] = None
-                last_fit[m.id] = s
-            hist = full.iloc[max(0, p + 1 - PREDICT_ROWS) : p + 1]
+                    states[m.id] = FIT_FAILED
+                fitted_at[m.id] = origin
             try:
+                if states[m.id] is FIT_FAILED:
+                    raise RuntimeError("fit failed")
                 f = float(m.predict(hist, states[m.id], horizon))
+                if not np.isfinite(f) or f <= 0:
+                    raise ValueError(f"non-positive forecast {f}")
             except Exception as exc:
-                log.warning("predict failed %s %s: %r", m.id, s, exc)
+                log.debug("predict failed %s %s: %r", m.id, s, exc)
                 f = np.nan
             rows.append((s, m.id, m.family, f, rv))
     if pending:

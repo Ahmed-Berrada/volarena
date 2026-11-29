@@ -81,8 +81,8 @@ def issuable_window(horizon: Horizon, now: pd.Timestamp) -> Window | None:
 
     A run may forecast window S only when (a) the information set is complete, i.e.
     now >= info_cutoff(S) and (b) at least MIN_LEAD_MINUTES remain before S opens.
-    With INFO_LAG_HOURS = 1 this gives every window a 55-minute issuance slot,
-    [S - 1h, S - 5 min), covered by two scheduled runs per hour.
+    With INFO_LAG_HOURS = 1 and a 15-minute lead this gives every window a 45-minute slot,
+    [S - 1h, S - 15 min), covered by three scheduled runs per hour (:08, :23, :38).
     """
     now = to_utc(now)
     start = horizon.next_start(now)

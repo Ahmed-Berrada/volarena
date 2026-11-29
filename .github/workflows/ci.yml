@@ -5,8 +5,11 @@ on:
     branches: [main]
   pull_request:
   schedule:
-    - cron: "7 6 * * *" # daily watchdog
+    - cron: "7 6 * * *" # daily integrity check of the `live` branch + watchdog
   workflow_dispatch:
+
+env:
+  VOLARENA_ROOT: ${{ github.workspace }}/state
 
 jobs:
   test:
@@ -20,17 +23,31 @@ jobs:
       - run: uv run pytest -q
 
   integrity:
+    # Bot pushes made with GITHUB_TOKEN do not trigger workflows, so the full-history checks
+    # run here every day and on demand (the live job itself runs `verify` before each push).
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # full history: the timing check reads commit dates
+          path: code
+      - uses: actions/checkout@v4
+        with:
+          ref: live
+          path: state
+          fetch-depth: 0 # the append-only and timing checks read the whole history
       - uses: astral-sh/setup-uv@v6
-      - run: uv sync --frozen
-      - name: Hash chain and batch hashes
+      - working-directory: code
+        run: uv sync --frozen
+      - name: Hash chain, batches, schema
+        working-directory: code
         run: uv run volarena verify
-      - name: Every batch was committed before its first window opened
+      - name: History is append-only; commits precede their windows
+        working-directory: code
         run: uv run volarena verify-timing
-      - name: Watchdog - the live job issued a forecast in the last 3 hours
+      - name: Every entry has an RFC 3161 token dated before its first window
+        working-directory: code
+        run: uv run volarena verify-tsa
+      - name: Watchdog - a forecast batch was issued in the last 3 hours
         if: github.event_name == 'schedule'
+        working-directory: code
         run: uv run volarena watchdog --max-age-hours 3

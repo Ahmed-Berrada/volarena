@@ -101,17 +101,16 @@ def test_issuance_slot():
 @pytest.mark.parametrize("horizon", list(Horizon))
 def test_models_ignore_everything_after_the_information_set(horizon):
     full = synthetic_hourly(24 * 60)
-    s = full.index[-1] - pd.Timedelta(hours=24 * 8)
-    s = horizon.floor(s)
+    s = horizon.floor(full.index[-1] - pd.Timedelta(hours=24 * 8))
     hist = live.information_set(full, s)
     assert hist.index[-1] == s - pd.Timedelta(hours=2)
     tampered = full.copy()
     tampered.loc[tampered.index > hist.index[-1], "rv"] *= 50
-    hist2 = live.information_set(tampered, s)
+    tampered.loc[tampered.index > hist.index[-1], "ret"] *= 7
     for m in baseline_models():
         if horizon in m.horizons:
-            a = live.forecast_window(m, hist, horizon)
-            b = live.forecast_window(m, hist2, horizon)
+            a = live.forecast_window(m, full, s, horizon)
+            b = live.forecast_window(m, tampered, s, horizon)
             assert a == pytest.approx(b), m.id
 
 
@@ -128,10 +127,68 @@ def test_har_training_targets_stay_inside_history():
 # --- ledger ------------------------------------------------------------------------------
 
 
+def rec(model: str, f: float, issued: str, start: str = "2026-12-02T00:00:00Z") -> dict:
+    return {
+        "model": model,
+        "asset": "BTC",
+        "horizon": "1d",
+        "window_start": start,
+        "window_end": "2026-12-03T00:00:00Z",
+        "forecast": f,
+        "issued_at": issued,
+    }
+
+
+def test_ledger_detects_orphans_duplicates_and_late_records(tmp_path):
+    led = Ledger(tmp_path)
+    led.append_batch([rec("a", 1.0, "2026-12-01T00:20:00Z")], "2026-12-01T00:20:00Z")
+    f = tmp_path / "forecasts" / "2026-12-01.jsonl"
+    with f.open("a") as fh:  # crash between forecast append and ledger append
+        fh.write('{"orphan":1}\n')
+    led.append_batch([rec("b", 1.0, "2026-12-01T01:20:00Z")], "2026-12-01T01:20:00Z")
+    assert any("expected 1" in p for p in led.verify())
+
+    led2 = Ledger(tmp_path / "b")
+    led2.append_batch([rec("a", 1.0, "2026-12-01T00:20:00Z")], "2026-12-01T00:20:00Z")
+    led2.append_batch([rec("a", 2.0, "2026-12-01T01:20:00Z")], "2026-12-01T01:20:00Z")
+    assert any("duplicate" in p for p in led2.verify())
+
+    led3 = Ledger(tmp_path / "c")
+    led3.append_batch([rec("a", 1.0, "2026-12-02T00:00:00Z")], "2026-12-02T00:00:00Z")
+    assert any("not before window" in p for p in led3.verify())
+
+
+def test_push_guard_flags_entries_too_close_to_their_window(tmp_path):
+    from volarena.ledger import late_unpushed
+
+    led = Ledger(tmp_path)
+    led.append_batch([rec("a", 1.0, "2026-12-01T23:50:00Z")], "2026-12-01T23:50:00Z")
+    near = pd.Timestamp("2026-12-01T23:59:00Z")
+    assert late_unpushed(tmp_path, 0, near, 2.0)
+    assert not late_unpushed(tmp_path, 0, near - pd.Timedelta(minutes=10), 2.0)
+    assert not late_unpushed(tmp_path, 1, near, 2.0)  # already pushed
+
+
+def test_stale_feed_still_forecasts_the_right_window(tmp_path, monkeypatch):
+    data_dir, live_dir = tmp_path / "data", tmp_path / "live"
+    monkeypatch.setattr(live.config, "ASSETS", live.config.ASSETS[:1])
+    full = synthetic_hourly(24 * 40)
+    s = Horizon.D1.floor(full.index[-1]) - pd.Timedelta(days=2)
+    store.upsert("BTC", full.loc[: s - pd.Timedelta(hours=5)], data_dir)  # 3 hours stale
+    now = s - pd.Timedelta(minutes=40)
+    live.issue(now, live_dir, data_dir, baseline_models(), clock=lambda: now)
+    recs = [r for r in Ledger(live_dir).records() if r["horizon"] == "1d"]
+    assert recs and all(r["stale_hours"] == 3 for r in recs)
+    assert all(
+        r["info_last_row"] == (s - pd.Timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        for r in recs
+    )
+
+
 def test_ledger_detects_tampering(tmp_path):
     led = Ledger(tmp_path)
-    led.append_batch([{"model": "a", "forecast": 1.0}], "2026-12-01T00:20:00Z")
-    led.append_batch([{"model": "b", "forecast": 2.0}], "2026-12-01T01:20:00Z")
+    led.append_batch([rec("a", 1.0, "2026-12-01T00:20:00Z")], "2026-12-01T00:20:00Z")
+    led.append_batch([rec("b", 2.0, "2026-12-01T01:20:00Z")], "2026-12-01T01:20:00Z")
     assert led.verify() == []
     f = tmp_path / "forecasts" / "2026-12-01.jsonl"
     f.write_text(f.read_text().replace("2.0", "2.5"))
@@ -141,7 +198,7 @@ def test_ledger_detects_tampering(tmp_path):
 def test_ledger_detects_rewritten_entry(tmp_path):
     led = Ledger(tmp_path)
     for i in range(3):
-        led.append_batch([{"i": i}], f"2026-12-01T0{i}:20:00Z")
+        led.append_batch([rec(f"m{i}", 1.0, f"2026-12-01T0{i}:20:00Z")], f"2026-12-01T0{i}:20:00Z")
     lines = led.path.read_text().splitlines()
     e = json.loads(lines[1])
     e["issued_at"] = "2026-11-30T00:00:00Z"
@@ -198,7 +255,13 @@ def test_live_issue_is_idempotent_and_scores(tmp_path, monkeypatch):
     assert n == len(issued)
     scores = pd.read_csv(live_dir / "scores.csv")
     assert (scores["status"] == "ok").all()
-    assert live.score(s + pd.Timedelta(days=1, minutes=40), live_dir, data_dir) == 0
+    # Provisional scores are recomputed, never duplicated; after 72 h they become final.
+    live.score(s + pd.Timedelta(days=1, minutes=40), live_dir, data_dir)
+    again = pd.read_csv(live_dir / "scores.csv")
+    assert len(again) == len(scores) and not again["final"].any()
+    live.score(s + pd.Timedelta(days=4, minutes=5), live_dir, data_dir)
+    assert pd.read_csv(live_dir / "scores.csv")["final"].all()
+    assert live.score(s + pd.Timedelta(days=4, minutes=30), live_dir, data_dir) == 0
     assert Ledger(live_dir).verify() == []
 
 
@@ -260,7 +323,7 @@ def test_gap_did_is_zero_when_nothing_changes_and_detects_a_gap():
 def test_tsfm_context_ignores_the_future(horizon):
     from volarena.models.tsfm import context
 
-    full = synthetic_hourly(24 * 60)
+    full = synthetic_hourly(24 * 7 * 60)
     s = horizon.floor(full.index[-1] - pd.Timedelta(hours=24 * 8))
     tampered = full.copy()
     tampered.loc[tampered.index > s - pd.Timedelta(hours=2), "rv"] *= 50
@@ -268,3 +331,51 @@ def test_tsfm_context_ignores_the_future(horizon):
     b = context(live.information_set(tampered, s), horizon)
     np.testing.assert_array_equal(a, b)
     assert len(a) > 0 and np.isfinite(a).all()
+
+
+def test_stale_beyond_limit_skips_the_window_for_every_model(tmp_path, monkeypatch):
+    data_dir, live_dir = tmp_path / "data", tmp_path / "live"
+    monkeypatch.setattr(live.config, "ASSETS", live.config.ASSETS[:1])
+    full = synthetic_hourly(24 * 40)
+    s = Horizon.D1.floor(full.index[-1]) - pd.Timedelta(days=2)
+    store.upsert("BTC", full.loc[: s - pd.Timedelta(hours=6)], data_dir)  # 4 hours stale
+    now = s - pd.Timedelta(minutes=40)
+    assert live.issue(now, live_dir, data_dir, baseline_models(), clock=lambda: now) is None
+
+
+def test_clock_guard_drops_records_that_would_be_late(tmp_path, monkeypatch):
+    data_dir, live_dir = tmp_path / "data", tmp_path / "live"
+    monkeypatch.setattr(live.config, "ASSETS", live.config.ASSETS[:1])
+    full = synthetic_hourly(24 * 40)
+    s = Horizon.D1.floor(full.index[-1]) - pd.Timedelta(days=2)
+    store.upsert("BTC", full, data_dir)
+    now = s - pd.Timedelta(minutes=40)
+    late_clock = lambda: s - pd.Timedelta(minutes=1)  # noqa: E731 - the fits took 39 minutes
+    assert live.issue(now, live_dir, data_dir, baseline_models(), clock=late_clock) is None
+
+
+def test_genesis_entry_fingerprints_the_protocol(tmp_path):
+    led = Ledger(tmp_path)
+    e = led.append_batch([rec("a", 1.0, "2026-12-01T00:20:00Z")], "2026-12-01T00:20:00Z")
+    assert set(e["protocol"]) >= {"version", "docs/PROTOCOL.md", "docs/PREREGISTRATION.md"}
+    e2 = led.append_batch([rec("b", 1.0, "2026-12-01T01:20:00Z")], "2026-12-01T01:20:00Z")
+    assert "protocol" not in e2 and led.verify() == []
+
+
+def test_reconcile_overwrites_with_the_archive(tmp_path, monkeypatch):
+    from volarena.data import binance
+
+    data_dir, live_dir = tmp_path / "data", tmp_path / "live"
+    monkeypatch.setattr(live.config, "ASSETS", live.config.ASSETS[:1])
+    day = pd.Timestamp("2026-11-27", tz="UTC")
+    arch = minutes(24, seed=3, start=day)
+    live_rows = hourly_from_minutes(arch).copy()
+    live_rows.iloc[5, live_rows.columns.get_loc("rv")] *= 2  # a live glitch
+    store.upsert("BTC", live_rows, data_dir)
+    days = {"2026-11-27": arch.iloc[1:], "2026-11-26": arch.iloc[:1]}
+    monkeypatch.setattr(binance, "archive_day", lambda sym, d: days.get(d))
+    n = live.reconcile(day + pd.Timedelta(days=1, hours=2), data_dir, live_dir, days=1)
+    assert n == 1
+    back = store.load("BTC", data_dir)
+    assert back["rv"].iloc[5] == pytest.approx(hourly_from_minutes(arch)["rv"].iloc[5])
+    assert (live_dir / "reconcile.csv").exists()

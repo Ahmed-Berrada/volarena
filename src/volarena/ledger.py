@@ -19,7 +19,20 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+from volarena import config
+
 GENESIS = "0" * 64
+PROTOCOL_DOCS = ("docs/PROTOCOL.md", "docs/PREREGISTRATION.md", "docs/DECISIONS.md")
+
+
+def protocol_fingerprint(code_root: Path | None = None) -> dict:
+    """SHA-256 of each frozen protocol document, recorded in the genesis entry (ADR-006)."""
+    root = code_root or Path(__file__).resolve().parents[2]
+    out = {"version": config.PROTOCOL_VERSION}
+    for rel in PROTOCOL_DOCS:
+        p = root / rel
+        out[rel] = hashlib.sha256(p.read_bytes()).hexdigest() if p.exists() else None
+    return out
 
 
 def canonical(obj) -> str:
@@ -45,7 +58,7 @@ class Ledger:
             return []
         return [json.loads(line) for line in self.path.read_text().splitlines() if line]
 
-    def append_batch(self, records: list[dict], issued_at: str) -> dict:
+    def append_batch(self, records: list[dict], issued_at: str, meta: dict | None = None) -> dict:
         """Write ``records`` as one batch and chain a ledger entry. Returns the entry."""
         if not records:
             raise ValueError("empty batch")
@@ -67,6 +80,8 @@ class Ledger:
             "batch_sha256": sha256("\n".join(lines)),
             "prev": prior[-1]["hash"] if prior else GENESIS,
         }
+        if not prior:  # genesis: bind the chain to the frozen protocol documents
+            entry["protocol"] = meta if meta is not None else protocol_fingerprint()
         entry["hash"] = sha256(canonical(entry))
         with self.path.open("a") as f:
             f.write(canonical(entry) + "\n")
@@ -90,13 +105,56 @@ class Ledger:
             if len(batch) != e["n_lines"] or sha256("\n".join(batch)) != e["batch_sha256"]:
                 problems.append(f"entry {i}: batch {e['file']}:{e['first_line']} altered")
             prev = e.get("hash")
-        covered = {}
-        for e in self.entries():
-            covered[e["file"]] = max(covered.get(e["file"], 0), e["first_line"] + e["n_lines"])
-        for f, n in covered.items():
+        # Batches must tile each file contiguously: an orphan line (crash between the
+        # forecast append and the ledger append) or an overlap is a problem.
+        ends: dict[str, int] = {}
+        for i, e in enumerate(self.entries()):
+            if e["first_line"] != ends.get(e["file"], 0):
+                problems.append(
+                    f"entry {i}: {e['file']} starts at line {e['first_line']}, "
+                    f"expected {ends.get(e['file'], 0)}"
+                )
+            ends[e["file"]] = e["first_line"] + e["n_lines"]
+        for f, n in ends.items():
             if len(cache.get(f, [])) != n:
                 problems.append(f"{f}: {len(cache.get(f, []))} lines, ledger covers {n}")
+        problems += self._check_records()
         return problems
+
+    def _check_records(self) -> list[str]:
+        problems, keys = [], set()
+        required = {
+            "model",
+            "asset",
+            "horizon",
+            "window_start",
+            "window_end",
+            "forecast",
+            "issued_at",
+        }
+        for r in self.records():
+            missing = required - r.keys()
+            if missing:
+                problems.append(f"record {r.get('model')}: missing {sorted(missing)}")
+                continue
+            k = (r["model"], r["asset"], r["horizon"], r["window_start"])
+            if k in keys:
+                problems.append(f"duplicate forecast {k}")
+            keys.add(k)
+            if r.get("source", config.SOURCE) != config.SOURCE:
+                problems.append(f"forecast {k}: source {r.get('source')} != {config.SOURCE}")
+            if r["issued_at"] >= r["window_start"]:  # ISO-8601 UTC strings sort as times
+                problems.append(f"forecast {k} issued at {r['issued_at']}, not before window")
+        return problems
+
+    def batches(self) -> list[tuple[dict, list[dict]]]:
+        """(entry, records) for every ledger entry."""
+        out = []
+        for e in self.entries():
+            lines = _lines(self.root / e["file"])
+            batch = lines[e["first_line"] : e["first_line"] + e["n_lines"]]
+            out.append((e, [json.loads(x) for x in batch]))
+        return out
 
     def records(self) -> list[dict]:
         out = []
@@ -126,21 +184,43 @@ def verify_timing(root: Path, repo: Path) -> list[str]:
             ["git", *args], cwd=repo, capture_output=True, text=True, check=True
         ).stdout
 
-    log = git("log", "--reverse", "--format=%H %cI", "--", rel).split("\n")
-    led = Ledger(root)
-    entries = led.entries()
+    # Topological order: commit dates are not trusted to order history.
+    log = git("log", "--topo-order", "--reverse", "--format=%H %cI", "--", rel).split("\n")
+    entries = Ledger(root).entries()
     problems: list[str] = []
     seen = 0
     for line in filter(None, log):
         sha, date = line.split()
-        n = len([x for x in git("show", f"{sha}:{rel}").splitlines() if x])
+        past = [json.loads(x) for x in git("show", f"{sha}:{rel}").splitlines() if x]
+        # History may only append: every entry that existed then must be unchanged now.
+        for i, e in enumerate(past):
+            if i >= len(entries) or e.get("hash") != entries[i].get("hash"):
+                problems.append(f"commit {sha[:10]}: entry {i} differs from the current ledger")
+                break
         committed = pd.Timestamp(date).tz_convert("UTC")
-        for e in entries[seen:n]:
+        for e in entries[seen : len(past)]:
             lines = _lines(root / e["file"])[e["first_line"] : e["first_line"] + e["n_lines"]]
             first = min(pd.Timestamp(json.loads(x)["window_start"]) for x in lines)
             if committed >= first:
                 problems.append(f"entry {e['seq']}: committed {committed} >= window {first}")
-        seen = max(seen, n)
+        seen = max(seen, len(past))
     if seen < len(entries):
         problems.append(f"{len(entries) - seen} ledger entries are not committed yet")
     return problems
+
+
+def late_unpushed(root: Path, n_pushed: int, now, margin_minutes: float) -> list[str]:
+    """Entries after the first ``n_pushed`` whose earliest window opens less than
+    ``margin_minutes`` after ``now``. The workflow calls this right before ``git push`` and
+    drops the commit if anything is returned: a forecast that cannot be published in time
+    is not issued at all."""
+    import pandas as pd
+
+    led = Ledger(root)
+    out = []
+    for e in led.entries()[n_pushed:]:
+        lines = _lines(root / e["file"])[e["first_line"] : e["first_line"] + e["n_lines"]]
+        first = min(pd.Timestamp(json.loads(x)["window_start"]) for x in lines)
+        if first - pd.Timestamp(now) < pd.Timedelta(minutes=margin_minutes):
+            out.append(f"entry {e['seq']}: window {first} opens too soon after {now}")
+    return out

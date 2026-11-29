@@ -49,7 +49,7 @@ def _get(url: str, **params) -> requests.Response:
             continue
         if r.status_code in (403, 451):
             raise SourceUnavailable(f"{url} answered HTTP {r.status_code}: {r.text[:200]}")
-        if r.status_code == 429 or r.status_code >= 500:
+        if (r.status_code == 429 or r.status_code >= 500) and attempt < 3:
             time.sleep(2**attempt * 5)
             continue
         return r

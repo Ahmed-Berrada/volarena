@@ -34,9 +34,11 @@ def _read(path: Path) -> pd.DataFrame:
     return df[COLUMNS]
 
 
-def upsert(asset: str, rows: pd.DataFrame, root: Path = DATA_DIR) -> int:
+def upsert(asset: str, rows: pd.DataFrame, root: Path = DATA_DIR, force: bool = False) -> int:
     """Merge ``rows`` into the monthly files. Existing hours are overwritten only if the
-    new row has more bars (a late fill), never with a worse one. Returns rows written."""
+    new row has more bars (a late fill) or turns an invalid hour valid, never with a worse
+    one, unless ``force`` (archive reconciliation, which is authoritative). Returns rows
+    written."""
     if rows.empty:
         return 0
     d = asset_dir(asset, root)
@@ -50,7 +52,9 @@ def upsert(asset: str, rows: pd.DataFrame, root: Path = DATA_DIR) -> int:
             better = [
                 t
                 for t in part.index.intersection(old.index)
-                if part.at[t, "n_bars"] > old.at[t, "n_bars"]
+                if force
+                or part.at[t, "n_bars"] > old.at[t, "n_bars"]
+                or (bool(part.at[t, "valid"]) and not bool(old.at[t, "valid"]))
             ]
             merged = pd.concat([old.drop(index=better), part.loc[keep_new.union(better)]])
             written += len(keep_new) + len(better)
