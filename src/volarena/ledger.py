@@ -19,6 +19,8 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+import pandas as pd
+
 from volarena import config
 
 GENESIS = "0" * 64
@@ -124,6 +126,8 @@ class Ledger:
     def _check_records(self) -> list[str]:
         problems, keys = [], set()
         required = {
+            "source",
+            "symbol",
             "model",
             "asset",
             "horizon",
@@ -141,10 +145,14 @@ class Ledger:
             if k in keys:
                 problems.append(f"duplicate forecast {k}")
             keys.add(k)
-            if r.get("source", config.SOURCE) != config.SOURCE:
+            if r["source"] != config.SOURCE:
                 problems.append(f"forecast {k}: source {r.get('source')} != {config.SOURCE}")
-            if r["issued_at"] >= r["window_start"]:  # ISO-8601 UTC strings sort as times
-                problems.append(f"forecast {k} issued at {r['issued_at']}, not before window")
+            lead = pd.Timestamp(r["window_start"]) - pd.Timestamp(r["issued_at"])
+            if lead < pd.Timedelta(minutes=config.MIN_LEAD_MINUTES):
+                problems.append(
+                    f"forecast {k} issued at {r['issued_at']}, "
+                    f"less than {config.MIN_LEAD_MINUTES} min before its window"
+                )
         return problems
 
     def batches(self) -> list[tuple[dict, list[dict]]]:

@@ -83,31 +83,37 @@ def gap_did(
     reps: int = 2000,
     seed: int = 20261130,
 ) -> dict:
-    """H3 statistic: (model_clean - model_bt) - (bench_clean - bench_bt), mean QLIKE.
+    """H3 statistic (ADR-012): log(QLIKE_m / QLIKE_b) on the clean sample minus the same
+    log ratio on the backtest, with mean QLIKE over paired windows.
 
-    Positive = the model loses more accuracy than the benchmark when moving from the
-    backtest to a clean sample. 95 % CI from a moving-block bootstrap applied to each
-    sample independently (the two samples do not overlap in time)."""
+    Positive = the model loses more relative accuracy than the benchmark when moving from
+    the backtest to a clean sample. 95 % CI from a moving-block bootstrap (block length in
+    observations) applied to each sample independently; the samples must not overlap in
+    time (ADR-011: BT_m ends at the model's release, PR_m starts there)."""
     a, b = _paired(bt, model, bench), _paired(clean, model, bench)
-    da = (a[model] - a[bench]).to_numpy()
-    db = (b[model] - b[bench]).to_numpy()
-    stat = db.mean() - da.mean()
+    if a.index.max() >= b.index.min():
+        raise ValueError("backtest and clean samples overlap in time")
     rng = np.random.default_rng(seed)
 
-    def boot(x: np.ndarray) -> np.ndarray:
-        n = len(x)
+    def log_ratio(x: pd.DataFrame) -> float:
+        return float(np.log(x[model].mean() / x[bench].mean()))
+
+    def boot(x: pd.DataFrame) -> np.ndarray:
+        m, b_ = x[model].to_numpy(), x[bench].to_numpy()
+        n = len(m)
         k = int(np.ceil(n / block))
         starts = rng.integers(0, n - block + 1, size=(reps, k))
         idx = (starts[:, :, None] + np.arange(block)[None, None, :]).reshape(reps, -1)[:, :n]
-        return x[idx].mean(axis=1)
+        return np.log(m[idx].mean(axis=1) / b_[idx].mean(axis=1))
 
-    draws = boot(db) - boot(da)
+    stat = log_ratio(b) - log_ratio(a)
+    draws = boot(b) - boot(a)
     lo, hi = np.percentile(draws, [2.5, 97.5])
     return {
         "model": model,
         "bench": bench,
-        "n_bt": len(da),
-        "n_clean": len(db),
+        "n_bt": len(a),
+        "n_clean": len(b),
         "rel_bt": a[model].mean() / a[bench].mean(),
         "rel_clean": b[model].mean() / b[bench].mean(),
         "did": stat,

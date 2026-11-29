@@ -16,9 +16,8 @@ import pandas as pd
 
 from volarena import config
 from volarena.ledger import Ledger
+from volarena.report import benchmark
 from volarena.scoring import diebold_mariano
-
-BENCHMARK = "har@1"
 
 
 def leaderboard(scores: pd.DataFrame) -> pd.DataFrame:
@@ -32,9 +31,10 @@ def leaderboard(scores: pd.DataFrame) -> pd.DataFrame:
         common = wide[keep].dropna()
         mse_wide = g.pivot_table(index="window_start", columns="model", values="mse")
         for m in keep:
+            bench = benchmark(horizon)
             dm = (
-                diebold_mariano(common[m], common[BENCHMARK])
-                if BENCHMARK in common and m != BENCHMARK
+                diebold_mariano(common[m], common[bench])
+                if bench in common and m != bench
                 else None
             )
             out.append(
@@ -102,7 +102,7 @@ def render(scores: pd.DataFrame, ledger: Ledger, now: pd.Timestamp) -> str:
         )
         parts.append(
             "<div class='wrap'><table><thead><tr><th>#</th><th>Model</th>"
-            "<th>Family</th><th>QLIKE</th><th>MSE</th><th>DM p vs HAR</th>"
+            "<th>Family</th><th>QLIKE</th><th>MSE</th><th>DM p vs benchmark</th>"
             "</tr></thead><tbody>"
         )
         for _, r in g.iterrows():

@@ -1,83 +1,83 @@
 # Architecture and operations
 
+The rules are in [PROTOCOL.md](PROTOCOL.md); the decisions behind them in
+[DECISIONS.md](DECISIONS.md). This page describes how the system runs.
+
 ## Design constraints
 
-1. **No server.** The operator's laptop is not a server. Nothing that must run every hour
-   depends on it. The live job runs on GitHub Actions, in a public repository, for free.
-2. **The repository is the database.** It holds hourly statistics, forecasts, ledger and
-   scores as text files. Every change is a commit, so the history is the audit trail.
-   There is no database to back up or keep alive.
-3. **Backtest and live share code paths.** Both apply `live.information_set` and the same
-   `Model.fit` and `Model.predict`. The backtest-to-live gap is therefore not an artefact
-   of two implementations.
-4. **Idempotence.** Every step can be rerun at any time. A missed or duplicated run never
-   issues a second forecast for a window or rescores one.
+1. **No server.** The live job runs on GitHub Actions in a public repository. Nothing that
+   must run every hour depends on the operator's machine.
+2. **Git is the database, split in two.** Code is on `main`. State (hourly statistics,
+   forecasts, ledger, timestamp tokens, scores) is on the orphan branch `live`, so the state
+   history is an audit trail that code changes never touch. `site/` is never committed.
+3. **Backtest and live share code paths.** Both call `live.fit_view` (information set of the
+   refit-grid origin) and `live.predict_view` (information set of S). The backtest-to-live gap
+   is not an artefact of two implementations.
+4. **Idempotence.** Every step can be rerun. A missed or duplicated run never issues a second
+   forecast for a window; final scores never change.
+5. **Third-party time.** Proof that a forecast preceded its window comes from RFC 3161 TSAs,
+   not from Git dates.
 
 ## Components
 
 | Module | Responsibility | Key invariant |
 |---|---|---|
-| `windows` | Window alignment, information cutoff, issuance slot | Information = rows ≤ S − 2 h. Issue only in [S − 1 h, S − 5 min) |
-| `data.binance` | Archive zips (history) and `data-api.binance.vision` (live) | Only closed bars. ms and µs timestamps both handled |
-| `data.hourly` | 1-min closes → hourly `rv`, `rq`, `ret`, `n_bars`, `valid` | Never emits a partial hour |
-| `data.store` | Monthly CSV per asset, upsert | A row is only replaced by one with more bars |
-| `models` | `fit(hist, h)` → state, `predict(hist, state, h)` → total variance | `hist` is the information set, nothing else |
-| `live` | `update`, `issue`, `score` | Idempotent. One forecast per (model, asset, horizon, window) |
-| `ledger` | Batches, hash chain, verification | Any edit to any past forecast is detected |
+| `config` | Frozen constants | Changing one is an amendment |
+| `windows` | Alignment, information cutoff, issuance slot | Information = rows ≤ S − 2 h. Issue only in [S − 1 h, S − 15 min) |
+| `data.binance` | Archive zips (`data.binance.vision`) and live API (`data-api.binance.vision`) | Only closed bars |
+| `data.hourly` | 1-min closes → `rv`, `rq`, `ret`, `n_bars`, `valid` | Never emits a partial hour |
+| `data.store` | Monthly CSV per asset, upsert | A row is replaced only by a better one, or by the archive |
+| `models` | `fit(hist, h)`, `predict(hist, state, h)` → total variance | `hist` is the information set, nothing else |
+| `live` | `update`, `reconcile`, `issue`, `score`, `stamp`, `proofs` | One forecast per (model, asset, horizon, window); per-asset and per-model isolation |
+| `ledger` | Batches, hash chain, `verify`, `verify_timing`, `late_unpushed` | Any edit to a past forecast or entry is detected |
+| `timestamps` | RFC 3161 query, token, `openssl ts -verify` | Only tokens chaining to `docs/tsa/` count |
 | `scoring` | Realized target, QLIKE, MSE, DM, MCS | A void window is void for every model |
-| `site` | Static leaderboard | Ranks on common windows only |
+| `site` | Static leaderboard and `leaderboard.json` | Ranks on common windows only |
 
 ## Schedules
 
 | Workflow | When | What |
 |---|---|---|
-| `live.yml` | Minutes 20 and 45 of every hour | `volarena run`, `verify`, commit, push, deploy Pages |
-| `ci.yml` | Every push and PR | ruff, pytest, `verify`, `verify-timing` |
-| `ci.yml` (watchdog) | Daily at 06:07 UTC | Fails if the last batch is more than 3 h old |
+| `live.yml` | `8,23,38 * * * *` and `workflow_dispatch` | Checkout `main` → `code/`, `live` → `state/`; `uv sync --frozen --group tsfm`; `volarena run`; `verify`; commit; `guard-push`; one `git push`; Pages deploy if the run job succeeded |
+| `ci.yml` (test) | Every push to `main` and PR | ruff, pytest |
+| `ci.yml` (integrity) | Daily 06:07 UTC and on demand | Full checkout of `live`; `verify`, `verify-timing`, `verify-tsa`; watchdog (no batch for 3 h fails) |
 
-GitHub e-mails the owner of a scheduled workflow when it fails. That is the alerting
-channel, and it costs nothing.
+`volarena run` = reconcile (runs in the 02 UTC hour only), update, forecast with RFC 3161
+stamps, score with proof check, site. A failed step marks the run failed but does not stop
+the other steps. GitHub e-mails the owner when a scheduled workflow fails; a healthchecks.io
+ping is sent after each good run if `HEALTHCHECK_URL` is configured.
 
 ## Failure modes
 
 | Failure | Effect | Detection | Response |
 |---|---|---|---|
-| A scheduled run is delayed or dropped | Covered by the second run in the hour. If both are lost, that window has no forecast for any model | Watchdog, gaps in the ledger | Nothing to do. Gaps are paired-out and reported |
-| Binance API down or geo-blocked from the runner (HTTP 451/403) | `update` fails, no forecast is issued, scoring and site still run | The workflow fails and e-mails | If it is a geo-block, switch the source (see below) |
-| Data arrives late or incomplete | An hour is invalid, so its windows are void | `n_bars` < 54 | Later runs upsert better rows. A window is retried for 3 days |
-| A model raises or returns ≤ 0 | That model has no forecast for the window | Logged as a warning | Fix the model and record a protocol amendment |
-| Push race | The push fails | The job retries a rebase and push 4 times | Rebasing changes the committer date to a later one, which is conservative |
-| The 60-day inactivity rule disables cron | The live job stops | Watchdog (it runs on the same schedule mechanism, so also check by hand weekly) | Re-enable in the Actions tab. The bot's commits are activity, but verify this in S4 |
-| A file is tampered with | `verify` fails | CI on push | Investigate. History is in Git |
-
-### Changing the data source
-
-First run `workflow_dispatch` on `live.yml` and read the `update` step. If
-`data-api.binance.vision` is blocked from GitHub's US runners, there are two options. Each
-one keeps every series on a single venue:
-
-1. **Coinbase Exchange** (`api.exchange.coinbase.com`, US-based). Implement
-   `data/coinbase.py` with the same `recent` signature, backfill the history from Coinbase
-   too, and record a protocol amendment. BTC-USD and ETH-USD go back to 2015 or 2016, and
-   SOL-USD to 2021.
-2. **A self-hosted runner** outside the US. This brings the laptop back into the loop, so
-   it is rejected.
+| A scheduled run is delayed or dropped | Covered by the other two runs of the hour; if all fail, no model has a forecast for that window | Watchdog, ledger gaps | None. Gaps are paired out and reported |
+| Binance unreachable (HTTP 451/403) | `update` fails for that asset; stale information set; window skipped for every model after 3 stale hours | Run fails and e-mails | Full migration to Coinbase Exchange by dated amendment; never an automatic switch |
+| Late or incomplete bars | Hour invalid; later runs upsert better rows; reconciliation overwrites from the archive | `n_bars` < 54, `live/reconcile.csv` | None. A window still missing data after 3 days is void |
+| A model raises or returns ≤ 0 | That model has no forecast for the window | Warning in the log | Fix by amendment |
+| Run too close to S | Records dropped by the clock guard; commit dropped by `guard-push` | Log, failed run | None |
+| A TSA is down | The other TSA's token suffices | `verify-tsa` | If both fail before S, the forecast is `unproven` |
+| Push rejected | Run fails, no rebase | Failed run | Next run reissues what is still due |
+| Missing `tsfm` group | Run fails (`VOLARENA_REQUIRE_TSFM=1`) | Failed run | Fix the install |
+| Tampering with `live` | `verify` / `verify-timing` fail | Live job, daily CI | Investigate from Git history |
+| 60-day inactivity disables cron | Live job stops | Watchdog; check by hand weekly | Re-enable (monthly `enable` call planned, P1) |
 
 ## Sizes
 
-- Hourly statistics: about 60,000 rows and 3 MB per asset for 2020–2026, then about 30 KB
-  per month.
-- Forecasts: about 25 records per asset per run that issues. Roughly 5 MB per month.
+- Hourly statistics: about 60,000 rows and 3 MB per asset for 2020–2026, then about 30 KB per
+  month.
+- Forecasts: up to 11 records per asset and due window (one per model), a few
+  MB per month. Timestamp tokens: two small files per ledger entry.
 - Raw archive (not committed): about 0.7 GB per asset for 2020–2026, in `VOLARENA_RAW_DIR`.
 
 ## Adding a model
 
-1. Implement `Model` in `src/volarena/models/`. Define `name`, `family`, `version`,
-   `horizons`, `fit` and `predict`.
-2. Add a test to `tests/test_core.py::test_models_ignore_everything_after_the_information_set`.
-   It is parametrised over `baseline_models()`, so add the model there or to its own
-   registry.
-3. Run the backtest on BT, and on PR if it is a TSFM.
-4. Add a row to PROTOCOL.md, section 8 and to PREREGISTRATION.md, section 7: date, model
-   ID, checkpoint hash, release date.
-5. Register it in `models/__init__.py`. The model is live from its first issued window.
+A model enters only by dated amendment (PROTOCOL § 8, PREREGISTRATION § 8).
+
+1. Implement `Model` in `src/volarena/models/` (`name`, `family`, `version`, `horizons`,
+   `fit`, `predict`). A TSFM also implements `_quantiles` and pins checkpoint, revision and
+   release date.
+2. Add it to the look-ahead test in `tests/test_core.py`.
+3. Run the backtest on BT and, for a TSFM, on PR from its release date.
+4. Record the amendment: date, model ID, revision, release date.
+5. Register it in `models/__init__.py`. Its live sample starts at its earliest forecast.

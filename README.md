@@ -1,95 +1,140 @@
 # VolArena
 
-**A live, tamper-evident benchmark of realized-volatility forecasts.** Econometric models
-(HAR, GARCH) and time-series foundation models forecast the realized variance of BTC, ETH
-and SOL over the next hour, day and week. Every forecast is committed to this repository
-before its window opens and scored after it closes. Nobody, including the author, can tune a
-forecast to an outcome that does not exist yet.
+**Volatility forecasts, committed before the market moves.**
 
-- **Protocol**: [docs/PROTOCOL.md](docs/PROTOCOL.md). It defines what is measured, the
-  information rule, the ledger and the statistics.
-- **Pre-registration**: [docs/PREREGISTRATION.md](docs/PREREGISTRATION.md). It fixes the
-  hypotheses, samples, tests and power before any outcome exists.
-- **Architecture and operations**: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-- **Preliminary results** (exploratory, before the live start): [docs/results-preliminary.md](docs/results-preliminary.md)
-- **Study plan and its review** (in French): [docs/plan-review.fr.md](docs/plan-review.fr.md).
+VolArena forecasts the realized volatility of BTC, ETH and SOL (Binance spot) over the next
+hour, day and week with econometric models (HAR, GARCH) and zero-shot time-series foundation
+models (TSFMs). Every forecast is hash-chained into a public ledger and timestamped by two
+RFC 3161 authorities before its window opens, then scored with QLIKE after it closes.
 
-## Why a live benchmark
+It is a methodological audit of how TSFMs are evaluated in finance, not a trading product.
+Live, pre-registered forecasting benchmarks already exist: TS-Arena
+(energy and general series), LiveHouse-TS (a future-only evaluation rule) and Bittensor's
+Synth subnet (live crypto price distributions). VolArena is narrower: realized volatility of
+crypto assets at 1h, 1d and 1w, QLIKE against properly specified econometric benchmarks
+(seasonal HAR at 1h), and third-party timestamps on every forecast.
 
-Backtests of foundation models have a problem that econometric backtests do not have:
-the model may have seen the test period during pretraining, either directly or through
-correlated series (see arXiv 2510.13654). A forecast that is published before its outcome
-exists cannot be contaminated. VolArena measures how much a standard backtest overstates
-each model's accuracy, by comparing that backtest with the same model's live record.
+**Thesis.** Two common shortcuts manufacture a TSFM win in volatility forecasting: a
+non-seasonal HAR benchmark at 1h, and backtest periods that overlap pretraining. On clean
+data, TSFMs match but do not beat a properly specified HAR. The live ledger is the
+credibility argument, not the thesis. Disclosed limits: one venue, three highly correlated
+assets.
+
+- **Leaderboard**: <https://ahmed-berrada.github.io/volarena/>
+- **Decision record (binding)**: [docs/DECISIONS.md](docs/DECISIONS.md)
+- **Protocol v1.0**: [docs/PROTOCOL.md](docs/PROTOCOL.md): data, target, issuance, ledger, proof, scoring
+- **Pre-registration**: [docs/PREREGISTRATION.md](docs/PREREGISTRATION.md): samples, models, hypotheses, tests, power
+- **Preliminary results** (exploratory, before go-live): [docs/results-preliminary.md](docs/results-preliminary.md)
+- **Study plan and its review** (in French): [docs/plan-review.fr.md](docs/plan-review.fr.md)
+- **Architecture and operations**: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## How it works
 
 ```
- every 30 min (GitHub Actions)
- ┌──────────────────────────────────────────────────────────────────────────┐
- │ update    Binance 1-min bars ─► hourly RV / RQ / return ─► data/hourly/  │
- │ forecast  each model × asset × due window ─► live/forecasts/*.jsonl      │
- │           batch hash chained into live/ledger.jsonl                      │
- │ score     closed windows ─► realized RV ─► QLIKE, MSE ─► live/scores.csv │
- │ site      leaderboard ─► site/ (GitHub Pages)                            │
- │ commit + push  (must land before the window opens)                       │
- └──────────────────────────────────────────────────────────────────────────┘
- CI on every push: tests, `volarena verify` (hash chain), `volarena verify-timing`.
- Daily watchdog: fails (and e-mails) if no forecast was issued in the last 3 hours.
+ GitHub Actions, minutes 8, 23, 38 of every hour (code: main, state: orphan branch live)
+ ┌───────────────────────────────────────────────────────────────────────────────┐
+ │ reconcile  (02 UTC) last 3 days overwritten from the Binance daily archive     │
+ │ update     1-min bars ─► hourly rv / rq / ret / n_bars ─► data/hourly/         │
+ │ forecast   model × asset × due window ─► live/forecasts/<date>.jsonl           │
+ │            batch hash chained into live/ledger.jsonl                           │
+ │            RFC 3161 tokens (freetsa, digicert) ─► live/tsa/<seq>.<tsa>.tsr     │
+ │ score      closed windows ─► QLIKE, MSE, status, final ─► live/scores.csv      │
+ │ verify     hash chain, batches, schema, source                                 │
+ │ push       one push to live; dropped if any window opens within 2 minutes      │
+ │ deploy     site/ ─► GitHub Pages artifact (never committed)                    │
+ └───────────────────────────────────────────────────────────────────────────────┘
+ Daily (ci.yml): verify, verify-timing (append-only), verify-tsa, watchdog.
 ```
+
+A forecast for window S uses data up to S − 1 h and must be issued before S − 15 min. It is
+valid only if a verified TSA token for its ledger entry is dated before S; otherwise it is
+shown as `unproven` and excluded from tests. Scores are provisional for 72 hours after the
+window closes, then final.
 
 ## Quick start
 
 ```bash
-uv sync                                   # Python 3.12, locked dependencies
-uv run pytest -q                          # protocol tests (look-ahead, ledger, scoring)
+uv sync                    # Python 3.12, locked dependencies (baselines only)
+uv sync --group tsfm       # adds Chronos-2, TimesFM 2.5, TiRex (CPU)
+uv run pytest -q
 
-# History: about 2 GB of archives are cached in VOLARENA_RAW_DIR, never committed
-VOLARENA_RAW_DIR=/srv/backups/volarena/raw uv run volarena backfill --start 2020-01 --end 2026-10
+# The live state is on the orphan branch `live`; check it out next to the code
+git fetch origin live && git worktree add state live
+export VOLARENA_ROOT=state
 
-# Backtest under the live information rule
+uv run volarena verify            # hash chain, batches, schema, source
+uv run volarena verify-timing     # append-only history; commit dates (diagnostic)
+uv run volarena verify-tsa        # RFC 3161 proofs of the last 48 h (needs openssl)
+
+# One cycle by hand without contacting the TSAs (local tests only; do not push)
+uv run volarena run --no-stamp
+uv run volarena reconcile --days 3
+
+# History from the archive (raw files cached in VOLARENA_RAW_DIR, never committed)
+VOLARENA_RAW_DIR=~/.cache/volarena/raw uv run volarena backfill --start 2020-01 --end 2026-10
+
+# Backtest under the live information and refit rules, then a Markdown report
 uv run volarena backtest --asset BTC --horizon 1d --start 2021-01-01 --end 2025-12-31 \
     --baselines-only --out results/bt_BTC_1d.csv
-
-# One live cycle by hand (the scheduled job runs exactly this)
-uv run volarena run
-uv run volarena verify
+uv run volarena report --dir results --out results/BACKTEST.md
 ```
+
+## Data access
+
+The `live` branch is a static API. Raw URLs:
+
+| File | URL |
+|---|---|
+| Scores (`status`, `final`) | <https://raw.githubusercontent.com/Ahmed-Berrada/volarena/live/live/scores.csv> |
+| Ledger | <https://raw.githubusercontent.com/Ahmed-Berrada/volarena/live/live/ledger.jsonl> |
+| Forecasts of a day | `https://raw.githubusercontent.com/Ahmed-Berrada/volarena/live/live/forecasts/<YYYY-MM-DD>.jsonl` |
+| Timestamp tokens | `https://raw.githubusercontent.com/Ahmed-Berrada/volarena/live/live/tsa/<seq>.<tsa>.tsr` |
+| Verified proof times | <https://raw.githubusercontent.com/Ahmed-Berrada/volarena/live/live/proofs.csv> |
+| Reconciliation log | <https://raw.githubusercontent.com/Ahmed-Berrada/volarena/live/live/reconcile.csv> |
+| Hourly statistics | `https://raw.githubusercontent.com/Ahmed-Berrada/volarena/live/data/hourly/<ASSET>/<YYYY-MM>.csv` |
+
+Field definitions are in [PROTOCOL.md § 5.1](docs/PROTOCOL.md#51-ledger-volarenaledger) and
+§ 6.
 
 ## Models
 
 | Family | Models |
 |---|---|
-| Naive | random walk, EWMA |
-| Econometric | HAR, Log-HAR, Log-HAR with hour-of-day seasonality (1h), HARQ, GARCH(1,1), GJR-GARCH |
-| ML | LightGBM on HAR features *(planned)* |
-| TSFM zero-shot | Chronos-2, TimesFM 2.5, Moirai 2, TTM *(planned, protocol amendment)* |
-| TSFM fine-tuned | the two best zero-shot TSFMs, LoRA on 2020–2025 *(planned)* |
+| Naive | `rw`, `ewma` |
+| Econometric | `har`, `log-har`, `log-har-s` (1h), `harq`, `garch`, `gjr-garch` |
+| TSFM zero-shot | `chronos-2`, `timesfm-2.5`, `tirex` (pinned revisions) |
+| Planned, by amendment | fine-tuned TSFMs, `dvol` implied-volatility benchmark |
 
-The exact specifications are in [PREREGISTRATION.md, section 3](docs/PREREGISTRATION.md#3-models-frozen-specifications).
+Benchmarks: `log-har` at 1d and 1w, `log-har-s` at 1h. Exact specifications are in
+[PREREGISTRATION.md § 3](docs/PREREGISTRATION.md#3-models). TiRex is built with technology
+from NXAI (NXAI Community License).
 
 ## Repository layout
 
 ```
-src/volarena/
-  config.py       frozen protocol constants
-  windows.py      window alignment, information cutoff, issuance slot
-  data/           Binance archive and API, hourly RV construction, CSV store
-  models/         model interface, baselines (TSFMs in models/tsfm.py)
-  live.py         update / issue / score: the scheduled job
-  backtest.py     backtest under the live information rule
-  ledger.py       hash-chained forecast ledger, timing verification
-  scoring.py      realized targets, QLIKE / MSE, Diebold–Mariano, MCS
-  site.py         static leaderboard
-data/hourly/<ASSET>/<YYYY-MM>.csv   derived hourly statistics (no prices)
-live/                                forecasts, ledger, scores
-site/                                generated leaderboard
+main (code)
+  src/volarena/
+    config.py       frozen protocol constants
+    windows.py      window alignment, information cutoff, issuance slot
+    data/           Binance archive and API, hourly RV, monthly CSV store
+    models/         baselines (classic.py) and TSFMs (tsfm.py)
+    live.py         update, reconcile, issue, score, proofs
+    ledger.py       hash-chained ledger, verification, publication guard
+    timestamps.py   RFC 3161 requests and verification (openssl ts)
+    scoring.py      realized target, QLIKE, MSE, Diebold–Mariano, MCS
+    backtest.py     backtest under the live rules
+    report.py       backtest report, H3 gap statistic
+    site.py         static leaderboard
+  docs/tsa/         pinned TSA certificates
+live (state, orphan branch)
+  data/hourly/<ASSET>/<YYYY-MM>.csv   derived hourly statistics (no prices)
+  live/                               forecasts, ledger, tsa tokens, proofs, scores, reconcile log
 ```
 
 ## Data terms
 
-Only derived statistics, forecasts and scores are published. No exchange price data is
-redistributed. See [PROTOCOL.md, section 9](docs/PROTOCOL.md#9-data-terms).
+Only derived statistics, forecasts, timestamps and scores are published. No exchange price
+data is redistributed ([PROTOCOL.md § 9](docs/PROTOCOL.md#9-data-terms)).
 
 ## License
 

@@ -133,6 +133,8 @@ def rec(model: str, f: float, issued: str, start: str = "2026-12-02T00:00:00Z") 
         "asset": "BTC",
         "horizon": "1d",
         "window_start": start,
+        "source": "binance-spot",
+        "symbol": "BTCUSDT",
         "window_end": "2026-12-03T00:00:00Z",
         "forecast": f,
         "issued_at": issued,
@@ -155,7 +157,7 @@ def test_ledger_detects_orphans_duplicates_and_late_records(tmp_path):
 
     led3 = Ledger(tmp_path / "c")
     led3.append_batch([rec("a", 1.0, "2026-12-02T00:00:00Z")], "2026-12-02T00:00:00Z")
-    assert any("not before window" in p for p in led3.verify())
+    assert any("min before its window" in p for p in led3.verify())
 
 
 def test_push_guard_flags_entries_too_close_to_their_window(tmp_path):
@@ -301,9 +303,10 @@ def test_gap_did_is_zero_when_nothing_changes_and_detects_a_gap():
     from volarena.report import gap_did
 
     rng = np.random.default_rng(5)
-    idx = pd.date_range(T0, periods=400, freq="D").astype(str)
 
-    def sample(shift: float) -> pd.DataFrame:
+    def sample(shift: float, offset_days: int = 0) -> pd.DataFrame:
+        idx = pd.date_range(T0 + pd.Timedelta(days=offset_days), periods=400, freq="D")
+        idx = idx.astype(str)
         b = rng.gamma(2, 0.15, 400)
         m = b + shift + rng.normal(0, 0.02, 400)
         return pd.concat(
@@ -313,10 +316,13 @@ def test_gap_did_is_zero_when_nothing_changes_and_detects_a_gap():
             ]
         )
 
-    same = gap_did(sample(0.0), sample(0.0), "x", "b", block=7)
+    same = gap_did(sample(0.0), sample(0.0, 400), "x", "b", block=7)
     assert same["ci_lo"] < 0 < same["ci_hi"]
-    gap = gap_did(sample(-0.05), sample(0.05), "x", "b", block=7)
-    assert gap["did"] == pytest.approx(0.10, abs=0.01) and gap["ci_lo"] > 0
+    gap = gap_did(sample(-0.05), sample(0.05, 400), "x", "b", block=7)
+    # log(0.35 / 0.30) - log(0.25 / 0.30) = 0.336
+    assert gap["did"] == pytest.approx(0.336, abs=0.04) and gap["ci_lo"] > 0
+    with pytest.raises(ValueError, match="overlap"):
+        gap_did(sample(0.0), sample(0.0, 200), "x", "b", block=7)
 
 
 @pytest.mark.parametrize("horizon", list(Horizon))

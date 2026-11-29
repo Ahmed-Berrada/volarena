@@ -221,3 +221,21 @@ abstraction; contributing the stream to TS-Arena or LiveHouse-TS.
    on 2027-02-14?
 2. If TiRex's licence restricts publishing forecasts, drop it or ask NX-AI for permission?
 3. Deribit terms: publish derived DVOL forecasts only (default), or also the DVOL series?
+
+## 7. Implementation notes (2026-11-29, before go-live)
+
+Where the implementation differs from the ADR text above, **the implementation is the
+frozen protocol**. PROTOCOL.md and PREREGISTRATION.md describe the implementation.
+
+| ADR | As implemented | Why |
+|---|---|---|
+| 002 | Each forecast record carries `source` and `symbol`. `verify` requires both fields and rejects any source other than `SOURCE`. Hourly CSV rows do not carry a source: every series lives on one single-venue branch | A per-row source column on 60k rows per asset is redundant |
+| 002 | `reconcile` runs in every scheduled run of the 02 UTC hour and covers the last 3 complete days | It is idempotent, and three passes survive a missed run |
+| 006 | The genesis field is `protocol`: the version plus one SHA-256 per document. The code commit is carried by each record (`code`) | Same guarantee |
+| 006 | The append-only history check lives in `verify-timing`, in the daily CI job with full history. `verify`, run before every push, checks chain, batches, contiguity, schema, duplicates, source and the minimum lead (`window_start − issued_at ≥ MIN_LEAD_MINUTES`) | The live job checks out with depth 1 |
+| 007 | `verify-tsa` in daily CI checks entries from the last 48 h | A single old TSA outage must not keep CI red forever. `unproven` status handles validity per record |
+| 009 | No `HF_HUB_OFFLINE`: weights are pinned by revision and cached by `actions/cache`. Python packages are pinned by `uv.lock` | Equivalent pinning, fewer moving parts |
+| 009 | Q(u) is interpolated linearly in Φ⁻¹(u) | See ADR-009 |
+| 012 | The analysis code for TOST, Holm, the pooled DM, placebo, ex-ante H4, the robustness set and the 24-lag HAC floor is P1. It must exist before the interim look on 2027-02-14. The DiD (`report.gap_did`) is on log QLIKE ratios and refuses overlapping samples | None of it affects what is recorded live |
+| 015 | `upsert` replaces a stored hour only if the new row has strictly more bars or turns an invalid hour valid. `force=True` for reconciliation | Equal-bar refetches carry no new information |
+| 008 | The leaderboard's DM column uses the pre-registered benchmark: `log-har-s` at 1h, `log-har` otherwise | — |
