@@ -4,3 +4,15 @@ WARNING huggingface_hub.utils._http Warning: You are sending unauthenticated req
 Loading weights:   0%|          | 0/170 [00:00<?, ?it/s]Loading weights: 100%|██████████| 170/170 [00:00<00:00, 5194.34it/s]
 INFO root Downloading checkpoint from Hugging Face repo google/timesfm-2.5-200m-pytorch
 INFO root Loading checkpoint from: /home/ahmed/.cache/huggingface/hub/models--google--timesfm-2.5-200m-pytorch/snapshots/1d952420fba87f3c6dee4f240de0f1a0fbc790e3/model.safetensors
+                  qlike       mse
+model                            
+chronos-2@1    0.234132  0.000011
+tirex@1        0.234265  0.000011
+timesfm-2.5@1  0.234758  0.000010
+log-har@1      0.268385  0.000010
+harq@1         0.278551  0.000010
+har@1          0.300936  0.000010
+ewma@1         0.303971  0.000011
+garch@1        0.351848  0.000011
+gjr-garch@1    0.363871  0.000011
+rw@1           0.396874  0.000015

@@ -6,6 +6,7 @@ on:
   pull_request:
   schedule:
     - cron: "7 6 * * *" # daily integrity check of the `live` branch + watchdog
+    - cron: "17 5 1 * *" # monthly: re-enable live/keeper against the 60-day inactivity rule
   workflow_dispatch:
 
 env:
@@ -23,6 +24,7 @@ jobs:
       - run: uv run pytest -q
 
   integrity:
+    if: github.event.schedule != '17 5 1 * *'
     # Bot pushes made with GITHUB_TOKEN do not trigger workflows, so the full-history checks
     # run here every day and on demand (the live job itself runs `verify` before each push).
     runs-on: ubuntu-24.04
@@ -51,3 +53,19 @@ jobs:
         if: github.event_name == 'schedule'
         working-directory: code
         run: uv run volarena watchdog --max-age-hours 3
+
+  keepalive:
+    # GitHub disables scheduled workflows after 60 days without repository activity; bot
+    # pushes may not count. Re-enabling is idempotent and resets the clock (ADR-007c).
+    if: github.event.schedule == '17 5 1 * *'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          gh workflow enable live.yml
+          gh workflow enable ci.yml
+          gh workflow enable keeper.yml
