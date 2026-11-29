@@ -190,3 +190,33 @@ detectable with this sample", not as "no difference"; H1e is the test of "no dif
 |---|---|---|
 | 2026-11-29 | v1.0 frozen at go-live | Genesis ledger entry |
 | 2026-11-29 | **A2.** `dvol@1` (Deribit implied volatility, BTC and ETH) is added as a market benchmark. It is reported in every table and in the MCS. It is not part of the H1 family. Its BT/PR evaluation uses Deribit history from 2021-03-24 | Extension C (DECISIONS § 1, ADR-014) |
+| 2026-11-29 | **A4.** Primary family moves to 1h. Group-sequential design: looks at days 90–365, O'Brien–Fleming spending, calibrated boundaries (×1.15 DM, ×1.20 equivalence). Margins in fixed sequence 0.10 then 0.05. Non-binding futility. No separate interim; first confirmatory look 2027-02-27. Full text below and in [POWER.md § 6](POWER.md) | Pre-live power study: 1d cannot reach power, the DM over-rejects under heavy tails, 0.05 alone is unreachable within two years |
+
+
+### Amendment A4, full text
+
+> **Amendment A4 (2026-11-29, before any live outcome is analysed). At this date three
+> 1h windows had closed; the provisional scores of the first one (17:00–18:00 UTC) were
+> displayed once on the operator's terminal and on the public leaderboard. The design below
+> was derived from backtest and post-release data only and does not use them.** Based on the pre-live power study (docs/POWER.md,
+> scripts/power_study.py), which shows that the 1d family cannot reach adequate power
+> (|θ| = 0.10 needs about 6,000–12,000 days) and that the HAC DM over-rejects at 1d
+> under the observed tails:
+> 1. The primary family for H1 and H1e moves from **1d to 1h** (LV, benchmark log-har-s).
+>    1d H1/H1e become secondary: a single analysis at day 365, reported as underpowered,
+>    with block-bootstrap p-values. 1w stays descriptive.
+> 2. **Group-sequential design.** Looks at days 90, 120, …, 330 and 365 after
+>    2026-11-29 for H1. Equivalence looks continue monthly to day 730. No confirmatory
+>    statement before day 90. H1: two-sided DM, Lan–DeMets O'Brien–Fleming-type spending
+>    of the Holm level α_i over 365 days. Reject when |t| ≥ 1.15·c_k. H1e: repeated CI
+>    θ̂ ± 1.20·e_k·SE with e_k the O'Brien–Fleming-type constants for level 2α_i over 730
+>    days. Equivalence holds when the interval lies inside the margin. The factors 1.15 and
+>    1.20 are fixed simulation calibrations and are never re-estimated.
+> 3. **Margins.** Fixed sequence: m = 0.10 (confirmatory), then m = 0.05 at the same looks.
+>    0.05 remains the target. With it alone, equivalence is not reachable within two years.
+> 4. **Futility, non-binding.** From half of each arm's horizon on, an arm closes when its
+>    conditional power is below 10 % (DM: current trend; equivalence: assuming θ = 0
+>    afterwards). If both arms close, the result is "inconclusive".
+> 5. Holm over TSFMs × 3 assets applies at every look. A rejected hypothesis passes its
+>    level on (graphical sequential Holm). There is no separate interim look: the
+>    looks above replace both the 2027-02-14 interim and the 2027-12-01 analysis.

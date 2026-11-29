@@ -694,9 +694,12 @@ def _results_html() -> str:
     else:
         body = (
             "<p>The hypotheses, samples and tests were fixed before the first forecast "
-            f"(<a href='{BLOB}/docs/PREREGISTRATION.md'>pre-registration</a>). An interim, "
-            "descriptive look is scheduled for 2027-02-14 and the confirmatory analysis for "
-            "2027-12-01. Results will be linked here when published.</p>"
+            f"(<a href='{BLOB}/docs/PREREGISTRATION.md'>pre-registration</a>). The live test is "
+            "group-sequential on the 1-hour horizon "
+            f"(<a href='{BLOB}/docs/POWER.md'>power study</a>): monthly looks from day 90 "
+            "(2027-02-27), with boundaries that allow stopping as soon as the evidence is "
+            "decisive without inflating false positives. Results will be linked here when "
+            "a boundary is crossed.</p>"
         )
     return "<h2 id='results'>Pre-registered results</h2>" + body
 

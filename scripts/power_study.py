@@ -1,6 +1,7 @@
-"""Power study for the confirmatory live (LV) analysis. Writes nothing; prints Markdown.
+"""Power study for the confirmatory live (LV) analysis. Prints Markdown tables.
 
-Run: ``uv run python scripts/power_study.py``. Feeds docs/POWER.md.
+Run: ``uv run python scripts/power_study.py`` (about 9 minutes, seeds fixed). Feeds
+docs/POWER.md. Set POWER_CSV_DIR=<dir> to also write the tables as CSV files there.
 
 Data: paired QLIKE of Chronos-2 against the pre-registered benchmark (log-har-s at 1h,
 log-har at 1d/1w) on PR (2025-11-01 .. 2026-11-27, 1h keeps every 7th window) and on BT
@@ -17,14 +18,16 @@ Method (see docs/POWER.md):
 - All statistics at every look are computed from prefix sums, so one bootstrap path per
   replicate serves every n and every theta (theta enters analytically through c).
 - Group-sequential: Lan-DeMets O'Brien-Fleming-type spending for DM, repeated confidence
-  intervals (same spending, level 2 alpha) for equivalence, non-binding futility.
+  intervals (same spending, level 2 alpha) for equivalence, non-binding futility per arm.
+  Boundaries are then multiplied by the smallest kappa >= 1 that keeps the simulated null
+  rejection rate <= alpha on every series (heavy tails make the HAC t over-reject).
 """
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import os
+from functools import partial
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -247,8 +250,6 @@ def ld_obf(tfrac: np.ndarray, alpha: float, nsim: int = 1_000_000, seed: int = S
     return np.array(cs), spend
 
 
-
-
 def look_days(nmax: int, first: int = 90, step: int = 30) -> list[int]:
     """Monthly looks from day `first`; the last regular look is dropped if within 15 days
     of the final analysis at day `nmax`."""
@@ -259,11 +260,15 @@ def look_days(nmax: int, first: int = 90, step: int = 30) -> list[int]:
 def sequential(dm, lr, se, days, dm_looks, cdm, eq_looks, ceq, margin, kdm=1.0, keq=1.0):
     """Apply the stopping rules on the union look grid `days` (columns of dm/lr/se).
 
-    DM efficacy: |t_k| >= kdm * cdm at a DM look (two-sided, LD-OBF). Equivalence: the
-    repeated CI est +/- keq * ceq * se lies inside [-margin, margin] at an EQ look.
-    Futility (non-binding): from half of the DM information on, conditional power under
-    the current trend < FUT_CP for both tests. Codes: 0 TSFM better, 1 TSFM worse,
-    2 equivalence, 3 futility, 4 inconclusive at the end."""
+    Two arms, each with its own information horizon. DM arm: reject when |t_k| >= kdm * c_k
+    at a DM look (two-sided LD-OBF); closes for futility (non-binding) from half its
+    information on when conditional power under the current trend < FUT_CP, and at N_dm.
+    EQ arm: equivalence when the repeated CI est +/- keq * e_k * se lies inside the margin;
+    closes for futility from half its information on when conditional power, assuming a
+    true log ratio of 0 from now on (the most favourable case), < FUT_CP, and at N_eq.
+    A DM rejection or an equivalence stops the study; otherwise it stops when both arms
+    are closed. Codes: 0 TSFM better, 1 TSFM worse, 2 equivalence, 3 inconclusive (both
+    arms closed early), 4 inconclusive at the last look. Returns codes and stop days."""
     nth, r, K = dm.shape
     cd = np.full(K, np.inf)
     ce = np.full(K, np.inf)
@@ -277,54 +282,77 @@ def sequential(dm, lr, se, days, dm_looks, cdm, eq_looks, ceq, margin, kdm=1.0, 
     outcome = np.full((nth, r), 4)
     stop = np.full((nth, r), K - 1)
     done = np.zeros((nth, r), bool)
+    dm_open = np.ones((nth, r), bool)
+    eq_open = np.ones((nth, r), bool)
     for k, day in enumerate(days):
         z = np.nan_to_num(dm[:, :, k])
         est = lr[:, :, k]
         s = np.nan_to_num(se[:, :, k], nan=np.inf)
-        better = z <= -cd[k]
-        worse = z >= cd[k]
-        eq = np.abs(est) + ce[k] * s <= margin
-        t_dm, t_eq = day / n_dm, day / n_eq
-        fut = np.zeros_like(eq)
-        if t_dm >= FUT_FROM and day < max(n_dm, n_eq):
-            if t_dm < 1:
-                bt = z * np.sqrt(t_dm)
-                mu, sd = bt / t_dm, np.sqrt(1 - t_dm)
-                cp_dm = stats.norm.sf((zK - mu) / sd) + stats.norm.cdf((-zK - mu) / sd)
-            else:
-                cp_dm = np.zeros_like(z)
-            if t_eq < 1:
-                a = margin - eK * s * np.sqrt(t_eq)
-                sv = s * np.sqrt(t_eq * (1 - t_eq))
-                with np.errstate(invalid="ignore", divide="ignore"):
-                    cp_eq = np.where(
-                        a > 0, stats.norm.cdf((a - est) / sv) - stats.norm.cdf((-a - est) / sv), 0
-                    )
-                cp_eq = np.nan_to_num(cp_eq)
-            else:
-                cp_eq = np.zeros_like(z)
-            fut = (cp_dm < FUT_CP) & (cp_eq < FUT_CP)
-        for code, hit in ((0, better), (1, worse), (2, eq), (3, fut)):
+        better = dm_open & (z <= -cd[k])
+        worse = dm_open & (z >= cd[k])
+        eq = eq_open & (np.abs(est) + ce[k] * s <= margin)
+        for code, hit in ((0, better), (1, worse), (2, eq)):
             new = hit & ~done
             outcome[new] = code
             stop[new] = k
             done |= new
+        t_dm, t_eq = day / n_dm, day / n_eq
+        if t_dm >= 1:
+            dm_open[:] = False
+        elif t_dm >= FUT_FROM:
+            bt = z * np.sqrt(t_dm)
+            mu, sd = bt / t_dm, np.sqrt(1 - t_dm)
+            cp = stats.norm.sf((zK - mu) / sd) + stats.norm.cdf((-zK - mu) / sd)
+            dm_open &= cp >= FUT_CP
+        if t_eq >= 1:
+            eq_open[:] = False
+        elif t_eq >= FUT_FROM:
+            a = margin - eK * s * np.sqrt(t_eq)
+            sv = s * np.sqrt(t_eq * (1 - t_eq))
+            m0 = t_eq * est
+            with np.errstate(invalid="ignore", divide="ignore"):
+                cp = np.where(
+                    a > 0, stats.norm.cdf((a - m0) / sv) - stats.norm.cdf((-a - m0) / sv), 0
+                )
+            eq_open &= np.nan_to_num(cp) >= FUT_CP
+        closed = ~done & ~dm_open & ~eq_open
+        outcome[closed] = np.where(k < K - 1, 3, 4)
+        stop[closed] = k
+        done |= closed
     return outcome, np.asarray(days)[stop]
 
 
-def calibrate(null_sets, fn, alpha: float) -> float:
+def calibrate(fn, alpha: float) -> float:
     """Smallest boundary multiplier kappa >= 1 such that every null rejection rate
     returned by fn(kappa) (one per bootstrap population) is <= alpha."""
     if max(fn(1.0)) <= alpha:
         return 1.0
     lo, hi = 1.0, 3.0
-    for _ in range(25):
+    for _ in range(14):
         mid = (lo + hi) / 2
         if max(fn(mid)) <= alpha:
             hi = mid
         else:
             lo = mid
     return hi
+
+
+def _run(sims, ix, gdays, bounds, margin, a, kd=1.0, ke=1.0):
+    dm, lr, se = sims[a]
+    dl, cdm, el, ceq = bounds
+    return sequential(
+        dm[:, :, ix], lr[:, :, ix], se[:, :, ix], gdays, dl, cdm, el, ceq, margin, kd, ke
+    )
+
+
+def _null_dm(run, keys, th0, k):
+    """DM rejection rate (either direction) at theta = 0, per population."""
+    return [np.isin(run(a, k)[0][th0], (0, 1)).mean() for a in keys]
+
+
+def _null_eq(run, keys, kd, thm, k):
+    """Equivalence-declaration rate at theta = +/- margin, per population."""
+    return [(run(a, kd, k)[0][i] == 2).mean() for a in keys for i in thm]
 
 
 # ------------------------------------------------------------------- reporting
@@ -352,7 +380,11 @@ def analytic_n(w, h, theta, alpha, test, margin=MARGIN, power=0.8):
     za = stats.norm.ppf(1 - alpha)
     for n in np.unique(np.round(np.logspace(1, 7, 4000))):
         s = sg / np.sqrt(n)
-        p = stats.norm.cdf((margin - theta) / s - za) + stats.norm.cdf((margin + theta) / s - za) - 1
+        p = (
+            stats.norm.cdf((margin - theta) / s - za)
+            + stats.norm.cdf((margin + theta) / s - za)
+            - 1
+        )
         if p >= power:
             return n
     return np.inf
@@ -382,8 +414,11 @@ def main() -> None:
     per_day = {"1h": f_main, "1d": 1.0, "1w": 1 / 7}
 
     # 1. descriptive ---------------------------------------------------------------
-    rows = [{"h": h, "src": s, "series": a, **describe(w, h)}
-            for (h, s), ss in sources.items() for a, w in ss.items()]
+    rows = [
+        {"h": h, "src": s, "series": a, **describe(w, h)}
+        for (h, s), ss in sources.items()
+        for a, w in ss.items()
+    ]
     desc = pd.DataFrame(rows)
     dump(desc, "describe")
     print("## Loss differential d = QLIKE(chronos-2) - QLIKE(bench)\n")
@@ -394,8 +429,17 @@ def main() -> None:
     for (h, s), ss in sources.items():
         for a, w in ss.items():
             lo, hi, dlo, dhi = boot_ci_check(w, rng)
-            rr.append({"h": h, "src": s, "series": a, "boot_lo": lo, "boot_hi": hi,
-                       "delta_lo": dlo, "delta_hi": dhi})
+            rr.append(
+                {
+                    "h": h,
+                    "src": s,
+                    "series": a,
+                    "boot_lo": lo,
+                    "boot_hi": hi,
+                    "delta_lo": dlo,
+                    "delta_hi": dhi,
+                }
+            )
     print("## Pre-registered bootstrap vs delta/HAC 90 % CI of the log ratio\n")
     print(md(pd.DataFrame(rr), "{:.3f}"))
 
@@ -423,7 +467,7 @@ def main() -> None:
         "1d-A": ("1d", 365, 365),
     }
     bnd, brows = {}, []
-    for name, (h, ndm, neq) in designs.items():
+    for name, (_h, ndm, neq) in designs.items():
         for an, al in ALPHAS.items():
             dl, el = np.array(look_days(ndm)), np.array(look_days(neq))
             cdm, sp = ld_obf(dl / ndm, al)
@@ -431,31 +475,52 @@ def main() -> None:
             bnd[(name, an)] = (dl, cdm, el, ceq)
             if name in ("1h-A", "1h-B"):
                 for d, c, s_ in zip(dl, cdm, sp, strict=True):
-                    brows.append({"design": name, "alpha": an, "test": "DM", "day": d,
-                                  "date": (LIVE_START + pd.Timedelta(days=int(d))).date(),
-                                  "cum_alpha": s_, "bound": c})
+                    brows.append(
+                        {
+                            "design": name,
+                            "alpha": an,
+                            "test": "DM",
+                            "day": d,
+                            "date": (LIVE_START + pd.Timedelta(days=int(d))).date(),
+                            "cum_alpha": s_,
+                            "bound": c,
+                        }
+                    )
                 if name == "1h-B":
                     for d, c, s_ in zip(el, ceq, sp_eq, strict=True):
-                        brows.append({"design": name, "alpha": an, "test": "EQ-RCI", "day": d,
-                                      "date": (LIVE_START + pd.Timedelta(days=int(d))).date(),
-                                      "cum_alpha": s_, "bound": c})
+                        brows.append(
+                            {
+                                "design": name,
+                                "alpha": an,
+                                "test": "EQ-RCI",
+                                "day": d,
+                                "date": (LIVE_START + pd.Timedelta(days=int(d))).date(),
+                                "cum_alpha": s_,
+                                "bound": c,
+                            }
+                        )
     bdf = pd.DataFrame(brows)
     dump(bdf, "boundaries")
     print("\n## Lan-DeMets OBF-type boundaries (|z|; RCI z multiplier)\n")
     print(md(bdf, "{:.4g}"))
 
     # 4. simulation ----------------------------------------------------------------
-    grids = {"1h": [7, 14, 30, 60, 90, 120, 180, 270, 365, 545, 730, 1095],
-             "1d": [30, 60, 90, 180, 365, 545, 730, 1095, 1825],
-             "1w": [91, 182, 365, 730, 1095]}
+    grids = {
+        "1h": [7, 14, 30, 60, 90, 120, 180, 270, 365, 545, 730, 1095],
+        "1d": [30, 60, 90, 180, 365, 545, 730, 1095, 1825],
+        "1w": [91, 182, 365, 730, 1095],
+    }
     fixed_rows, seq_rows, cal_rows = [], [], []
     seed = SEED
     for (h, s), ss in sources.items():
         fs = {"main": f_main, "low": f_lo} if h == "1h" else {"main": per_day[h]}
         hd = [n for n, v in designs.items() if v[0] == h and (s == "PR" or h == "1d")]
         for fname, pdy in fs.items():
-            days = sorted(set(grids[h]).union(*[look_days(designs[n][1]) + look_days(designs[n][2])
-                                                for n in hd]))
+            days = sorted(
+                set(grids[h]).union(
+                    *[look_days(designs[n][1]) + look_days(designs[n][2]) for n in hd]
+                )
+            )
             days = np.array(days)
             cps = np.maximum(np.round(days * pdy).astype(int), 5)
             sims = {}
@@ -471,8 +536,15 @@ def main() -> None:
                     for j, d in enumerate(days):
                         if d not in grids[h]:
                             continue
-                        row = {"h": h, "src": s, "f": fname, "series": a, "alpha": an,
-                               "days": int(d), "n": int(cps[j])}
+                        row = {
+                            "h": h,
+                            "src": s,
+                            "f": fname,
+                            "series": a,
+                            "alpha": an,
+                            "days": int(d),
+                            "n": int(cps[j]),
+                        }
                         for i, th in enumerate(THETAS):
                             row[f"DM {th:+.2f}"] = rej[i, :, j].mean()
                         for m in MARGINS:
@@ -482,7 +554,7 @@ def main() -> None:
                                 row[f"EQ{m} {th:+.2f}"] = eq[i].mean()
                         fixed_rows.append(row)
             # sequential
-            for name in hd:
+            for name in hd if fname == "main" else [n for n in hd if n == "1h-A"]:
                 for an, al in ALPHAS.items():
                     dl, cdm, el, ceq = bnd[(name, an)]
                     ix = np.searchsorted(days, np.union1d(dl, el))
@@ -491,30 +563,48 @@ def main() -> None:
                         th0 = int(np.argmin(np.abs(THETAS)))
                         thm = [int(np.argmin(np.abs(THETAS - x))) for x in (-m, m)]
 
-                        def run(a, kd=1.0, ke=1.0, m=m):
-                            dm, lr, se = sims[a]
-                            return sequential(dm[:, :, ix], lr[:, :, ix], se[:, :, ix], gdays,
-                                              dl, cdm, el, ceq, m, kd, ke)
-
+                        run = partial(_run, sims, ix, gdays, (dl, cdm, el, ceq), m)
                         base = {a: run(a) for a in sims}
-                        kd = calibrate(sims, lambda k: [np.isin(run(a, k)[0][th0], (0, 1)).mean()
-                                                        for a in sims], al)
-                        ke = calibrate(sims, lambda k: [(run(a, kd, k)[0][i] == 2).mean()
-                                                        for a in sims for i in thm], al)
-                        cal_rows.append({"design": name, "src": s, "f": fname, "alpha": an,
-                                         "margin": m, "kappa_dm": kd, "kappa_eq": ke})
+                        kd = calibrate(partial(_null_dm, run, list(sims), th0), al)
+                        ke = calibrate(partial(_null_eq, run, list(sims), kd, thm), al)
+                        cal_rows.append(
+                            {
+                                "design": name,
+                                "src": s,
+                                "f": fname,
+                                "alpha": an,
+                                "margin": m,
+                                "kappa_dm": kd,
+                                "kappa_eq": ke,
+                            }
+                        )
                         for a in sims:
-                            for lab, (oc, sd) in (("nominal", base[a]), ("calibrated", run(a, kd, ke))):
+                            for lab, (oc, sd) in (
+                                ("nominal", base[a]),
+                                ("calibrated", run(a, kd, ke)),
+                            ):
                                 for i, th in enumerate(THETAS):
                                     o, dd = oc[i], sd[i]
-                                    seq_rows.append({
-                                        "design": name, "src": s, "f": fname, "series": a,
-                                        "alpha": an, "margin": m, "bounds": lab, "theta": th,
-                                        "P(better)": (o == 0).mean(), "P(worse)": (o == 1).mean(),
-                                        "P(EQ)": (o == 2).mean(), "P(futile)": (o == 3).mean(),
-                                        "P(end)": (o == 4).mean(), "E[days]": dd.mean(),
-                                        "q25 days": np.percentile(dd, 25),
-                                        "med days": np.median(dd)})
+                                    seq_rows.append(
+                                        {
+                                            "design": name,
+                                            "src": s,
+                                            "f": fname,
+                                            "series": a,
+                                            "alpha": an,
+                                            "margin": m,
+                                            "bounds": lab,
+                                            "theta": th,
+                                            "P(better)": (o == 0).mean(),
+                                            "P(worse)": (o == 1).mean(),
+                                            "P(EQ)": (o == 2).mean(),
+                                            "P(futile)": (o == 3).mean(),
+                                            "P(end)": (o == 4).mean(),
+                                            "E[days]": dd.mean(),
+                                            "q25 days": np.percentile(dd, 25),
+                                            "med days": np.median(dd),
+                                        }
+                                    )
     fixed, seqd, cal = pd.DataFrame(fixed_rows), pd.DataFrame(seq_rows), pd.DataFrame(cal_rows)
     for df, nm in ((fixed, "fixed"), (seqd, "sequential"), (cal, "calibration")):
         dump(df, nm)

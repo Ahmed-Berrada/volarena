@@ -31,7 +31,9 @@ HOUR_MS = 3_600_000
 DVOL_ROOT = Path(
     os.environ.get(
         "VOLARENA_DVOL_DIR",
-        Path(os.environ.get("VOLARENA_ROOT", Path(__file__).resolve().parents[3])) / "data" / "dvol",
+        Path(os.environ.get("VOLARENA_ROOT", Path(__file__).resolve().parents[3]))
+        / "data"
+        / "dvol",
     )
 )
 

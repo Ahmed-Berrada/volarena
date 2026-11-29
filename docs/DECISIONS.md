@@ -239,3 +239,12 @@ frozen protocol**. PROTOCOL.md and PREREGISTRATION.md describe the implementatio
 | 012 | The analysis code for TOST, Holm, the pooled DM, placebo, ex-ante H4, the robustness set and the 24-lag HAC floor is P1. It must exist before the interim look on 2027-02-14. The DiD (`report.gap_did`) is on log QLIKE ratios and refuses overlapping samples | None of it affects what is recorded live |
 | 015 | `upsert` replaces a stored hour only if the new row has strictly more bars or turns an invalid hour valid. `force=True` for reconciliation | Equal-bar refetches carry no new information |
 | 008 | The leaderboard's DM column uses the pre-registered benchmark: `log-har-s` at 1h, `log-har` otherwise | — |
+
+## 8. Owner decisions (2026-11-29)
+
+1. Analysis as early as the data allow, no fixed calendar date and no separate interim:
+   replaced by the group-sequential plan of [POWER.md](POWER.md) (amendment A4). The
+   2027-02-14 and 2027-12-01 dates above are superseded.
+2. Swarm defaults accepted: publish only derived DVOL forecasts. The documentation agent's
+   choices stand: TOST bootstrap 2,000 replications, placebo split 2024-01-01, MDE scaling.
+3. The project iterates towards a product. There is no end date.
