@@ -29,7 +29,13 @@ BT_START = pd.Timestamp("2021-01-01", tz="UTC")
 PLACEBO_SPLIT = pd.Timestamp("2024-01-01", tz="UTC")
 HORIZON_HOURS = {"1h": 1, "1d": 24, "1w": 168}
 # Fallback if the optional tsfm module cannot be imported (kept equal to models/tsfm.py).
-_RELEASES = {"chronos-2": "2025-10-30", "timesfm-2.5": "2025-10-01", "tirex": "2025-05-26"}
+_RELEASES = {
+    "chronos-2": "2025-10-30",
+    "timesfm-2.5": "2025-10-01",
+    "tirex": "2025-05-26",
+    "moirai-2": "2025-11-04",
+    "ttm": "2024-10-08",
+}
 
 
 def base_name(model: str) -> str:
@@ -41,11 +47,12 @@ def release_date(model: str) -> pd.Timestamp:
     name = base_name(model)
     date = None
     try:
-        from volarena.models import tsfm
+        from volarena.models import legacy, tsfm
 
-        for obj in vars(tsfm).values():
-            if isinstance(obj, type) and getattr(obj, "name", None) == name:
-                date = getattr(obj, "released", None)
+        for mod in (tsfm, legacy):
+            for obj in vars(mod).values():
+                if isinstance(obj, type) and getattr(obj, "name", None) == name:
+                    date = getattr(obj, "released", None) or date
     except Exception:  # noqa: BLE001 - optional heavy deps
         date = None
     date = date or _RELEASES.get(name)
@@ -164,6 +171,9 @@ def tost_equivalence(la, lb, margin: float = MARGIN, reps: int = 2000, seed: int
     }
 
 
+PRIMARY_TSFMS = ("chronos-2", "timesfm-2.5", "tirex")  # H1 family (A4)
+
+
 def holm(pvalues: dict) -> dict:
     """Holm step-down adjusted p-values. NaN entries are left NaN and not counted."""
     items = [(k, v) for k, v in pvalues.items() if v is not None and not np.isnan(v)]
@@ -278,12 +288,17 @@ def samples(df: pd.DataFrame, model: str, release=None, live_start=LIVE_START) -
 
 def status_label(model: str, sample: str) -> str:
     name = base_name(model)
+    secondary = name not in PRIMARY_TSFMS
     if sample == "LV":
-        return "confirmatory (primary family at 1d)"
+        return "secondary family (A6)" if secondary else "confirmatory (primary family at 1h, A4)"
     if sample == "PR":
         if name == "chronos-2":
             return "exploratory (seen before freeze)"
-        return "confirmatory-secondary"
+        return (
+            "confirmatory-secondary, secondary family (A6)"
+            if secondary
+            else ("confirmatory-secondary")
+        )
     return "descriptive (may overlap pretraining)"
 
 
@@ -562,7 +577,16 @@ def analyze(
     if len(main):
         main["dm_p_holm"] = np.nan
         main["tost_p_holm"] = np.nan
-        fam = main["horizon"] + "|" + (main["asset"] == "pooled").astype(str)
+        # Holm families (amendments A4 and A6): the primary TSFMs and the secondary ones
+        # (Moirai-2, TTM) are corrected separately, per horizon, per-asset vs pooled.
+        primary = main["tsfm"].str.split("@").str[0].isin(PRIMARY_TSFMS)
+        fam = (
+            main["horizon"]
+            + "|"
+            + (main["asset"] == "pooled").astype(str)
+            + "|"
+            + primary.map({True: "primary", False: "secondary"})
+        )
         for idx in main.groupby(fam).groups.values():
             sub = main.loc[idx]
             for col, out in (("dm_p", "dm_p_holm"), ("tost_p", "tost_p_holm")):

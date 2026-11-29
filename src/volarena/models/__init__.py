@@ -28,12 +28,27 @@ def market_models() -> list[Model]:
     return [Dvol()]
 
 
+def legacy_tsfm_models() -> list[Model]:
+    """Moirai-2 and TTM run in isolated uv projects under legacy/ (amendment A6). They are
+    a secondary family: the primary H1 family of amendment A4 stays at 3 TSFMs x 3 assets."""
+    from volarena.models.legacy import TTM, Moirai2, env_ready
+
+    out: list[Model] = []
+    for cls, env in ((Moirai2, "moirai"), (TTM, "ttm")):
+        if env_ready(env):
+            out.append(cls())
+        elif os.environ.get("VOLARENA_REQUIRE_TSFM") == "1":
+            raise ImportError(f"legacy env {env} is not installed (uv sync --project legacy/{env})")
+    return out
+
+
 def all_models() -> list[Model]:
     models = baseline_models() + market_models()
     try:  # TSFMs are an optional dependency group (uv sync --group tsfm)
         from volarena.models.tsfm import tsfm_models
 
         models += tsfm_models()
+        models += legacy_tsfm_models()
     except ImportError:
         # The live job sets VOLARENA_REQUIRE_TSFM=1: a missing group must fail, not
         # silently shrink the benchmark.

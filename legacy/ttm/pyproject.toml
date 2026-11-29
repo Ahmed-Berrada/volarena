@@ -2,7 +2,7 @@
 name = "volarena-legacy-ttm"
 version = "0"
 description = "Isolated env for TinyTimeMixer r2 (granite-tsfm 0.3.12 needs torch>=2.10,<2.12)"
-requires-python = ">=3.10,<3.14"
+requires-python = ">=3.11,<3.14"
 dependencies = ["granite-tsfm==0.3.12"]
 
 [tool.uv]

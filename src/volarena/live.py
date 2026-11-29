@@ -301,7 +301,8 @@ def issue(
                         f, q = m.predict_many_with_q([context(hist, w.horizon)], w.horizon)[0]
                         if not np.isfinite(f) or f <= 0:
                             raise ValueError(f"non-positive forecast {f}")
-                        extra["q"] = [float(x) for x in q]
+                        if q is not None:  # TTM gives point forecasts only
+                            extra["q"] = [float(x) for x in q]
                     else:
                         f = forecast_window(m, full, w.start, w.horizon)
                 except Exception as exc:  # a failing model must not block the others
