@@ -1,0 +1,5 @@
+INFO httpx2 HTTP Request: HEAD https://huggingface.co/amazon/chronos-2/resolve/main/adapter_config.json "HTTP/1.1 404 Not Found"
+                qlike       mse
+model                          
+chronos-2@1  0.261918  0.000003
+log-har@1    0.307739  0.000003

@@ -1,0 +1,12 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+                qlike           mse
+model                              
+log-har-s@1  0.386097  7.458844e-09
+chronos-2@1  0.394216  7.838789e-09
+log-har@1    0.429841  7.785635e-09
+harq@1       0.483982  9.696937e-09
+har@1        0.502064  8.367008e-09
+garch@1      0.524287  8.505468e-09
+gjr-garch@1  0.525569  8.438203e-09
+ewma@1       0.527002  8.089068e-09
+rw@1         0.703617  4.394921e-08

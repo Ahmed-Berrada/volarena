@@ -11,6 +11,7 @@ forecast to an outcome that does not exist yet.
 - **Pre-registration**: [docs/PREREGISTRATION.md](docs/PREREGISTRATION.md). It fixes the
   hypotheses, samples, tests and power before any outcome exists.
 - **Architecture and operations**: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+- **Preliminary results** (exploratory, before the live start): [docs/results-preliminary.md](docs/results-preliminary.md)
 - **Study plan and its review** (in French): [docs/plan-review.fr.md](docs/plan-review.fr.md).
 
 ## Why a live benchmark

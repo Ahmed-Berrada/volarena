@@ -342,9 +342,27 @@ Le design complet est dans `~/Projects/fixfuzz/docs/DESIGN.md`.
 - ✅ Ledger chaîné, `verify`, `verify-timing`, watchdog, workflows `live` et `ci`, site statique.
 - ✅ PROTOCOL, PREREGISTRATION (brouillon), ARCHITECTURE.
 - ✅ Design de FIXBench révisé.
+- ✅ En avance sur S3 : wrapper Chronos-2 (révision épinglée), backtests BT et post-release, statistique H3.
 - ⏳ **À faire de ton côté** : créer le repo GitHub public et pousser, lancer un
   `workflow_dispatch` pour tester le géoblocage, activer Pages (source : GitHub Actions),
   figer PREREGISTRATION avant la première émission.
+
+### Premiers résultats (exploratoires, avant le direct)
+
+Le détail est dans [results-preliminary.md](results-preliminary.md).
+
+- **La saisonnalité décide du verdict à 1 h.** Log-HAR-S bat Log-HAR de 8 à 11 % (p < 0,001
+  partout). Face au Log-HAR non saisonnier, Chronos-2 « gagnerait » ; face au saisonnier,
+  il fait jeu égal.
+- **Sur l'échantillon propre** (post-release, du 1er nov. 2025 au 27 nov. 2026), Chronos-2
+  en zéro-shot n'est jamais significativement différent du meilleur économétrique, ni à 1 j
+  ni à 1 h.
+- **En backtest (2021–2025)**, il bat Log-HAR de façon significative à 1 j sur BTC et ETH.
+  La significativité disparaît sur données propres, mais la différence de différences (H3)
+  reste proche de 0. C'est d'abord une question de puissance ; aucune fuite n'est démontrée
+  à ce stade. Le direct tranchera.
+- **Le titre du papier se dessine** : « les TSFM égalent sans battre un HAR bien spécifié ;
+  deux raccourcis courants fabriquent une victoire des TSFM ».
 
 ## 8. Cette semaine (révisé)
 

@@ -1,0 +1,12 @@
+INFO httpx2 HTTP Request: HEAD https://huggingface.co/amazon/chronos-2/resolve/main/adapter_config.json "HTTP/1.1 404 Not Found"
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+                qlike       mse
+model                          
+harq@1       0.152437  0.000022
+log-har@1    0.167761  0.000021
+har@1        0.170131  0.000024
+gjr-garch@1  0.202391  0.000029
+ewma@1       0.205091  0.000026
+garch@1      0.207028  0.000030
+chronos-2@1  0.221943  0.000023
+rw@1         0.245545  0.000032

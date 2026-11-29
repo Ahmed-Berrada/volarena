@@ -1,0 +1,12 @@
+INFO httpx2 HTTP Request: GET https://huggingface.co/api/models/amazon/chronos-2 "HTTP/1.1 200 OK"
+INFO httpx2 HTTP Request: GET https://huggingface.co/api/models/amazon/chronos-2/revision/main "HTTP/1.1 200 OK"
+                qlike           mse
+model                              
+chronos-2@1  0.240738  5.649973e-07
+log-har@1    0.243995  6.113201e-07
+harq@1       0.254160  6.204867e-07
+har@1        0.275310  6.925495e-07
+ewma@1       0.299271  6.330344e-07
+gjr-garch@1  0.345365  9.554141e-07
+garch@1      0.358418  1.000518e-06
+rw@1         0.459080  7.433228e-07
