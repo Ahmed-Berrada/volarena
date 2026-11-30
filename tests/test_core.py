@@ -405,3 +405,21 @@ def test_backtest_skips_origins_without_enough_tsfm_history():
     )
     f = out["forecast"]
     assert f.isna().any() and f.notna().any()  # early origins skipped, later ones forecast
+
+
+def test_operations_coverage_and_gaps():
+    from volarena.operations import coverage
+
+    t = pd.Timestamp("2026-12-01T00:00Z")
+    starts = [t + pd.Timedelta(hours=k) for k in (0, 1, 3, 4, 5)]  # hour 2 is a gap
+    recs = pd.DataFrame(
+        {
+            "horizon": "1h",
+            "asset": "BTC",
+            "model": "m@1",
+            "window_start": starts + [t + pd.Timedelta(hours=6)],
+        }
+    )  # 6: slot open
+    cov, gaps = coverage(recs, t + pd.Timedelta(hours=5, minutes=40))
+    assert cov["coverage"].max() <= 1
+    assert list(gaps["window_start"]) == [t + pd.Timedelta(hours=2)]

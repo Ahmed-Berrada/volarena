@@ -1,0 +1,19 @@
+INFO volarena.backtest BTC 1h: 500/7108 origins, 0 min elapsed, ~2 min left
+INFO volarena.backtest BTC 1h: 1000/7108 origins, 0 min elapsed, ~2 min left
+INFO volarena.backtest BTC 1h: 1500/7108 origins, 0 min elapsed, ~2 min left
+INFO volarena.backtest BTC 1h: 2000/7108 origins, 1 min elapsed, ~1 min left
+INFO volarena.backtest BTC 1h: 2500/7108 origins, 1 min elapsed, ~1 min left
+INFO volarena.backtest BTC 1h: 3000/7108 origins, 1 min elapsed, ~1 min left
+INFO volarena.backtest BTC 1h: 3500/7108 origins, 1 min elapsed, ~1 min left
+INFO volarena.backtest BTC 1h: 4000/7108 origins, 1 min elapsed, ~1 min left
+INFO volarena.backtest BTC 1h: 4500/7108 origins, 1 min elapsed, ~1 min left
+INFO volarena.backtest BTC 1h: 5000/7108 origins, 1 min elapsed, ~0 min left
+INFO volarena.backtest BTC 1h: 5500/7108 origins, 1 min elapsed, ~0 min left
+INFO volarena.backtest BTC 1h: 6000/7108 origins, 1 min elapsed, ~0 min left
+INFO volarena.backtest BTC 1h: 6500/7108 origins, 1 min elapsed, ~0 min left
+INFO volarena.backtest BTC 1h: 7000/7108 origins, 1 min elapsed, ~0 min left
+                qlike           mse
+model                              
+log-har-s@1  0.526129  9.053238e-09
+log-har@1    0.553645  9.255758e-09
+dvol@1       0.740038  1.044587e-08

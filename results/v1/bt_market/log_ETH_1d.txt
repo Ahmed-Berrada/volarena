@@ -1,0 +1,8 @@
+INFO volarena.backtest ETH 1d: 500/2074 origins, 0 min elapsed, ~0 min left
+INFO volarena.backtest ETH 1d: 1000/2074 origins, 0 min elapsed, ~0 min left
+INFO volarena.backtest ETH 1d: 1500/2074 origins, 0 min elapsed, ~0 min left
+INFO volarena.backtest ETH 1d: 2000/2074 origins, 0 min elapsed, ~0 min left
+              qlike       mse
+model                        
+log-har@1  0.269646  0.000009
+dvol@1     0.329870  0.000010

@@ -1,0 +1,19 @@
+INFO volarena.backtest ETH 1h: 500/7108 origins, 0 min elapsed, ~2 min left
+INFO volarena.backtest ETH 1h: 1000/7108 origins, 0 min elapsed, ~2 min left
+INFO volarena.backtest ETH 1h: 1500/7108 origins, 0 min elapsed, ~2 min left
+INFO volarena.backtest ETH 1h: 2000/7108 origins, 1 min elapsed, ~1 min left
+INFO volarena.backtest ETH 1h: 2500/7108 origins, 1 min elapsed, ~1 min left
+INFO volarena.backtest ETH 1h: 3000/7108 origins, 1 min elapsed, ~1 min left
+INFO volarena.backtest ETH 1h: 3500/7108 origins, 1 min elapsed, ~1 min left
+INFO volarena.backtest ETH 1h: 4000/7108 origins, 1 min elapsed, ~1 min left
+INFO volarena.backtest ETH 1h: 4500/7108 origins, 1 min elapsed, ~1 min left
+INFO volarena.backtest ETH 1h: 5000/7108 origins, 1 min elapsed, ~0 min left
+INFO volarena.backtest ETH 1h: 5500/7108 origins, 1 min elapsed, ~0 min left
+INFO volarena.backtest ETH 1h: 6000/7108 origins, 1 min elapsed, ~0 min left
+INFO volarena.backtest ETH 1h: 6500/7108 origins, 1 min elapsed, ~0 min left
+INFO volarena.backtest ETH 1h: 7000/7108 origins, 1 min elapsed, ~0 min left
+                qlike           mse
+model                              
+log-har-s@1  0.532453  4.330344e-08
+log-har@1    0.545149  4.403172e-08
+dvol@1       0.728073  4.936605e-08

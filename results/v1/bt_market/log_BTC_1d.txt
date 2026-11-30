@@ -1,0 +1,8 @@
+INFO volarena.backtest BTC 1d: 500/2074 origins, 0 min elapsed, ~0 min left
+INFO volarena.backtest BTC 1d: 1000/2074 origins, 0 min elapsed, ~0 min left
+INFO volarena.backtest BTC 1d: 1500/2074 origins, 0 min elapsed, ~0 min left
+INFO volarena.backtest BTC 1d: 2000/2074 origins, 0 min elapsed, ~0 min left
+              qlike       mse
+model                        
+log-har@1  0.296304  0.000002
+dvol@1     0.351834  0.000002

@@ -430,7 +430,7 @@ def _head(css: str) -> str:
     )
 
 
-def _facts(entries, proofs, scores, now) -> str:
+def _facts(entries, proofs, scores, now, ledger=None) -> str:
     head = entries[-1]["hash"][:12] if entries else "none"
     last_proof = max(proofs.values()) if proofs else None
     scored = (
@@ -452,6 +452,18 @@ def _facts(entries, proofs, scores, now) -> str:
         ("Scored windows", f"{scored:,}"),
         ("Live since", since),
     ]
+    if ledger is not None and entries:
+        # Operations transparency (volarena live-report): missed windows and lead times.
+        from volarena.operations import coverage, proof_stats
+
+        recs = pd.DataFrame(ledger.records())
+        recs["window_start"] = pd.to_datetime(recs["window_start"], utc=True)
+        _, gaps = coverage(recs, now)
+        ps = proof_stats(ledger)
+        items += [
+            ("Missed windows", f"{len(gaps)}"),
+            ("Shortest lead", f"{ps['lead_minutes_min']} min"),
+        ]
     return (
         "<dl class='facts'>"
         + "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in items)
@@ -752,7 +764,7 @@ def render(scores: pd.DataFrame, ledger: Ledger, now: pd.Timestamp) -> str:
         "timestamped by two independent authorities before its window opens, then scored "
         "with QLIKE once the window closes. It is a methodological audit, not a trading "
         "signal: one venue (Binance spot), three highly correlated assets.</p></header>",
-        _facts(entries, proofs, scores, now),
+        _facts(entries, proofs, scores, now, ledger),
         "<nav aria-label='Sections'><a href='#upcoming'>Committed</a>"
         "<a href='#h-1h'>1 hour</a><a href='#h-1d'>1 day</a><a href='#h-1w'>1 week</a>"
         "<a href='#verify'>Verify</a><a href='#results'>Results</a>"

@@ -238,6 +238,7 @@ DELEGATED = {
     "analyze": "volarena.analysis",
     "look": "volarena.sequential",
     "risk": "volarena.risk",
+    "live-report": "volarena.operations",
 }
 
 
