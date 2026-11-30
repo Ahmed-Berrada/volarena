@@ -36,6 +36,7 @@ API_SCHEMA_VERSION = "1"
 # checkout). Pre-registered results are linked, never parsed, once this file exists.
 DOCS_DIR = Path(__file__).resolve().parents[2] / "docs"
 RESULTS_V1 = DOCS_DIR / "results-v1.md"
+PAPER_HTML = DOCS_DIR / "paper" / "paper.html"
 CHART_MIN_WINDOWS = 10
 CHART_MODELS = 4  # best-ranked models drawn next to the benchmark
 CHART_POINTS = 240  # each line is downsampled to at most this many points
@@ -726,6 +727,11 @@ def _sequential_html(scores: pd.DataFrame, now: pd.Timestamp) -> str:
 
 def _results_html(scores: pd.DataFrame | None = None, now: pd.Timestamp | None = None) -> str:
     seq = _sequential_html(scores, now) if scores is not None and now is not None else ""
+    if PAPER_HTML.exists():
+        seq += (
+            "<p>Paper (draft): <a href='paper.html'>Three shortcuts that manufacture a "
+            "foundation-model win</a>.</p>"
+        )
     if RESULTS_V1.exists():
         body = (
             f"<p>The analysis of the frozen-code backtests is published in "
@@ -844,4 +850,8 @@ def build(
         )
     )
     (site_dir / "api.json").write_text(json.dumps(api_index(now, ledger), indent=1))
+    if PAPER_HTML.exists():  # the paper draft is served next to the leaderboard
+        import shutil
+
+        shutil.copyfile(PAPER_HTML, site_dir / "paper.html")
     return site_dir / "index.html"
