@@ -22,6 +22,7 @@ from volarena.windows import Horizon, Window
 log = logging.getLogger("volarena.backtest")
 
 BATCH = 64
+PROGRESS_EVERY = 500
 FIT_FAILED = object()
 
 
@@ -66,7 +67,21 @@ def run(
                 rows.append((s_, m.id, m.family, f if ok else np.nan, rv_))
         pending.clear()
 
-    for s in starts:
+    import time
+
+    t0, total = time.monotonic(), len(starts)
+    for i, s in enumerate(starts, 1):
+        if i % PROGRESS_EVERY == 0:
+            el = time.monotonic() - t0
+            log.info(
+                "%s %s: %d/%d origins, %.0f min elapsed, ~%.0f min left",
+                full.attrs.get("asset", "?"),
+                horizon.value,
+                i,
+                total,
+                el / 60,
+                el / i * (total - i) / 60,
+            )
         rv = realized(full, Window(horizon, s))
         hist = predict_view(full, s)
         if batched:
