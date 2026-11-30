@@ -347,6 +347,8 @@ padding:1rem 1.1rem;margin:1rem 0}
 .mk-now{stroke:var(--bench);stroke-width:2}
 .steps{display:flex;flex-wrap:wrap;gap:.35rem 1.5rem;list-style:none;padding:0;margin:0 0 .8rem;
 font-size:.9rem}.steps b{font-weight:600}.steps .lead{color:var(--acc)}
+details summary{cursor:pointer;color:var(--acc);font-size:.9rem;margin:.2rem 0 0;
+width:max-content}details[open] summary{margin-bottom:.3rem}
 .wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:.5rem 0 0}
 .wrap:focus-visible{outline:2px solid var(--acc)}
 table{border-collapse:collapse;width:100%;font-size:.93rem}
@@ -517,6 +519,11 @@ def _upcoming_html(groups: list[dict], now: pd.Timestamp) -> str:
             "forecasts are issued up to one hour before each window opens.</p>"
         )
         return "".join(out)
+    # Windows that have not opened yet come first: their outcome does not exist yet, which is
+    # the point of the page. Open windows keep their proof visible; their table folds.
+    groups = sorted(
+        groups, key=lambda g: (g["start"] <= now, HORIZONS.index(g["horizon"]), g["start"])
+    )
     for g in groups:
         hz = g["horizon"]
         state = (
@@ -550,12 +557,19 @@ def _upcoming_html(groups: list[dict], now: pd.Timestamp) -> str:
             f"<li><b>Opens</b> {_t(g['start'], fmt)}</li>"
             f"<li class='lead'>Sealed {_dur(lead)} before the open</li>"
             f"<li class='mute'>ledger entry {esc(seqs)}</li></ol>"
-            "<div class='wrap' tabindex='0' role='region' "
+            + (
+                ""
+                if g["start"] > now
+                else f"<details><summary>Show the {len(models)} committed forecasts</summary>"
+            )
+            + "<div class='wrap' tabindex='0' role='region' "
             f"aria-label='Forecasts for the {esc(hz)} window'><table>"
             "<thead><tr><th class='l' scope='col'>Model</th>"
             "<th class='l sm-hide' scope='col'>Family</th>"
             + "".join(f"<th scope='col'>{esc(a)} vol %</th>" for a in assets)
-            + f"</tr></thead><tbody>{rows}</tbody></table></div></section>"
+            + f"</tr></thead><tbody>{rows}</tbody></table></div>"
+            + ("" if g["start"] > now else "</details>")
+            + "</section>"
         )
     return "".join(out)
 
