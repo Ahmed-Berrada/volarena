@@ -23,8 +23,8 @@ abstract: |
   start before or after it give opposite rankings. A backtest-to-clean
   difference-in-differences cannot isolate contamination: its placebo fails on 7 of 15 daily
   series. After Holm correction, the pre-registered post-release tests find TSFM wins only
-  at 1h, for Chronos-2 on BTC and SOL (exploratory) and Moirai-2 on BTC. The live confirmatory test is
-  ongoing; the first look is on 27 February 2027. Deribit implied variance loses on QLIKE,
+  at 1h, for Chronos-2 on BTC and SOL (exploratory) and Moirai-2 on BTC. The live test is
+  ongoing (first look: 27 February 2027). Deribit implied variance loses on QLIKE,
   as a volatility risk premium implies, but carries information beyond the benchmark at 1d.
 keywords: [realized volatility, foundation models, forecast evaluation, pre-registration, QLIKE, Diebold–Mariano, group-sequential tests, cryptocurrency]
 bibliography: refs.bib
