@@ -1,1 +1,9 @@
 INFO volarena.backtest SOL 1d: 500/2157 origins, 1 min elapsed, ~4 min left
+INFO volarena.backtest SOL 1d: 1000/2157 origins, 3 min elapsed, ~3 min left
+INFO volarena.backtest SOL 1d: 1500/2157 origins, 5 min elapsed, ~2 min left
+INFO volarena.backtest SOL 1d: 2000/2157 origins, 6 min elapsed, ~0 min left
+               qlike       mse
+model                         
+log-har@1   0.216555  0.000033
+moirai-2@1  0.219124  0.000035
+ttm@1       0.240024  0.000034

@@ -1,0 +1,19 @@
+INFO volarena.backtest SOL 1h: 500/7393 origins, 2 min elapsed, ~24 min left
+INFO volarena.backtest SOL 1h: 1000/7393 origins, 4 min elapsed, ~23 min left
+INFO volarena.backtest SOL 1h: 1500/7393 origins, 6 min elapsed, ~22 min left
+INFO volarena.backtest SOL 1h: 2000/7393 origins, 7 min elapsed, ~20 min left
+INFO volarena.backtest SOL 1h: 2500/7393 origins, 9 min elapsed, ~18 min left
+INFO volarena.backtest SOL 1h: 3000/7393 origins, 11 min elapsed, ~16 min left
+INFO volarena.backtest SOL 1h: 3500/7393 origins, 13 min elapsed, ~14 min left
+INFO volarena.backtest SOL 1h: 4000/7393 origins, 15 min elapsed, ~13 min left
+INFO volarena.backtest SOL 1h: 4500/7393 origins, 17 min elapsed, ~11 min left
+INFO volarena.backtest SOL 1h: 5000/7393 origins, 19 min elapsed, ~9 min left
+INFO volarena.backtest SOL 1h: 5500/7393 origins, 21 min elapsed, ~7 min left
+INFO volarena.backtest SOL 1h: 6000/7393 origins, 23 min elapsed, ~5 min left
+INFO volarena.backtest SOL 1h: 6500/7393 origins, 24 min elapsed, ~3 min left
+INFO volarena.backtest SOL 1h: 7000/7393 origins, 26 min elapsed, ~1 min left
+                qlike           mse
+model                              
+log-har-s@1  0.413254  5.286071e-07
+moirai-2@1   0.414994  5.198679e-07
+ttm@1        0.441262  5.138723e-07
