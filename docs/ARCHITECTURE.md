@@ -81,3 +81,19 @@ A model enters only by dated amendment (PROTOCOL § 8, PREREGISTRATION § 8).
 3. Run the backtest on BT and, for a TSFM, on PR from its release date.
 4. Record the amendment: date, model ID, revision, release date.
 5. Register it in `models/__init__.py`. Its live sample starts at its earliest forecast.
+
+
+## Scheduling in practice (observed 2026-11-29/30)
+
+GitHub's native schedule for `live.yml` did not fire for the first six hours after the
+workflow was pushed. Then it fired once, 13 minutes late (22:51 for the :38 slot), and went
+silent again. Live issuance is therefore driven by `keeper.yml`:
+
+- A job of about 5 h 40 dispatches `live` at :08, :23 and :38, then re-dispatches itself.
+  Dispatches made with GITHUB_TOKEN may start workflows; other GITHUB_TOKEN events may not.
+- An hourly native cron on `keeper.yml` (:41) restarts the chain if a re-arm ever fails.
+  With `cancel-in-progress: false`, it queues behind a running keeper and never interrupts it.
+- The native cron on `live.yml` stays as a third trigger. Duplicate runs are harmless
+  because every step is idempotent.
+- Silence detection: the daily watchdog in `ci.yml`, plus the optional healthchecks.io ping
+  (`HEALTHCHECK_URL` secret), which catches a silent gap within 40 minutes.
