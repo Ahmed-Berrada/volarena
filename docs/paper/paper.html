@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Ahmed BERRADA" />
+  <meta name="keywords" content="realized volatility, foundation
+models, forecast
+evaluation, pre-registration, QLIKE, Diebold–Mariano, group-sequential
+tests, cryptocurrency" />
+  <title>Three Shortcuts That Manufacture a Foundation-Model Win: A Live, Pre-Registered Benchmark of Realized-Volatility Forecasts</title>
+  <style>
+  :root {
+    --bg: #fdfdfc;
+    --fg: #1c1d1f;
+    --muted: #5d6168;
+    --rule: #d9dbde;
+    --rule-strong: #8a8f96;
+    --accent: #1f5fa8;
+    --code-bg: #f1f2f4;
+    --caption: #44484e;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16171a;
+      --fg: #e4e5e7;
+      --muted: #a0a4ab;
+      --rule: #34373c;
+      --rule-strong: #6b7078;
+      --accent: #7fb2ec;
+      --code-bg: #222429;
+      --caption: #b9bcc2;
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0 auto;
+    max-width: 760px;
+    padding: 48px 24px 96px;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  @media (max-width: 600px) {
+    body { padding: 28px 16px 64px; font-size: 16px; }
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Title block */
+  header#title-block-header { margin-bottom: 2.2em; text-align: left; }
+  h1.title { font-size: 1.85em; line-height: 1.2; margin: 0 0 0.6em; letter-spacing: -0.01em; border: 0; padding: 0; text-wrap: balance; }
+  p.author { margin: 0; font-weight: 600; }
+  p.date { margin: 0.15em 0 0; color: var(--muted); }
+  .abstract {
+    margin: 1.8em 0 0;
+    max-width: none;
+    text-align: left;
+    padding: 1em 1.2em;
+    border-left: 3px solid var(--rule-strong);
+    background: var(--code-bg);
+    border-radius: 0 6px 6px 0;
+    font-size: 0.95em;
+  }
+  .abstract-title { font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.8em; color: var(--muted); margin-bottom: 0.4em; }
+  .abstract p { margin: 0; }
+
+  /* Table of contents */
+  nav#TOC {
+    margin: 0 0 2.5em;
+    padding: 1em 1.2em;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    font-size: 0.92em;
+  }
+  nav#TOC::before { content: "Contents"; display: block; font-weight: 700; margin-bottom: 0.4em; }
+  nav#TOC ul { list-style: none; margin: 0; padding-left: 0; }
+  nav#TOC ul ul { padding-left: 1.4em; }
+  nav#TOC li { margin: 0.15em 0; }
+  nav#TOC .toc-section-number { display: inline-block; min-width: 2.2em; color: var(--muted); }
+
+  /* Headings */
+  h1, h2, h3 { line-height: 1.25; }
+  h1 { font-size: 1.4em; margin: 2.2em 0 0.6em; padding-bottom: 0.25em; border-bottom: 1px solid var(--rule); }
+  h2 { font-size: 1.15em; margin: 1.8em 0 0.5em; }
+  h3 { font-size: 1em; margin: 1.5em 0 0.4em; }
+  .header-section-number { color: var(--muted); margin-right: 0.5em; font-weight: 600; }
+
+  p { margin: 0.8em 0; }
+  ul, ol { padding-left: 1.5em; }
+  li { margin: 0.3em 0; }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 0.86em;
+    background: var(--code-bg);
+    padding: 0.1em 0.3em;
+    border-radius: 3px;
+    hyphens: none;
+  }
+  pre {
+    background: var(--code-bg);
+    padding: 0.9em 1em;
+    border-radius: 6px;
+    overflow-x: auto;
+    line-height: 1.45;
+  }
+  pre code { background: none; padding: 0; font-size: 0.82em; }
+
+  /* Tables: scroll horizontally inside their own box on small screens */
+  .table-caption {
+    margin: 1.8em 0 0.6em;
+    color: var(--caption);
+    font-size: 0.86em;
+    line-height: 1.45;
+  }
+  .table-caption p { margin: 0; }
+  .table-wrap { overflow-x: auto; margin: 0 0 1.8em; -webkit-overflow-scrolling: touch; }
+  table {
+    border-collapse: collapse;
+    font-size: 0.86em;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    min-width: 100%;
+    hyphens: none;
+  }
+  caption {
+    caption-side: top;
+    text-align: left;
+    color: var(--caption);
+    font-size: 0.95em;
+    padding-bottom: 0.6em;
+    line-height: 1.45;
+  }
+  caption p { margin: 0; }
+  thead th { border-top: 1.5px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong); font-weight: 600; }
+  tbody tr:last-child td { border-bottom: 1.5px solid var(--rule-strong); }
+  th, td { padding: 0.35em 0.6em; vertical-align: top; white-space: nowrap; }
+  .prose-table td { white-space: normal; min-width: 7em; }
+  .prose-table td:first-child { min-width: 0; }
+  td { border-bottom: 1px solid var(--rule); }
+  th:first-child, td:first-child { padding-left: 0.2em; }
+  td code, th code { white-space: nowrap; }
+
+  /* Math */
+  mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 0.2em 0; }
+  @media (max-width: 600px) { mjx-container[display="true"] { font-size: 92% !important; } }
+
+  /* References */
+  #refs { font-size: 0.92em; }
+  .csl-entry { margin: 0 0 0.7em; padding-left: 1.5em; text-indent: -1.5em; }
+  </style>
+  <script defer=""
+  src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
+  type="text/javascript"></script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Three Shortcuts That Manufacture a Foundation-Model
+Win: A Live, Pre-Registered Benchmark of Realized-Volatility
+Forecasts</h1>
+<p class="author">Ahmed BERRADA</p>
+<p class="date">Draft, 30 November 2026</p>
+<div class="abstract">
+<div class="abstract-title">Abstract</div>
+<p>Zero-shot time-series foundation models (TSFMs) are increasingly
+reported to match or beat econometric models at forecasting financial
+volatility. We argue that three evaluation shortcuts can manufacture
+such a result: a benchmark without intraday seasonality, a backtest
+period that may overlap pretraining, and a sample period whose start
+date decides whether a rare tail event is in or out. We describe
+VolArena, a live benchmark that forecasts the realized variance of BTC,
+ETH and SOL (Binance spot) at 1h, 1d and 1w with fourteen live models,
+including five zero-shot TSFMs and Deribit implied volatility. Every
+forecast is hash-chained and timestamped by two RFC 3161 authorities
+before its window opens, and the tests and a calibrated group-sequential
+design were pre-registered. Frozen-code pre-live backtests show all
+three mechanisms at work. On a common post-release window (2025-11-04 to
+2026-11-28, 1,331 hourly windows per asset), dropping hour-of-day terms
+raises Log-HAR’s 1h QLIKE by 10–20 %, and every TSFM beats that
+non-seasonal model on every asset. Against the seasonal benchmark, the
+four probabilistic TSFMs still win on BTC and SOL (QLIKE ratios
+0.76–0.92, lower loss in 56–60 % of hours), only Chronos-2 wins on ETH,
+and TTM, a point forecaster, loses in most hours. A single hour, the
+crash of 2025-10-10, moves TimesFM 2.5’s BTC ratio from 0.84 to 1.22, so
+per-model samples that start before or after it give opposite rankings.
+A backtest-to-clean difference-in-differences cannot isolate
+contamination: its placebo fails on 7 of 15 daily series. After Holm
+correction, the pre-registered post-release tests find TSFM wins only at
+1h, for Chronos-2 on BTC and SOL (exploratory) and Moirai-2 on BTC. The
+live confirmatory test is ongoing; the first look is on 27 February
+2027. Deribit implied variance loses on QLIKE, as a volatility risk
+premium implies, but carries information beyond the benchmark at 1d.</p>
+</div>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#introduction" id="toc-introduction"><span
+class="toc-section-number">1</span> Introduction</a></li>
+<li><a href="#related-work" id="toc-related-work"><span
+class="toc-section-number">2</span> Related work</a></li>
+<li><a href="#data-and-target" id="toc-data-and-target"><span
+class="toc-section-number">3</span> Data and target</a></li>
+<li><a href="#live-protocol" id="toc-live-protocol"><span
+class="toc-section-number">4</span> Live protocol</a>
+<ul>
+<li><a href="#windows-information-rule-and-issuance"
+id="toc-windows-information-rule-and-issuance"><span
+class="toc-section-number">4.1</span> Windows, information rule and
+issuance</a></li>
+<li><a href="#ledger-and-proofs-of-timing"
+id="toc-ledger-and-proofs-of-timing"><span
+class="toc-section-number">4.2</span> Ledger and proofs of
+timing</a></li>
+</ul></li>
+<li><a href="#models" id="toc-models"><span
+class="toc-section-number">5</span> Models</a></li>
+<li><a href="#statistical-design" id="toc-statistical-design"><span
+class="toc-section-number">6</span> Statistical design</a>
+<ul>
+<li><a href="#losses-and-pairwise-tests"
+id="toc-losses-and-pairwise-tests"><span
+class="toc-section-number">6.1</span> Losses and pairwise tests</a></li>
+<li><a href="#samples" id="toc-samples"><span
+class="toc-section-number">6.2</span> Samples</a></li>
+<li><a href="#power-study-and-the-choice-of-1h"
+id="toc-power-study-and-the-choice-of-1h"><span
+class="toc-section-number">6.3</span> Power study and the choice of
+1h</a></li>
+<li><a href="#primary-family-and-group-sequential-design"
+id="toc-primary-family-and-group-sequential-design"><span
+class="toc-section-number">6.4</span> Primary family and
+group-sequential design</a></li>
+<li><a href="#secondary-hypotheses" id="toc-secondary-hypotheses"><span
+class="toc-section-number">6.5</span> Secondary hypotheses</a></li>
+</ul></li>
+<li><a href="#results" id="toc-results"><span
+class="toc-section-number">7</span> Results</a>
+<ul>
+<li><a href="#the-seasonal-benchmark-shortcut-1"
+id="toc-the-seasonal-benchmark-shortcut-1"><span
+class="toc-section-number">7.1</span> The seasonal benchmark (shortcut
+1)</a></li>
+<li><a href="#one-hour-decides-the-ranking-shortcut-3"
+id="toc-one-hour-decides-the-ranking-shortcut-3"><span
+class="toc-section-number">7.2</span> One hour decides the ranking
+(shortcut 3)</a></li>
+<li><a href="#pre-registered-post-release-tests"
+id="toc-pre-registered-post-release-tests"><span
+class="toc-section-number">7.3</span> Pre-registered post-release
+tests</a></li>
+<li><a href="#the-contamination-gap-and-the-failed-placebo-shortcut-2"
+id="toc-the-contamination-gap-and-the-failed-placebo-shortcut-2"><span
+class="toc-section-number">7.4</span> The contamination gap and the
+failed placebo (shortcut 2)</a></li>
+<li><a href="#stress-and-risk-translation"
+id="toc-stress-and-risk-translation"><span
+class="toc-section-number">7.5</span> Stress and risk
+translation</a></li>
+<li><a href="#model-versus-market" id="toc-model-versus-market"><span
+class="toc-section-number">7.6</span> Model versus market</a></li>
+<li><a href="#live-results" id="toc-live-results"><span
+class="toc-section-number">7.7</span> Live results</a></li>
+</ul></li>
+<li><a href="#discussion" id="toc-discussion"><span
+class="toc-section-number">8</span> Discussion</a></li>
+<li><a href="#reproducibility" id="toc-reproducibility"><span
+class="toc-section-number">9</span> Reproducibility</a></li>
+<li><a href="#acknowledgements-and-licences"
+id="toc-acknowledgements-and-licences">Acknowledgements and
+licences</a></li>
+<li><a href="#references" id="toc-references">References</a></li>
+<li><a href="#appendix-a-amendment-log"
+id="toc-appendix-a-amendment-log">Appendix A: Amendment log</a></li>
+<li><a href="#appendix-b-power-study"
+id="toc-appendix-b-power-study">Appendix B: Power study</a></li>
+</ul>
+</nav>
+<section id="introduction" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span>
+Introduction</h1>
+<p>Time-series foundation models (TSFMs) forecast new series without
+task-specific training, and realized variance, persistent and observed
+at high frequency, is a natural target. Recent studies compare zero-shot
+TSFMs with HAR-type models <span class="citation"
+data-cites="corsi2009">(<a href="#ref-corsi2009"
+role="doc-biblioref">Corsi 2009</a>)</span> on daily realized volatility
+<span class="citation" data-cites="brini2026 goel2025">(<a
+href="#ref-brini2026" role="doc-biblioref">Brini 2026</a>; <a
+href="#ref-goel2025" role="doc-biblioref">Goel et al. 2025</a>)</span>,
+and pre-registered evaluations have begun to appear for index futures
+<span class="citation" data-cites="upadhyay2026">(<a
+href="#ref-upadhyay2026" role="doc-biblioref">Upadhyay 2026</a>)</span>.
+The results are mixed, and the comparisons are backtests.</p>
+<p>This paper asks how much of an apparent TSFM advantage is produced by
+the way the comparison is set up. We identify three shortcuts.</p>
+<ol type="1">
+<li><strong>A non-seasonal benchmark at intraday horizons.</strong>
+Intraday volatility has a strong hour-of-day pattern <span
+class="citation" data-cites="andersen1997">(<a href="#ref-andersen1997"
+role="doc-biblioref">Andersen and Bollerslev 1997</a>)</span> that a HAR
+model without hour-of-day terms cannot represent and a TSFM with a long
+hourly context can.</li>
+<li><strong>Backtest periods that may overlap pretraining.</strong> A
+TSFM evaluated on years that may be in its training corpus is not
+evaluated out of sample <span class="citation"
+data-cites="meyer2025leakage">(<a href="#ref-meyer2025leakage"
+role="doc-biblioref">Meyer, Kaltenpoth, Zalipski, et al.
+2025</a>)</span>.</li>
+<li><strong>The sample period, under heavy-tailed losses.</strong> The
+QLIKE loss <span class="citation" data-cites="patton2011">(<a
+href="#ref-patton2011" role="doc-biblioref">Patton 2011</a>)</span> is
+the standard robust loss for variance forecasts, but its differentials
+have excess kurtosis in the hundreds. A single crash hour can decide a
+ranking, and whether a sample contains it depends on a start date often
+set by convention, such as a model’s release date. The same tails make
+the Diebold–Mariano (DM) test <span class="citation"
+data-cites="diebold1995 harvey1997">(<a href="#ref-diebold1995"
+role="doc-biblioref">Diebold and Mariano 1995</a>; <a
+href="#ref-harvey1997" role="doc-biblioref">Harvey et al.
+1997</a>)</span> over-reject in short samples, mostly towards a spurious
+TSFM win.</li>
+</ol>
+<p>VolArena is a benchmark built to avoid all three. Its stated thesis,
+recorded before go-live, is that <em>on clean data, TSFMs match but do
+not beat a properly specified HAR</em>.
+ The
+live ledger is the credibility argument, not the thesis.</p>
+<p><strong>Contributions.</strong></p>
+<ul>
+<li>A live, prospective benchmark of realized-variance forecasts for
+three crypto assets at 1h, 1d and 1w, with fourteen live models,
+including five zero-shot TSFMs from five developers, implied volatility,
+and a fine-tuned TSFM with a frozen recipe (Section 5). Every forecast
+carries third-party proofs of timing (Section 4), and the tests follow a
+pre-registered group-sequential design (Section 6).</li>
+<li>Evidence on shortcut 1. On a common post-release window, seasonality
+is worth 10–20 % of 1h QLIKE. Against non-seasonal Log-HAR, all five
+TSFMs win on every asset; against the seasonal benchmark, every ETH win
+except Chronos-2’s disappears (Section 7.1).</li>
+<li>Evidence on shortcut 3, which we regard as the main pre-live
+finding. Per-model post-release samples that start before the crash of
+2025-10-10 show TimesFM 2.5 and TiRex losing to the benchmark at 1h
+(QLIKE ratios 1.05–1.28). Without that one hour, their BTC ratio is
+0.84–0.85 and their SOL ratio 0.92, the same pattern as the models whose
+samples start after it (Section 7.2). The sample period alone can
+manufacture or erase a TSFM win.
+</li>
+<li>A negative result on shortcut 2. A difference-in-differences (DiD)
+between backtest and post-release relative accuracy does not isolate
+contamination, because a placebo DiD between two pre-release periods
+excludes zero on 7 of 15 daily series (Section 7.4).
+</li>
+</ul>
+<p>The confirmatory results do not exist yet; placeholders mark where
+they will go. Every number is traceable to a dated file in the project
+repository.</p>
+</section>
+<section id="related-work" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Related
+work</h1>
+<p><strong>Volatility forecasting and comparison.</strong> HAR <span
+class="citation" data-cites="corsi2009">(<a href="#ref-corsi2009"
+role="doc-biblioref">Corsi 2009</a>)</span> remains a hard benchmark;
+HARQ <span class="citation" data-cites="bollerslev2016harq">(<a
+href="#ref-bollerslev2016harq" role="doc-biblioref">Bollerslev et al.
+2016</a>)</span> lets persistence depend on realized quarticity, and
+GARCH <span class="citation" data-cites="bollerslev1986">(<a
+href="#ref-bollerslev1986" role="doc-biblioref">Bollerslev
+1986</a>)</span> and GJR <span class="citation"
+data-cites="glosten1993">(<a href="#ref-glosten1993"
+role="doc-biblioref">Glosten et al. 1993</a>)</span> are the
+return-based alternatives. Our realized variance uses the subsampling
+idea of <span class="citation" data-cites="zhang2005">Zhang et al. (<a
+href="#ref-zhang2005" role="doc-biblioref">2005</a>)</span>. <span
+class="citation" data-cites="patton2011">Patton (<a
+href="#ref-patton2011" role="doc-biblioref">2011</a>)</span> shows that
+QLIKE and MSE rank variance forecasts consistently under a noisy
+unbiased proxy, QLIKE more robustly. We use the DM test with a
+Newey–West variance <span class="citation" data-cites="newey1987">(<a
+href="#ref-newey1987" role="doc-biblioref">Newey and West
+1987</a>)</span> and the Model Confidence Set (MCS) of <span
+class="citation" data-cites="hansen2011mcs">Hansen et al. (<a
+href="#ref-hansen2011mcs" role="doc-biblioref">2011</a>)</span> with the
+stationary bootstrap <span class="citation" data-cites="politis1994">(<a
+href="#ref-politis1994" role="doc-biblioref">Politis and Romano
+1994</a>)</span>.</p>
+<p><strong>TSFMs for volatility and finance.</strong> <span
+class="citation" data-cites="brini2026">Brini (<a href="#ref-brini2026"
+role="doc-biblioref">2026</a>)</span> compares nine zero-shot TSFMs with
+eight econometric models on realized volatility of 50 assets at 1, 5 and
+22 days and finds that TSFMs generally do not beat them, with TTM
+narrowly ahead of Log-HAR on QLIKE. <span class="citation"
+data-cites="goel2025">Goel et al. (<a href="#ref-goel2025"
+role="doc-biblioref">2025</a>)</span> find that TimesFM needs
+incremental fine-tuning to beat econometric benchmarks. <span
+class="citation" data-cites="upadhyay2026">Upadhyay (<a
+href="#ref-upadhyay2026" role="doc-biblioref">2026</a>)</span> report a
+pre-registered evaluation on intraday index futures and find no skill
+beyond a no-change baseline once misleading metrics are removed.
+VolArena differs in three ways: the sample is prospective and live, the
+main horizon is intraday (1h), and the benchmark at that horizon is
+seasonal.</p>
+<p><strong>Leakage and live evaluation.</strong> <span class="citation"
+data-cites="meyer2025leakage">Meyer, Kaltenpoth, Zalipski, et al. (<a
+href="#ref-meyer2025leakage" role="doc-biblioref">2025</a>)</span>
+describe two leakage channels in TSFM evaluation: direct train–test
+overlap, and temporal overlap between correlated series. Live benchmarks
+close both. TS-Arena <span class="citation"
+data-cites="meyer2025tsarena">(<a href="#ref-meyer2025tsarena"
+role="doc-biblioref">Meyer, Kaltenpoth, Albers, et al. 2025</a>)</span>
+is a live pre-registration platform, so far mainly for energy series;
+LiveHouse-TS <span class="citation" data-cites="wen2026livehouse">(<a
+href="#ref-wen2026livehouse" role="doc-biblioref">Wen et al.
+2026</a>)</span> evaluates TSFMs on data arriving after their release;
+Bittensor’s Synth subnet scores live crypto price distributions.
+VolArena does not claim to be the first live benchmark. It is narrower:
+realized variance, QLIKE, econometric benchmarks specified for each
+horizon, and third-party timestamps on every forecast.</p>
+</section>
+<section id="data-and-target" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Data
+and target</h1>
+<p><strong>Venue and assets.</strong> All series come from Binance spot
+(BTCUSDT, ETHUSDT, SOLUSDT): history from the public archive, live bars
+from the public API. The venue never switches.
+</p>
+<p><strong>Hourly realized variance.</strong> Let <span
+class="math inline">\(p_{h,m}\)</span> be the log price at minute <span
+class="math inline">\(m \in \{0,\dots,60\}\)</span> of UTC hour <span
+class="math inline">\(h\)</span>, where the price at instant <span
+class="math inline">\(t\)</span> is the close of the 1-minute bar that
+opened at <span class="math inline">\(t-1\)</span> min. Missing minutes
+are forward-filled (zero return). For each grid offset <span
+class="math inline">\(k \in \{0,\dots,4\}\)</span> with <span
+class="math inline">\(J_k\)</span> complete 5-minute steps inside the
+hour, <span class="math display">\[
+\mathrm{RV}_h = \frac{1}{5}\sum_{k=0}^{4} \frac{60}{5J_k}
+\sum_{j=0}^{J_k-1}\bigl(p_{h,k+5(j+1)} - p_{h,k+5j}\bigr)^2 .
+\]</span> The factor <span class="math inline">\(60/(5J_k)\)</span>
+rescales offsets whose grid covers fewer than 60 minutes. We also store
+the realized quarticity (offset-0 grid, for HARQ) and the hourly log
+return. An hour is <em>valid</em> iff at least 54 of its 60 one-minute
+bars were received.
+</p>
+<p><strong>Window target.</strong> A window is the half-open UTC
+interval <span class="math inline">\([S, S+H)\)</span> with <span
+class="math inline">\(H \in \{1, 24,
+168\}\)</span> hours; 1d windows start at 00:00 and 1w windows on Monday
+00:00. The target is <span class="math inline">\(\mathrm{RV}_{[S,S+H)} =
+\sum_{h\in[S,S+H)} \mathrm{RV}_h\)</span>. A window is <em>void</em> for
+every model, so that comparisons stay paired, if any hour is invalid or
+missing, or if its RV is below <span
+class="math inline">\(10^{-12}\)</span>.
+</p>
+<p><strong>Late data.</strong> A daily run recomputes the last three UTC
+days from the archive, which is authoritative, and logs every change
+publicly. Scores are <em>final</em> 72 h after the window closes, and
+only final scores enter tests. No price data is published.
+</p>
+</section>
+<section id="live-protocol" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Live
+protocol</h1>
+<section id="windows-information-rule-and-issuance" class="level2"
+data-number="4.1">
+<h2 data-number="4.1"><span class="header-section-number">4.1</span>
+Windows, information rule and issuance</h2>
+<p>A forecast for window <span class="math inline">\(S\)</span> may use
+hourly rows that <em>ended</em> at or before <span
+class="math inline">\(S - 1\)</span> h. The hour <span
+class="math inline">\([S-1\,\mathrm{h}, S)\)</span> leaves time to
+compute, publish and timestamp the forecast. The information set is
+reindexed to end exactly at <span class="math inline">\(S - 2\)</span>
+h, with missing hours appended as invalid rows; if more than three
+trailing hours are invalid, the window is skipped for every model.
+</p>
+<p>A run at time <span class="math inline">\(t\)</span> may issue for
+<span class="math inline">\(S\)</span> only if <span
+class="math inline">\(S - 1\,\mathrm{h} \le t &lt; S - 15\)</span> min;
+runs at minutes 8, 23 and 38 give each window three chances, and nothing
+is reissued. Before the ledger append and again before
+<code>git push</code>, a clock guard drops any record whose window opens
+within 2 minutes, so a forecast that cannot be published in time is not
+issued.
+</p>
+<p>Backtests use the same code path. Econometric models are refitted on
+one grid of origins, anchored at 2021-01-01 00:00 UTC every 168 h: for
+window <span class="math inline">\(S\)</span>, a model is fitted on the
+information set of the latest grid origin <span
+class="math inline">\(\le S\)</span> and predicts on that of <span
+class="math inline">\(S\)</span>. Live and backtest therefore produce
+identical forecasts for the same <span class="math inline">\(S\)</span>.
+</p>
+</section>
+<section id="ledger-and-proofs-of-timing" class="level2"
+data-number="4.2">
+<h2 data-number="4.2"><span class="header-section-number">4.2</span>
+Ledger and proofs of timing</h2>
+<p>Each issuing run appends its forecasts as canonical JSON lines to a
+daily file and one entry <span class="math inline">\(e_i\)</span> to
+<code>live/ledger.jsonl</code>, with fields <code>seq</code>,
+<code>issued_at</code>, <code>file</code>, <code>first_line</code>,
+<code>n_lines</code>, <code>batch_sha256</code>, <code>prev</code> and
+<code>hash</code>, where <code>prev</code> is the previous entry’s
+<code>hash</code> and <code>hash</code> is the SHA-256 of the canonical
+entry without it. Records hold the forecast, the window, the issue time,
+the last information row and the code commit; TSFM records also hold
+log-quantiles at 0.1–0.9. The genesis entry carries the SHA-256 of the
+protocol, the pre-registration and the decision record. Live state lives
+on an orphan branch <code>live</code>; verification commands, run before
+every push and daily in CI, check the chain, the schema, the minimum
+lead, and that every past ledger in the git history is a prefix of the
+current one.
+</p>
+<p>Git commit dates can be forged. After each append, the job therefore
+requests an RFC 3161 token <span class="citation"
+data-cites="rfc3161">(<a href="#ref-rfc3161" role="doc-biblioref">Adams
+et al. 2001</a>)</span> over the entry <code>hash</code> from two
+independent time-stamping authorities (<code>freetsa.org</code>,
+<code>timestamp.digicert.com</code>); a token on entry <span
+class="math inline">\(i\)</span> also dates every earlier entry.
+Amendment A1 adds a Sigstore attestation <span class="citation"
+data-cites="newman2022sigstore">(<a href="#ref-newman2022sigstore"
+role="doc-biblioref">Newman et al. 2022</a>)</span> of the ledger and
+forecast files in the Rekor transparency log on every publishing run,
+and a daily OpenTimestamps anchor of the ledger head in Bitcoin <span
+class="citation" data-cites="opentimestamps">(<a
+href="#ref-opentimestamps" role="doc-biblioref">Todd 2016</a>)</span>.
+</p>
+<p><strong>Validity rule.</strong> A forecast is <em>valid</em> iff its
+entry is in the append-only chain and at least one verified RFC 3161
+timestamp is earlier than <span class="math inline">\(S\)</span>; Rekor
+and OpenTimestamps are additional evidence. Each score gets a status:
+<code>late</code> (issued at or after <span
+class="math inline">\(S\)</span>, not scored), <code>void</code> (not
+scored), <code>unproven</code> (no verified timestamp before <span
+class="math inline">\(S\)</span>; shown, excluded from tests) or
+<code>ok</code>. Only final <code>ok</code> scores enter tests.
+Forecasts are published in clear before their windows open.
+</p>
+<p><strong>Operations report.</strong> Missing forecasts bias a live
+comparison if they line up with the outcome, and exchange APIs tend to
+fail during crashes, the windows that decide QLIKE (Section 7.2). The
+command <code>volarena live-report</code> therefore publishes, per
+horizon, model and asset, the windows expected and issued; the gaps,
+i.e. windows for which no model issued; whether the 1h gaps fall on
+volatile hours (their realized RV against the asset’s median hourly RV
+over the live period); the number of RFC 3161 tokens per ledger entry;
+and the lead time between issuance and window open. On 2026-11-30 there
+had been no gap since the first live window (2026-11-29 17:00 UTC), all
+21 ledger entries carried two tokens, and the shortest lead was 19
+minutes (median 49). Section 7.7 describes the live sample.
+</p>
+</section>
+</section>
+<section id="models" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span>
+Models</h1>
+<p>Every model forecasts the total variance over <span
+class="math inline">\([S, S+H)\)</span> from the information set of
+<span class="math inline">\(S\)</span>. Fourteen models run live, and a
+fine-tuned model enters once its checkpoint is published:</p>
+<ul>
+<li><em>Naive:</em> <code>rw</code> (mean hourly RV over the last <span
+class="math inline">\(H\)</span> hours, times <span
+class="math inline">\(H\)</span>) and <code>ewma</code> (half-life 24 h
+at 1h and 1d, 168 h at 1w).</li>
+<li><em>Econometric:</em> <code>har</code> (direct HAR on the per-hour
+mean RV of the target window), <code>log-har</code> (HAR in logs;
+benchmark at 1d and 1w), <code>log-har-s</code> (Log-HAR plus 23
+hour-of-day dummies of the target hour; benchmark at 1h),
+<code>harq</code> (HAR plus <span
+class="math inline">\(\mathrm{RV}^{(1)}\sqrt{\mathrm{RQ}^{(1)}}\)</span>),
+and <code>garch</code>, <code>gjr-garch</code> (zero mean, Gaussian
+QMLE).</li>
+<li><em>Zero-shot TSFMs:</em> <code>chronos-2</code>,
+<code>timesfm-2.5</code>, <code>tirex</code> (primary family) and
+<code>moirai-2</code>, <code>ttm</code> (secondary family, isolated
+environments, amendment A6).</li>
+<li><em>Market:</em> <code>dvol</code>, Deribit DVOL implied volatility,
+BTC and ETH only (A2).</li>
+<li><em>Fine-tuned:</em> <code>chronos-2-ft</code>, LoRA recipe frozen
+in A5, 1h only.
+</li>
+</ul>
+<p><strong>HAR family.</strong> Let <span
+class="math inline">\(\overline{\mathrm{RV}}^{(k)}_S\)</span> be the
+mean hourly RV over the last <span class="math inline">\(k\)</span>
+hours of the information set of <span class="math inline">\(S\)</span>,
+with <span class="math inline">\(k \in \{1, 24, 168, 720\}\)</span> at
+1h and <span class="math inline">\(\{24, 168, 720\}\)</span> at 1d and
+1w, and <span class="math inline">\(y_S =
+\mathrm{RV}_{[S,S+H)}/H\)</span>. The seasonal benchmark at 1h is <span
+class="math display">\[
+\begin{aligned}
+\log y_S &amp;= \beta_0 + \sum_{k} \beta_k \log
+\overline{\mathrm{RV}}^{(k)}_S
++ \sum_{j=1}^{23}\gamma_j\,\mathbb{1}\{\mathrm{hour}(S) = j\} +
+\varepsilon_S,\\
+F_S &amp;= H\exp\bigl(\hat y_S + \hat\sigma^2_\varepsilon/2\bigr),
+\end{aligned}
+\]</span> estimated by OLS on the last two years of origins. The
+lognormal correction was kept deliberately; switching to a smearing
+estimator after seeing results was rejected. Level models fall back to
+the 30-day mean when a forecast is implausible or a fit fails.
+</p>
+<p><strong>Benchmark selection.</strong> The benchmark is the
+econometric model with the lowest pooled QLIKE <em>on the backtest
+sample only</em>.
+</p>
+<p><strong>Zero-shot TSFMs.</strong> The models are Chronos-2 <span
+class="citation" data-cites="ansari2025chronos2">(<a
+href="#ref-ansari2025chronos2" role="doc-biblioref"><span
+class="nocase">Ansari et al.</span> 2025</a>)</span>, TimesFM 2.5 <span
+class="citation" data-cites="das2024timesfm timesfm25card">(<a
+href="#ref-das2024timesfm" role="doc-biblioref">Das et al. 2024</a>; <a
+href="#ref-timesfm25card" role="doc-biblioref">Google Research
+2025</a>)</span>, TiRex <span class="citation"
+data-cites="auer2025tirex">(<a href="#ref-auer2025tirex"
+role="doc-biblioref">Auer et al. 2025</a>)</span>, Moirai 2.0 <span
+class="citation" data-cites="liu2025moirai2">(<a
+href="#ref-liu2025moirai2" role="doc-biblioref">Liu et al.
+2025</a>)</span> and Tiny Time Mixers r2 <span class="citation"
+data-cites="ekambaram2024ttm">(<a href="#ref-ekambaram2024ttm"
+role="doc-biblioref"><span class="nocase">Ekambaram et al.</span>
+2024</a>)</span>. Table 1 gives the pinned checkpoints. The release date
+is the date of the pinned weights commit, or the package release for
+Moirai-2; it starts each model’s post-release sample (Section 6.2).
+</p>
+<div class="table-caption">
+<strong>Table 1.</strong> Zero-shot TSFM checkpoints (full revision
+hashes in the pre-registration).
+</div>
+<div class="table-wrap prose-table">
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Checkpoint @ revision</th>
+<th>Released</th>
+<th>Package</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chronos-2</code></td>
+<td><code>amazon/chronos-2</code> @ <code>29ec3766</code></td>
+<td>2025-10-30</td>
+<td><code>chronos-forecasting</code></td>
+</tr>
+<tr>
+<td><code>timesfm-2.5</code></td>
+<td><code>google/timesfm-2.5-200m-pytorch</code> @
+<code>1d952420</code></td>
+<td>2025-10-01</td>
+<td><code>timesfm[torch]==3.0.2</code></td>
+</tr>
+<tr>
+<td><code>tirex</code></td>
+<td><code>NX-AI/TiRex</code> @ <code>43ebaaff</code></td>
+<td>2025-05-26</td>
+<td><code>tirex-ts==1.4.2</code></td>
+</tr>
+<tr>
+<td><code>moirai-2</code></td>
+<td><code>Salesforce/moirai-2.0-R-small</code> @
+<code>30f43ff0</code></td>
+<td>2025-11-04</td>
+<td><code>uni2ts==2.0.0</code></td>
+</tr>
+<tr>
+<td><code>ttm</code></td>
+<td><code>ibm-granite/granite-timeseries-ttm-r2</code> (three branches
+pinned)</td>
+<td>2024-10-08</td>
+<td><code>granite-tsfm==0.3.12</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Input.</em> At 1h the context is the log hourly RV of the last
+2,048 hours; the model forecasts the gap hour and the target hour, and
+the second step is used. At 1d and 1w the context is the log of
+non-overlapping 24 h or 168 h RV sums ending at <span
+class="math inline">\(S-1\)</span> h, and the forecast is one direct
+step, a seasonally neutral one-hour shift of the target. Invalid hours
+are linearly interpolated in log space under one rule for every model.
+</p>
+<p><em>From quantiles to a mean.</em> QLIKE is minimised by the
+conditional mean of the variance, not by its median, so a mean must be
+derived from the log-RV quantiles <span class="math inline">\(q_1 \le
+\dots \le q_L\)</span> (crossings repaired by a running maximum) at
+levels <span class="math inline">\(u_1 &lt; \dots &lt; u_L\)</span>.
+With <span class="math inline">\(z = \Phi^{-1}(u)\)</span> and the grid
+<span class="math inline">\(u_i = (i - 0.5)/1000\)</span>, <span
+class="math inline">\(Q(u_i)\)</span> interpolates the <span
+class="math inline">\(q_\ell\)</span> linearly in <span
+class="math inline">\(z\)</span>, with a normal tail of slope <span
+class="math inline">\(s = (q_L - q_1)/(\Phi^{-1}(u_L) -
+\Phi^{-1}(u_1))\)</span> outside <span class="math inline">\([u_1,
+u_L]\)</span>, and <span class="math display">\[
+F = \frac{1}{1000}\sum_{i=1}^{1000} \exp\bigl(Q(u_i)\bigr).
+\]</span> Interpolation in <span class="math inline">\(z\)</span> is
+exact when log-RV is normal. Chronos-2 is queried at levels 0.01, 0.05,
+0.1, …, 0.9, 0.95, 0.99, and the other probabilistic models at 0.1, …,
+0.9. TTM is a point forecaster of log-RV: <span class="math inline">\(F
+= \exp(\mu + S_2/2)\)</span> with fixed per-horizon constants <span
+class="math inline">\(S_2 = 0.8575, 0.7353, 0.5649\)</span> (1h, 1d, 1w)
+estimated on BTC 2020–2025.
+</p>
+<p><strong>Implied volatility.</strong> <code>dvol</code> sets <span
+class="math inline">\(F = (\mathrm{DVOL}/100)^2 \cdot H/8760\)</span>
+from the last Deribit DVOL print at or before <span
+class="math inline">\(S-1\)</span> h (BTC and ETH only). It is not part
+of the H1 family.
+</p>
+<p><strong>Fine-tuned TSFM (amendment A5).</strong> H2 asks whether
+fine-tuning helps at 1h. The recipe was fixed before any fine-tuning run
+and before the 1h backtest ranking of TSFMs was available. Only
+Chronos-2 shipped a documented forecasting fine-tuning API, so H2 tests
+one model, <code>chronos-2-ft</code>: LoRA <span class="citation"
+data-cites="hu2021lora">(<a href="#ref-hu2021lora"
+role="doc-biblioref">Hu et al. 2021</a>)</span> with the library
+defaults, learning rate <span class="math inline">\(10^{-5}\)</span>,
+1,000 steps, batch 64, trained on log hourly RV of the three assets for
+2020–2025. The holdout 2026-01-01 to 2026-11-28 is
+confirmatory-secondary. The checkpoint is pinned by SHA-256, and the
+model enters the live benchmark once it is published. [[RESULTS:
+chronos-2-ft entry date and SHA-256]]
+</p>
+</section>
+<section id="statistical-design" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span>
+Statistical design</h1>
+<section id="losses-and-pairwise-tests" class="level2"
+data-number="6.1">
+<h2 data-number="6.1"><span class="header-section-number">6.1</span>
+Losses and pairwise tests</h2>
+<p>For a forecast <span class="math inline">\(F\)</span> of a realized
+variance <span class="math inline">\(\mathrm{RV}\)</span>, <span
+class="math display">\[
+\begin{aligned}
+L^{\mathrm{QLIKE}}(\mathrm{RV}, F) &amp;= \frac{\mathrm{RV}}{F} -
+\log\frac{\mathrm{RV}}{F} - 1,\\
+L^{\mathrm{MSE}}(\mathrm{RV}, F) &amp;= (\mathrm{RV}-F)^2 .
+\end{aligned}
+\]</span> QLIKE is the primary loss and MSE is descriptive <span
+class="citation" data-cites="patton2011">(<a href="#ref-patton2011"
+role="doc-biblioref">Patton 2011</a>)</span>. For a TSFM <span
+class="math inline">\(m\)</span> and the benchmark <span
+class="math inline">\(b\)</span>, let <span class="math inline">\(d_t =
+L_{m,t} - L_{b,t}\)</span> over the paired windows. The DM statistic is
+<span class="math display">\[
+\mathrm{DM} = \frac{\bar d}{\sqrt{\hat\Omega/n}}\cdot
+\sqrt{\frac{n + 1 - 2h + h(h-1)/n}{n}},
+\]</span> compared with a Student <span
+class="math inline">\(t(n-1)\)</span>, with the correction of <span
+class="citation" data-cites="harvey1997">Harvey et al. (<a
+href="#ref-harvey1997" role="doc-biblioref">1997</a>)</span> and a
+Bartlett-kernel Newey–West <span
+class="math inline">\(\hat\Omega\)</span>. The lag is <span
+class="math inline">\(\max(\lfloor 4(n/100)^{2/9}\rfloor, h-1,
+24)\)</span> for contiguous 1h series, with <span
+class="math inline">\(\lceil 24/\mathrm{step}\rceil\)</span> in place of
+24 when only every step-th window is kept, and the plain rule at 1d and
+1w.
+</p>
+<p>The effect size is the log ratio of mean losses, <span
+class="math inline">\(\theta = \log(\bar L_m/\bar L_b)\)</span>,
+negative when the TSFM is better. Equivalence (H1e) is a TOST <span
+class="citation" data-cites="schuirmann1987">(<a
+href="#ref-schuirmann1987" role="doc-biblioref">Schuirmann
+1987</a>)</span>: it holds if the 90 % stationary-bootstrap confidence
+interval of <span class="math inline">\(\theta\)</span> (2,000
+replications, mean block length <span
+class="math inline">\(n^{1/3}\)</span>) lies inside <span
+class="math inline">\([-m, m]\)</span>. The MCS <span class="citation"
+data-cites="hansen2011mcs">(<a href="#ref-hansen2011mcs"
+role="doc-biblioref">Hansen et al. 2011</a>)</span> is computed at 10 %
+with the <span class="math inline">\(T_{\max}\)</span> statistic, chosen
+before go-live because the range statistic let a single window exclude
+HAR on a backtest. The robustness set is DM on QLIKE winsorized at 1 %
+and 99 %, a block-bootstrap DM, the Patton family with <span
+class="math inline">\(b \in \{-1, 0\}\)</span>, the Wilcoxon signed-rank
+test, and log-RV MSE.
+</p>
+</section>
+<section id="samples" class="level2" data-number="6.2">
+<h2 data-number="6.2"><span class="header-section-number">6.2</span>
+Samples</h2>
+<p>For each TSFM <span class="math inline">\(m\)</span> with release
+date <span class="math inline">\(r_m\)</span>, three non-overlapping
+samples are defined. The backtest sample <span
+class="math inline">\(\mathrm{BT}_m = [2021\text{-}01\text{-}01,
+r_m)\)</span> may overlap pretraining. The post-release sample <span
+class="math inline">\(\mathrm{PR}_m = [r_m, \text{live start})\)</span>
+is pseudo-out-of-sample. The live sample LV starts at the model’s first
+live forecast and is confirmatory. Chronos-2 on PR was looked at before
+the <code>protocol-v1.0</code> tag and is exploratory. TimesFM 2.5 and
+TiRex PR, first evaluated with frozen code after the tag, are
+confirmatory-secondary, as are the PR samples of Moirai-2 and TTM.
+Because <span class="math inline">\(r_m\)</span> differs, the PR samples
+of different models cover different periods.
+</p>
+</section>
+<section id="power-study-and-the-choice-of-1h" class="level2"
+data-number="6.3">
+<h2 data-number="6.3"><span class="header-section-number">6.3</span>
+Power study and the choice of 1h</h2>
+<p>The pre-registration first made 1d the primary horizon. A pre-live
+power study, run on the go-live date before any live outcome was
+analysed, changed that (amendment A4). It imposes a true <span
+class="math inline">\(\theta\)</span> on the real paired loss series by
+rescaling every TSFM loss, which keeps tails and dependence, resamples
+them with a stationary bootstrap, and applies the pre-registered tests
+at the worst-case Holm level <span class="math inline">\(\alpha/9 =
+0.0056\)</span>. One live 1h day carries the information of <span
+class="math inline">\(f = 18.8\)</span> PR windows (the PR 1h sample
+keeps every 7th hour; minimum over pairs 12.2).
+ At 1d, detecting <span
+class="math inline">\(|\theta| = 0.10\)</span> with 80 % power would
+take roughly 17 to 34 years (6,254–12,425 days; Appendix B). At 1h, H1
+is answered within about a year for <span class="math inline">\(|\theta|
+\ge 0.10\)</span> (380 days), and H1e at a 0.10 margin within one to two
+years; the 0.05 margin needs about four years at any horizon. The
+primary family therefore moved to 1h. The 1d tests are secondary, with a
+single analysis at day 365 reported as underpowered, and 1w is
+descriptive.
+</p>
+</section>
+<section id="primary-family-and-group-sequential-design" class="level2"
+data-number="6.4">
+<h2 data-number="6.4"><span class="header-section-number">6.4</span>
+Primary family and group-sequential design</h2>
+<p><strong>H1 and H1e.</strong> For each primary TSFM (Chronos-2,
+TimesFM 2.5, TiRex) and asset, on LV at 1h against
+<code>log-har-s</code>: H1 is a two-sided DM test of equal QLIKE and H1e
+is equivalence. The nine hypotheses of each arm are Holm-corrected <span
+class="citation" data-cites="holm1979">(<a href="#ref-holm1979"
+role="doc-biblioref">Holm 1979</a>)</span>, and a rejected hypothesis
+passes its level on (graphical sequential Holm <span class="citation"
+data-cites="maurer2013">(<a href="#ref-maurer2013"
+role="doc-biblioref">Maurer and Bretz 2013</a>)</span>). Moirai-2 and
+TTM form a secondary family with the same tests under a separate Holm
+correction.
+</p>
+<p><strong>Looks and boundaries.</strong> The DM arm looks at days 90,
+120, …, 330 and 365 after 2026-11-29; the equivalence arm continues
+monthly to day 730. No confirmatory statement is made before day 90
+(2027-02-27). The DM arm spends the Holm level <span
+class="math inline">\(\alpha_i\)</span> over 365 days with a Lan–DeMets
+O’Brien–Fleming-type function <span class="citation"
+data-cites="lan1983 obrien1979">(<a href="#ref-lan1983"
+role="doc-biblioref">Lan and DeMets 1983</a>; <a href="#ref-obrien1979"
+role="doc-biblioref">O’Brien and Fleming 1979</a>)</span> and rejects at
+look <span class="math inline">\(k\)</span> when <span
+class="math inline">\(|t_k| \ge \kappa\,c_k\)</span> with <span
+class="math inline">\(\kappa = 1.15\)</span>. The equivalence arm uses
+repeated confidence intervals <span class="math inline">\(\hat\theta_k
+\pm \kappa_e\,e_k\,\widehat{\mathrm{SE}}_k\)</span>, with <span
+class="math inline">\(e_k\)</span> the O’Brien–Fleming-type constants
+for level <span class="math inline">\(2\alpha_i\)</span> over 730 days
+and <span class="math inline">\(\kappa_e = 1.20\)</span>. Both factors
+were calibrated by simulation, so that the null rejection rate and <span
+class="math inline">\(P(\text{equivalence} \mid \theta = \pm m)\)</span>
+stay at most <span class="math inline">\(\alpha_i\)</span>, and are
+never re-estimated. At <span class="math inline">\(\alpha/9\)</span> the
+uninflated <span class="math inline">\(c_k\)</span> falls from 5.58 at
+day 90 to 2.87 at day 365.
+</p>
+<p><strong>Margins and futility.</strong> The margins form a fixed
+sequence: <span class="math inline">\(m = 0.10\)</span> is confirmatory,
+then <span class="math inline">\(m = 0.05\)</span> at the same looks.
+Futility is non-binding: from half of each arm’s horizon on, an arm
+closes when its conditional power falls below 10 %; if both close, the
+result is “inconclusive”.
+</p>
+<p><strong>Operating characteristics.</strong> Pooled, at <span
+class="math inline">\(\alpha/9\)</span>: DM rejects with probability
+1.00 if <span class="math inline">\(\theta = -0.20\)</span>, 0.80 if
+<span class="math inline">\(\theta = -0.10\)</span> and 0.004 if <span
+class="math inline">\(\theta = 0\)</span>, where equivalence at <span
+class="math inline">\(m = 0.10\)</span> is declared with probability
+0.98 (median 480 days). </p>
+</section>
+<section id="secondary-hypotheses" class="level2" data-number="6.5">
+<h2 data-number="6.5"><span class="header-section-number">6.5</span>
+Secondary hypotheses</h2>
+<p><strong>H2 (fine-tuning).</strong> At 1h, <code>chronos-2-ft</code>
+beats <code>log-har-s</code>: one-sided DM at <span
+class="math inline">\(\alpha = 0.05\)</span> on the A5 holdout and on
+LV. </p>
+<p><strong>H3 (contamination gap).</strong> The gap is a DiD of log
+QLIKE ratios, <span class="math display">\[
+\Delta_m = \log\frac{\bar L_m}{\bar L_b}\Big|_{\text{clean}} -
+\log\frac{\bar L_m}{\bar L_b}\Big|_{\mathrm{BT}_m},
+\]</span> with clean = PR<span class="math inline">\(_m\)</span> and LV
+separately, at 1h and 1d. A positive value means the TSFM loses relative
+accuracy on clean data. The 95 % CI comes from a moving-block bootstrap
+of each sample. The placebo is the same DiD inside BT, comparing <span
+class="math inline">\([2021\text{-}01\text{-}01,
+2024\text{-}01\text{-}01)\)</span> with <span
+class="math inline">\([2024\text{-}01\text{-}01, r_m)\)</span>, and is
+expected to be near zero. The minimum detectable effect (MDE) is
+reported. </p>
+<p><strong>H4 (stress).</strong> A window is a stress window <em>ex
+ante</em> if the benchmark’s forecast exceeds the 90th percentile of
+same-horizon realized RV over the preceding 365 days. The statistic is
+the DiD, TSFM minus benchmark, of log mean QLIKE in stress over normal
+windows, with the H3 bootstrap. Ex-post stress and weekend windows are
+descriptive.
+</p>
+<p><strong>Risk translation.</strong> The 1d value-at-risk is <span
+class="math inline">\(z\sqrt{F}\)</span> with <span
+class="math inline">\(z\)</span> from the normal and from a standardized
+Student <span class="math inline">\(t_5\)</span>, tested with Kupiec’s
+<span class="citation" data-cites="kupiec1995">(<a
+href="#ref-kupiec1995" role="doc-biblioref">Kupiec 1995</a>)</span> and
+Christoffersen’s <span class="citation"
+data-cites="christoffersen1998">(<a href="#ref-christoffersen1998"
+role="doc-biblioref">Christoffersen 1998</a>)</span> tests; TSFM
+quantile coverage and pinball loss are computed from the live quantiles.
+<code>void</code>, <code>late</code>, <code>unproven</code> and
+provisional scores are excluded from every test and counted.
+</p>
+</section>
+</section>
+<section id="results" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span>
+Results</h1>
+<p>Sections 7.1–7.6 are pre-live. They come from frozen-code backtests
+at tag <code>protocol-v1.0</code> with the amendments, and every TSFM is
+split at its own release date. BT rows are descriptive. Chronos-2 PR is
+exploratory, the other PR rows are confirmatory-secondary, and none
+replaces the live test. The PR 1h samples have 1,348 (Chronos-2), 1,447
+(TimesFM 2.5), 1,886 (TiRex), 1,331 (Moirai-2) and 2,675 (TTM) windows
+per asset.
+ An
+earlier, pre-freeze run used a different quantile-to-mean rule,
+seven-step 1w aggregation and another refit schedule. Its finding that
+Chronos-2 ties Log-HAR-S at 1h does not hold under the frozen
+specification.
+</p>
+<section id="the-seasonal-benchmark-shortcut-1" class="level2"
+data-number="7.1">
+<h2 data-number="7.1"><span class="header-section-number">7.1</span> The
+seasonal benchmark (shortcut 1)</h2>
+<p>On the full 2021–2025 backtest (43,766 hourly windows per asset),
+dropping the hour-of-day dummies raises 1h QLIKE by 6.2–7.8 %, with DM
+<span class="math inline">\(p &lt; 0.001\)</span> on every asset, and
+seasonal Log-HAR is the best econometric model at 1h.
+To compare all TSFMs on the same hours, Table 2 uses the <em>common
+window</em>: from the latest release date (Moirai-2, 2025-11-04) to the
+live start, on the 1,331 hourly windows per asset where all five TSFMs
+and the benchmark have a score.
+</p>
+<div class="table-caption">
+<strong>Table 2.</strong> Common window at 1h, 2025-11-04 to 2026-11-28,
+1,331 windows per asset (descriptive). Ratio = mean QLIKE / mean QLIKE
+of <code>log-har-s</code>; better = share of windows in which the model
+loses less than <code>log-har-s</code>.
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th style="text-align: right;">BTC ratio</th>
+<th style="text-align: right;">BTC better</th>
+<th style="text-align: right;">ETH ratio</th>
+<th style="text-align: right;">ETH better</th>
+<th style="text-align: right;">SOL ratio</th>
+<th style="text-align: right;">SOL better</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chronos-2</code></td>
+<td style="text-align: right;">0.759</td>
+<td style="text-align: right;">0.58</td>
+<td style="text-align: right;">0.890</td>
+<td style="text-align: right;">0.56</td>
+<td style="text-align: right;">0.835</td>
+<td style="text-align: right;">0.57</td>
+</tr>
+<tr>
+<td><code>timesfm-2.5</code></td>
+<td style="text-align: right;">0.842</td>
+<td style="text-align: right;">0.60</td>
+<td style="text-align: right;">1.036</td>
+<td style="text-align: right;">0.58</td>
+<td style="text-align: right;">0.918</td>
+<td style="text-align: right;">0.60</td>
+</tr>
+<tr>
+<td><code>tirex</code></td>
+<td style="text-align: right;">0.831</td>
+<td style="text-align: right;">0.58</td>
+<td style="text-align: right;">1.020</td>
+<td style="text-align: right;">0.56</td>
+<td style="text-align: right;">0.908</td>
+<td style="text-align: right;">0.57</td>
+</tr>
+<tr>
+<td><code>moirai-2</code></td>
+<td style="text-align: right;">0.848</td>
+<td style="text-align: right;">0.57</td>
+<td style="text-align: right;">1.028</td>
+<td style="text-align: right;">0.57</td>
+<td style="text-align: right;">0.915</td>
+<td style="text-align: right;">0.56</td>
+</tr>
+<tr>
+<td><code>ttm</code></td>
+<td style="text-align: right;">0.940</td>
+<td style="text-align: right;">0.40</td>
+<td style="text-align: right;">1.037</td>
+<td style="text-align: right;">0.43</td>
+<td style="text-align: right;">0.973</td>
+<td style="text-align: right;">0.37</td>
+</tr>
+<tr>
+<td><code>log-har</code> (no seasonality)</td>
+<td style="text-align: right;">1.198</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">1.127</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">1.102</td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>On this window seasonality is worth 10–20 % of QLIKE, and the
+shortcut matters. Against non-seasonal Log-HAR, every TSFM wins on every
+asset, with ratios of 0.63–0.79 on BTC, 0.79–0.92 on ETH and 0.76–0.88
+on SOL. Against Log-HAR-S, the ETH wins of TimesFM 2.5, TiRex, Moirai-2
+and TTM turn into losses (1.020–1.037); only Chronos-2 stays ahead
+(0.890).
+</p>
+<p>The seasonal benchmark does not remove every win. On BTC and SOL, the
+four probabilistic TSFMs beat Log-HAR-S on average (0.759–0.918), their
+median loss difference is negative (<span
+class="math inline">\(-0.013\)</span> to <span
+class="math inline">\(-0.022\)</span>), and they lose less in 56–60 % of
+hours, so they are better both on average and on a typical hour. TTM is
+the exception: its median difference is positive (<span
+class="math inline">\(+0.014\)</span> to <span
+class="math inline">\(+0.026\)</span>) and it loses less in only 37–43 %
+of hours, while its mean ratio is below 1 on BTC and SOL. TTM is the
+only point forecaster, with a fixed variance correction; the other four
+derive the mean from a predictive distribution that adapts to the
+current state. Since QLIKE is minimised by the conditional mean, this is
+consistent with the distribution mattering, although our design cannot
+separate output type from architecture.
+This window contains no event comparable to the crash of 2025-10-10
+(Section 7.2), so whether the advantage survives a tail event is a
+question for the live sample.</p>
+</section>
+<section id="one-hour-decides-the-ranking-shortcut-3" class="level2"
+data-number="7.2">
+<h2 data-number="7.2"><span class="header-section-number">7.2</span> One
+hour decides the ranking (shortcut 3)</h2>
+<p>On 2025-10-10, 21:00–22:00 UTC, during a crypto crash, the QLIKE
+difference between TimesFM 2.5 and Log-HAR-S on BTC was <span
+class="math inline">\(+271\)</span>, against about <span
+class="math inline">\(0.1\)</span> on a typical hour. The PR samples of
+TimesFM 2.5 (from 2025-10-01), TiRex (2025-05-26) and TTM (2024-10-08)
+contain this hour; those of Chronos-2 (2025-10-30) and Moirai-2
+(2025-11-04) do not. Table 3 shows what that one hour does.
+</p>
+<div class="table-caption">
+<strong>Table 3.</strong> 1h QLIKE ratio against <code>log-har-s</code>
+on each model’s own PR sample, with all windows → without the single
+window with the largest <span class="math inline">\(|d_t|\)</span>. For
+the first three models that window is 2025-10-10 21:00 UTC on every
+asset, with <span class="math inline">\(d_t\)</span> between <span
+class="math inline">\(+85\)</span> and <span
+class="math inline">\(+274\)</span>.
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Model (PR start)</th>
+<th>BTC</th>
+<th>ETH</th>
+<th>SOL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>timesfm-2.5</code> (2025-10-01)</td>
+<td>1.215 → 0.842</td>
+<td>1.281 → 1.038</td>
+<td>1.150 → 0.920</td>
+</tr>
+<tr>
+<td><code>tirex</code> (2025-05-26)</td>
+<td>1.158 → 0.847</td>
+<td>1.154 → 0.998</td>
+<td>1.047 → 0.920</td>
+</tr>
+<tr>
+<td><code>ttm</code> (2024-10-08)</td>
+<td>1.095 → 0.945</td>
+<td>1.114 → 1.009</td>
+<td>1.037 → 0.964</td>
+</tr>
+<tr>
+<td><code>chronos-2</code> (2025-10-30)</td>
+<td>0.759 → 0.774</td>
+<td>0.891 → 0.843</td>
+<td>0.835 → 0.857</td>
+</tr>
+<tr>
+<td><code>moirai-2</code> (2025-11-04)</td>
+<td>0.848 → 0.826</td>
+<td>1.028 → 0.936</td>
+<td>0.915 → 0.896</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>With the crash hour, TimesFM 2.5 and TiRex lose to the benchmark on
+every asset by 5–28 %. Without it, their BTC ratios fall to 0.84–0.85
+and their SOL ratios to 0.92, the same pattern as Chronos-2 and
+Moirai-2. Dropping the worst window of Chronos-2 or Moirai-2 moves their
+ratios by at most 0.10. The ranking of TSFMs on per-model PR samples is
+therefore decided by the choice of start date, and a convention as
+innocent as “start at the release date” picks the winner. The MCS shows
+the same split: on the Chronos-2 sample, Chronos-2 is the only model in
+the 90 % set on every asset at 1h, while on the TimesFM 2.5, TiRex and
+TTM samples, Log-HAR-S has MCS <span class="math inline">\(p =
+1\)</span> on every asset.
+</p>
+<p>The mechanism is that QLIKE grows linearly in <span
+class="math inline">\(\mathrm{RV}/F\)</span> when a forecast is far too
+low. The loss differential has excess kurtosis of 180–200 at 1h and
+80–90 at 1d on PR, and the top 1 % of windows carry 20–40 % of its
+absolute deviation. The same tails bias the DM test. Under an imposed
+null, the simulated rejection rate at a nominal <span
+class="math inline">\(\alpha/9 = 0.0056\)</span> is 0.074 after one week
+and 0.011 after a year at 1h, and 0.140 after 90 days at 1d (Table 4).
+The distortion goes almost entirely towards a spurious TSFM win, because
+samples that miss the rare windows in which a TSFM forecast fails badly
+favour the TSFM. Choosing a sample that excludes a tail event and
+testing too early are two forms of the same shortcut.
+</p>
+<div class="table-caption">
+<strong>Table 4.</strong> Simulated null rejection rate of the DM test
+at nominal 0.0056 (pooled across assets).
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Live days</th>
+<th style="text-align: right;">7</th>
+<th style="text-align: right;">30</th>
+<th style="text-align: right;">90</th>
+<th style="text-align: right;">365</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1h</td>
+<td style="text-align: right;">0.074</td>
+<td style="text-align: right;">0.047</td>
+<td style="text-align: right;">0.021</td>
+<td style="text-align: right;">0.011</td>
+</tr>
+<tr>
+<td>1d (PR)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.058</td>
+<td style="text-align: right;">0.140</td>
+<td style="text-align: right;">0.059</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Hence the calibrated factor <span
+class="math inline">\(\kappa\)</span> and the rule that no confirmatory
+statement is made before day 90.</p>
+</section>
+<section id="pre-registered-post-release-tests" class="level2"
+data-number="7.3">
+<h2 data-number="7.3"><span class="header-section-number">7.3</span>
+Pre-registered post-release tests</h2>
+<p>Table 5 reports the pre-registered H1 tests on PR at 1h.</p>
+<div class="table-caption">
+<strong>Table 5.</strong> PR, 1h, against <code>log-har-s</code>: QLIKE
+ratio (Holm-adjusted DM <span class="math inline">\(p\)</span>). Holm
+runs over the nine per-asset hypotheses of the primary family and the
+six of the secondary family; pooled series are adjusted within their
+family. Each model on its own PR sample.
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>TSFM</th>
+<th>Status</th>
+<th>BTC</th>
+<th>ETH</th>
+<th>SOL</th>
+<th>Pooled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chronos-2</code></td>
+<td>exploratory</td>
+<td>0.759 (&lt;0.001)</td>
+<td>0.891 (0.546)</td>
+<td>0.835 (0.006)</td>
+<td>0.830 (&lt;0.001)</td>
+</tr>
+<tr>
+<td><code>timesfm-2.5</code></td>
+<td>conf.-secondary</td>
+<td>1.215 (1)</td>
+<td>1.281 (1)</td>
+<td>1.150 (1)</td>
+<td>1.217 (0.848)</td>
+</tr>
+<tr>
+<td><code>tirex</code></td>
+<td>conf.-secondary</td>
+<td>1.158 (1)</td>
+<td>1.154 (1)</td>
+<td>1.047 (1)</td>
+<td>1.122 (0.848)</td>
+</tr>
+<tr>
+<td><code>moirai-2</code></td>
+<td>secondary family</td>
+<td>0.848 (0.024)</td>
+<td>1.028 (1)</td>
+<td>0.915 (0.183)</td>
+<td>0.935 (0.516)</td>
+</tr>
+<tr>
+<td><code>ttm</code></td>
+<td>secondary family</td>
+<td>1.095 (1)</td>
+<td>1.114 (1)</td>
+<td>1.037 (1)</td>
+<td>1.083 (0.516)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>After Holm, the TSFM beats the benchmark for Chronos-2 (exploratory)
+on BTC, SOL and pooled, and for Moirai-2 (confirmatory-secondary) on
+BTC. Every other 1h test is inconclusive, and no PR series at any
+horizon establishes equivalence: no TOST interval lies inside <span
+class="math inline">\(\pm 0.05\)</span>, nor even inside <span
+class="math inline">\(\pm 0.10\)</span>.
+</p>
+<p>At 1d, against Log-HAR, no TSFM win survives Holm. The smallest
+adjusted <span class="math inline">\(p\)</span> is TiRex on BTC (ratio
+0.796, <span class="math inline">\(p = 0.089\)</span>), and Chronos-2 on
+BTC has ratio 0.764 with raw <span class="math inline">\(p =
+0.039\)</span> and adjusted <span class="math inline">\(p =
+0.31\)</span>. TTM is significantly <em>worse</em> than Log-HAR at 1d on
+BTC (1.094, adjusted <span class="math inline">\(p &lt; 0.001\)</span>),
+SOL (1.142, <span class="math inline">\(p &lt; 0.001\)</span>) and
+pooled, with all five robustness tests agreeing. At 1w (54–110 windows,
+descriptive), every TSFM ratio is above 1 (1.020–1.204), and no test
+survives Holm.
+</p>
+<p><strong>Mean versus typical hour.</strong> The robustness set
+disagrees with the mean-based DM in a systematic way. For TimesFM 2.5
+and TiRex at 1h, DM is far from significant on every asset (<span
+class="math inline">\(p \ge 0.28\)</span>), while winsorized DM (<span
+class="math inline">\(p \le 0.002\)</span>) and the Wilcoxon test (<span
+class="math inline">\(p &lt; 10^{-9}\)</span>) reject; on the common
+window these models lose less in most hours, so the rank-based
+rejections point their way, and only the tail hour turns the mean
+against them. For TTM at 1h the disagreement goes the other way: DM is
+not significant, but Wilcoxon rejects with <span class="math inline">\(p
+&lt; 10^{-19}\)</span>, and TTM loses in most hours. At 1d, Wilcoxon
+rejects for TimesFM 2.5 (<span class="math inline">\(p \le 1.1 \times
+10^{-5}\)</span>) and Moirai-2 (<span class="math inline">\(p \le 7.2
+\times 10^{-4}\)</span>) on every asset while DM gives <span
+class="math inline">\(p \ge 0.35\)</span>.
+</p>
+</section>
+<section id="the-contamination-gap-and-the-failed-placebo-shortcut-2"
+class="level2" data-number="7.4">
+<h2 data-number="7.4"><span class="header-section-number">7.4</span> The
+contamination gap and the failed placebo (shortcut 2)</h2>
+<p>On BT, Chronos-2, TimesFM 2.5 and TiRex all significantly beat
+Log-HAR at 1d on BTC and ETH (ratios 0.808–0.866, Holm <span
+class="math inline">\(p \le 3 \times 10^{-4}\)</span>), and none does on
+SOL (0.961–0.977). At 1h, the BT pooled series of TimesFM 2.5, TiRex and
+TTM are even <em>equivalent</em> to the benchmark at <span
+class="math inline">\(m = 0.05\)</span>. A pure backtest study would
+report a TSFM win at 1d and a tie at 1h. On PR, neither survives
+(Section 7.3).
+</p>
+<p>The H3 DiD does not attribute this to contamination. At 1d, it lies
+between <span class="math inline">\(-0.085\)</span> and <span
+class="math inline">\(+0.108\)</span> for all five TSFMs and all three
+assets, and every 95 % interval covers zero. At 1h, no interval excludes
+zero on the positive side; the three that exclude zero are negative,
+i.e. the TSFM did <em>better</em> on clean data: Chronos-2 on BTC (<span
+class="math inline">\(-0.299\)</span>, <span
+class="math inline">\([-0.494, -0.128]\)</span>) and SOL (<span
+class="math inline">\(-0.186\)</span>, <span
+class="math inline">\([-0.347, -0.027]\)</span>), and Moirai-2 on BTC
+(<span class="math inline">\(-0.209\)</span>, <span
+class="math inline">\([-0.370, -0.049]\)</span>). The positive 1h point
+estimates belong to the models whose PR samples contain the crash hour
+(TimesFM 2.5 <span class="math inline">\(+0.152\)</span> to <span
+class="math inline">\(+0.239\)</span>, TiRex <span
+class="math inline">\(+0.066\)</span> to <span
+class="math inline">\(+0.167\)</span>), so shortcut 3 contaminates the
+contamination test itself.
+</p>
+<p>The pre-registered placebo, which compares two periods inside BT,
+should be near zero. At 1d its 95 % interval excludes zero on 7 of 15
+series: all three assets for Chronos-2, and BTC and ETH for TimesFM 2.5
+and TiRex, with estimates from <span
+class="math inline">\(-0.160\)</span> to <span
+class="math inline">\(-0.259\)</span>. At 1h every placebo interval
+covers zero, but the MDE is 0.17–0.57, larger than most effects of
+interest. Relative performance drifts for reasons other than pretraining
+overlap, so a backtest-to-clean DiD cannot isolate contamination.
+Shortcut 2 shows up in <em>significance</em>, not measurably in
+<em>accuracy</em>; this is a limit of the design, not evidence that
+contamination is absent.
+</p>
+</section>
+<section id="stress-and-risk-translation" class="level2"
+data-number="7.5">
+<h2 data-number="7.5"><span class="header-section-number">7.5</span>
+Stress and risk translation</h2>
+<p><strong>H4.</strong> The ex-ante stress DiD does not show that
+econometric models hold up better in stress. Of 30 TSFM × asset ×
+horizon cells (1h and 1d), one interval excludes zero: Moirai-2 on BTC
+at 1h (<span class="math inline">\(+0.483\)</span>, <span
+class="math inline">\([0.066, 0.866]\)</span>). Point estimates are
+positive for Chronos-2 and Moirai-2 and negative for TimesFM 2.5 and
+TiRex at 1h, a split that follows the PR start dates of Table 3; stress
+windows number 47–188 at 1h and 12–52 at 1d.
+</p>
+<p><strong>VaR.</strong> For the 1d 99 % VaR on each model’s PR sample,
+the naive models under-cover under the normal quantile: <code>rw</code>
+violates in 2.7–3.3 % of days and <code>ewma</code> in 2.0–2.4 %, with
+Kupiec <span class="math inline">\(p \le 0.01\)</span> on every asset.
+ETH is miscalibrated for almost every model: 11 of 12 are rejected at 5
+% (violation rates 1.9–3.5 %), GARCH being the exception (<span
+class="math inline">\(p = 0.088\)</span>). With Student-<span
+class="math inline">\(t_5\)</span> quantiles most rejections disappear:
+<code>rw</code> is still rejected on BTC, and <code>rw</code>,
+<code>ewma</code>, TimesFM 2.5 and TiRex on ETH (<span
+class="math inline">\(p \le 0.043\)</span>); nothing is rejected on SOL.
+Christoffersen’s independence test never rejects (<span
+class="math inline">\(p \ge 0.25\)</span>). For VaR, the tail of the
+return distribution matters more than the choice of variance forecast.
+</p>
+</section>
+<section id="model-versus-market" class="level2" data-number="7.6">
+<h2 data-number="7.6"><span class="header-section-number">7.6</span>
+Model versus market</h2>
+<p><code>dvol</code> is descriptive and outside the H1 family (amendment
+A2). Table 6 compares it with the benchmark of each horizon
+(<code>log-har-s</code> at 1h, <code>log-har</code> at 1d and 1w) on BTC
+and ETH from 2021-03-25 to 2026-11-27, the span of the Deribit history;
+the 1h sample keeps every 7th window. We report the QLIKE ratio, the
+share of windows in which implied variance exceeds realized variance
+(VRP &gt; 0), a Mincer–Zarnowitz regression <span class="citation"
+data-cites="mincer1969">(<a href="#ref-mincer1969"
+role="doc-biblioref">Mincer and Zarnowitz 1969</a>)</span> <span
+class="math inline">\(\log \mathrm{RV} = a + b \log F\)</span>, and a
+forecast-encompassing regression <span class="citation"
+data-cites="chong1986">(<a href="#ref-chong1986"
+role="doc-biblioref">Chong and Hendry 1986</a>)</span> <span
+class="math inline">\(\log \mathrm{RV} = a + b_1 \log F_{\mathrm{dvol}}
++ b_2 \log F_{\mathrm{bench}}\)</span>, both with HAC standard errors.
+</p>
+<div class="table-caption">
+<strong>Table 6.</strong> Deribit implied volatility against the
+econometric benchmark (descriptive). QLIKE ratio = mean QLIKE of
+<code>dvol</code> / benchmark; MZ <span
+class="math inline">\(R^2\)</span> of <code>dvol</code>, with the
+benchmark’s in parentheses; encompassing coefficients <span
+class="math inline">\(b_1\)</span> (<code>dvol</code>, with HAC <span
+class="math inline">\(p\)</span>-value) and <span
+class="math inline">\(b_2\)</span> (benchmark). Every <span
+class="math inline">\(b_2\)</span> has <span class="math inline">\(p
+&lt; 2 \times 10^{-5}\)</span>.
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Horizon</th>
+<th>Asset</th>
+<th style="text-align: right;"><span
+class="math inline">\(n\)</span></th>
+<th style="text-align: right;">QLIKE ratio</th>
+<th style="text-align: right;">VRP &gt; 0</th>
+<th style="text-align: right;">MZ <span
+class="math inline">\(b\)</span></th>
+<th style="text-align: right;">MZ <span
+class="math inline">\(R^2\)</span> (bench)</th>
+<th style="text-align: right;"><span class="math inline">\(b_1\)</span>
+(<span class="math inline">\(p\)</span>)</th>
+<th style="text-align: right;"><span
+class="math inline">\(b_2\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1h</td>
+<td>BTC</td>
+<td style="text-align: right;">7,106</td>
+<td style="text-align: right;">1.407</td>
+<td style="text-align: right;">0.81</td>
+<td style="text-align: right;">1.13</td>
+<td style="text-align: right;">0.276 (0.600)</td>
+<td style="text-align: right;">0.05 (0.019)</td>
+<td style="text-align: right;">0.99</td>
+</tr>
+<tr>
+<td>1h</td>
+<td>ETH</td>
+<td style="text-align: right;">7,106</td>
+<td style="text-align: right;">1.367</td>
+<td style="text-align: right;">0.78</td>
+<td style="text-align: right;">1.22</td>
+<td style="text-align: right;">0.319 (0.591)</td>
+<td style="text-align: right;">0.09 (4.5e-4)</td>
+<td style="text-align: right;">0.97</td>
+</tr>
+<tr>
+<td>1d</td>
+<td>BTC</td>
+<td style="text-align: right;">2,069</td>
+<td style="text-align: right;">1.187</td>
+<td style="text-align: right;">0.76</td>
+<td style="text-align: right;">1.05</td>
+<td style="text-align: right;">0.382 (0.504)</td>
+<td style="text-align: right;">0.27 (2.0e-8)</td>
+<td style="text-align: right;">0.82</td>
+</tr>
+<tr>
+<td>1d</td>
+<td>ETH</td>
+<td style="text-align: right;">2,069</td>
+<td style="text-align: right;">1.223</td>
+<td style="text-align: right;">0.74</td>
+<td style="text-align: right;">1.09</td>
+<td style="text-align: right;">0.420 (0.550)</td>
+<td style="text-align: right;">0.24 (1.4e-7)</td>
+<td style="text-align: right;">0.84</td>
+</tr>
+<tr>
+<td>1w</td>
+<td>BTC</td>
+<td style="text-align: right;">291</td>
+<td style="text-align: right;">1.048</td>
+<td style="text-align: right;">0.77</td>
+<td style="text-align: right;">0.86</td>
+<td style="text-align: right;">0.449 (0.499)</td>
+<td style="text-align: right;">0.27 (0.062)</td>
+<td style="text-align: right;">0.66</td>
+</tr>
+<tr>
+<td>1w</td>
+<td>ETH</td>
+<td style="text-align: right;">291</td>
+<td style="text-align: right;">1.083</td>
+<td style="text-align: right;">0.74</td>
+<td style="text-align: right;">0.92</td>
+<td style="text-align: right;">0.460 (0.506)</td>
+<td style="text-align: right;">0.30 (0.037)</td>
+<td style="text-align: right;">0.67</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Implied variance loses to the benchmark on QLIKE everywhere, by 37–41
+% at 1h, 19–22 % at 1d and 5–8 % at 1w, and it lies above realized
+variance in 74–81 % of windows. This is what a volatility risk premium
+implies: option prices compensate sellers for variance risk, so implied
+variance is an upward-biased forecast of realized variance, and QLIKE
+charges for the bias. It also explains less of log RV than the benchmark
+(<span class="math inline">\(R^2\)</span> 0.28–0.46 against 0.50–0.60),
+although the gap narrows with the horizon. Yet implied variance is not
+redundant. In the encompassing regression the benchmark keeps most of
+the weight (<span class="math inline">\(b_2\)</span> from 0.66 to 0.99),
+but <code>dvol</code> adds information at 1d on both assets (<span
+class="math inline">\(b_1\)</span> of 0.27 on BTC and 0.24 on ETH, <span
+class="math inline">\(p &lt; 10^{-6}\)</span>). At 1h its weight is
+small (0.05–0.09) despite 7,106 windows, and at 1w it is of the same
+size as at 1d but only marginal (<span class="math inline">\(p\)</span>
+from 0.037 to 0.062, with 291 windows). The market forecast is the wrong
+level but carries forward-looking information that past realized
+variance does not, mostly at the daily horizon; a benchmark that ignores
+it leaves information unused at 1d, whatever the TSFMs do.
+</p>
+</section>
+<section id="live-results" class="level2" data-number="7.7">
+<h2 data-number="7.7"><span class="header-section-number">7.7</span>
+Live results</h2>
+<p>[[RESULTS: live sample description, i.e. issuance rate, counts of
+late / void / unproven / provisional, outages with dates, share of
+missing forecasts per model, from live/scores.csv at the look date]]</p>
+<p>[[RESULTS: primary family, 1h LV: per TSFM × asset, θ̂, DM t against
+1.15·c_k, RCI against the margins 0.10 and 0.05, Holm state, futility
+state, decision at each look from day 90 (2027-02-27), from
+<code>volarena look</code>]]</p>
+<p>[[RESULTS: secondary family (Moirai-2, TTM) at 1h LV, same
+format]]</p>
+<p>[[RESULTS: 1d H1/H1e at day 365, labelled underpowered, with
+block-bootstrap p-values; 1w descriptive]]</p>
+<p>[[RESULTS: H2 (chronos-2-ft) on the A5 holdout and on LV]]</p>
+<p>[[RESULTS: H3 with clean = LV; H4 ex-ante stress DiD; MCS per asset ×
+horizon × sample]]</p>
+<p>[[RESULTS: risk translation on LV: 1d 99 % VaR Kupiec /
+Christoffersen, normal and t5; TSFM quantile coverage and pinball loss
+from live <code>q</code> fields (not computable on backtests, which
+store no quantiles)]]</p>
+</section>
+</section>
+<section id="discussion" class="level1" data-number="8">
+<h1 data-number="8"><span class="header-section-number">8</span>
+Discussion</h1>
+<p><strong>The sample period is a modelling choice.</strong> The largest
+effect in the pre-live data is not a property of any model. One hour
+moves TimesFM 2.5’s 1h ratio on BTC by 0.37 and reverses its ranking
+against the benchmark on two of three assets, so a study that starts
+each model at its release date, or ends just before a crash, reports a
+“win” or a “loss” set by the calendar. Three rules follow: compare
+models on common windows; report the ratio without the worst window and
+the share of windows won beside the mean; and do not read a significant
+DM test from a sample that has not yet contained a tail event, but
+pre-register how long to wait.
+</p>
+<p><strong>What a “win” means.</strong> A model can be better on most
+hours and worse on average, as TimesFM 2.5 and TiRex are on their PR
+samples, or the reverse, as TTM is. The pre-registered estimand is the
+mean, which is what QLIKE ranks and what a risk manager pays for in a
+crash. Implied volatility adds a third case: worse on both counts, yet
+informative beyond the benchmark at 1d. A claim of superiority should
+say which one it means.</p>
+<p><strong>The thesis.</strong> The recorded thesis is that TSFMs match
+but do not beat a properly specified HAR, and the pre-live evidence is
+mixed. On a common, crash-free window, the probabilistic TSFMs beat the
+seasonal benchmark on BTC and SOL, on average and on most hours, and
+Chronos-2 on all three assets; on samples that contain the crash, the
+mean advantage of two of them disappears. The contrast between
+probabilistic and point forecasters suggests that, under QLIKE, the
+value of a TSFM lies in its predictive distribution rather than its
+point path. The live test, with its pre-registered waiting rule,
+decides.</p>
+<p><strong>Limitations.</strong> Each TSFM runs zero-shot with one input
+specification fixed in advance, on CPU within a 45-minute issuance slot,
+which favours small checkpoints (Moirai-2 runs in its small version) and
+rules out ensembles. All data come from one venue, and BTC, ETH and SOL
+are highly correlated, so Holm, valid under dependence, is conservative.
+The 0.05 equivalence margin needs about four years at any horizon. The
+power study used the pre-freeze Chronos-2 series (<span
+class="math inline">\(\hat\theta = +0.031\)</span> at 1h), while the
+frozen-code pooled 1h ratio of 0.830 corresponds to <span
+class="math inline">\(\hat\theta \approx -0.19\)</span>, and live tails
+may be heavier than those of one PR year. Amendment A4 was adopted after
+three 1h windows had closed and the provisional score of the first had
+been displayed once; its design used pre-live data only. Finally, since
+the DiD does not isolate contamination, a staggered event study across
+release dates is planned, but it is not pre-registered.
+</p>
+</section>
+<section id="reproducibility" class="level1" data-number="9">
+<h1 data-number="9"><span class="header-section-number">9</span>
+Reproducibility</h1>
+<p>Code (MIT) is on <code>main</code> of
+<code>github.com/Ahmed-Berrada/volarena</code> at tag
+<code>protocol-v1.0</code>; forecasts, scores, ledger and proofs (CC BY
+4.0) are static files on the branch <code>live</code>.
+</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync <span class="kw">&amp;&amp;</span> <span class="ex">uv</span> sync <span class="at">--group</span> tsfm <span class="kw">&amp;&amp;</span> <span class="ex">uv</span> run pytest <span class="at">-q</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/make_results_v1.sh       <span class="co"># docs/results-v1.md from results/v1/</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/power_study.py  <span class="co"># docs/POWER.md (fixed seeds)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run volarena look                  <span class="co"># group-sequential decision; refuses before day 90</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run volarena verify <span class="kw">&amp;&amp;</span> <span class="ex">uv</span> run volarena verify-timing <span class="kw">&amp;&amp;</span> <span class="ex">uv</span> run volarena verify-tsa</span></code></pre></div>
+<p>Moirai-2 and TTM have their own locked environments under
+<code>legacy/</code>. Tokens, attestations and anchors can also be
+checked without the package (<code>openssl ts -verify</code>,
+<code>gh attestation verify</code>, <code>ots verify</code>).
+</p>
+<p><strong>Transparency note: an analysis bug.</strong> Under pandas 3,
+timestamps parsed from strings get an inferred resolution, so the
+analysis misread the spacing between kept windows as one hour for every
+series. The HAC lag and the correction of <span class="citation"
+data-cites="harvey1997">Harvey et al. (<a href="#ref-harvey1997"
+role="doc-biblioref">1997</a>)</span> then treated a 1d or 1w window as
+24 or 168 observations, inflating the 1d and 1w DM statistics. The
+spacing is now computed after an explicit conversion to nanoseconds, and
+every number in this paper comes from <code>docs/results-v1.md</code> as
+regenerated after the fix; the forecasts were not affected.
+</p>
+</section>
+<section id="acknowledgements-and-licences" class="level1 unnumbered">
+<h1 class="unnumbered">Acknowledgements and licences</h1>
+<p>TiRex is built with technology from NXAI (NXAI Community License).
+Moirai-2 weights are CC-BY-NC-4.0 and are used in a non-commercial
+research benchmark. TTM r2 is Apache-2.0.
+</p>
+</section>
+<section id="references" class="level1 unnumbered">
+<h1 class="unnumbered">References</h1>
+<div id="refs" class="references csl-bib-body hanging-indent"
+role="list">
+<div id="ref-rfc3161" class="csl-entry" role="listitem">
+Adams, Carlisle, Pat Cain, Denis Pinkas, and Robert Zuccherato. 2001.
+<em>Internet <span>X.509</span> Public Key Infrastructure Time-Stamp
+Protocol (<span>TSP</span>)</em>. Request for Comments No. 3161.
+Internet Engineering Task Force. <a
+href="https://doi.org/10.17487/RFC3161">https://doi.org/10.17487/RFC3161</a>.
+</div>
+<div id="ref-andersen1997" class="csl-entry" role="listitem">
+Andersen, Torben G., and Tim Bollerslev. 1997. <span>“Intraday
+Periodicity and Volatility Persistence in Financial Markets.”</span>
+<em>Journal of Empirical Finance</em> 4 (2–3): 115–58. <a
+href="https://doi.org/10.1016/S0927-5398(97)00004-2">https://doi.org/10.1016/S0927-5398(97)00004-2</a>.
+</div>
+<div id="ref-ansari2025chronos2" class="csl-entry" role="listitem">
+<span class="nocase">Ansari, Abdul Fatir et al.</span> 2025.
+<em><span>Chronos-2</span>: From Univariate to Universal
+Forecasting</em>. <a
+href="https://arxiv.org/abs/2510.15821">https://arxiv.org/abs/2510.15821</a>.
+</div>
+<div id="ref-auer2025tirex" class="csl-entry" role="listitem">
+Auer, Andreas, Patrick Podest, Daniel Klotz, Sebastian Böck, Günter
+Klambauer, and Sepp Hochreiter. 2025. <span>“<span>TiRex</span>:
+Zero-Shot Forecasting Across Long and Short Horizons with Enhanced
+in-Context Learning.”</span> <em>Advances in Neural Information
+Processing Systems</em>. <a
+href="https://arxiv.org/abs/2505.23719">https://arxiv.org/abs/2505.23719</a>.
+</div>
+<div id="ref-bollerslev1986" class="csl-entry" role="listitem">
+Bollerslev, Tim. 1986. <span>“Generalized Autoregressive Conditional
+Heteroskedasticity.”</span> <em>Journal of Econometrics</em> 31 (3):
+307–27. <a
+href="https://doi.org/10.1016/0304-4076(86)90063-1">https://doi.org/10.1016/0304-4076(86)90063-1</a>.
+</div>
+<div id="ref-bollerslev2016harq" class="csl-entry" role="listitem">
+Bollerslev, Tim, Andrew J. Patton, and Rogier Quaedvlieg. 2016.
+<span>“Exploiting the Errors: A Simple Approach for Improved Volatility
+Forecasting.”</span> <em>Journal of Econometrics</em> 192 (1): 1–18. <a
+href="https://doi.org/10.1016/j.jeconom.2015.10.007">https://doi.org/10.1016/j.jeconom.2015.10.007</a>.
+</div>
+<div id="ref-brini2026" class="csl-entry" role="listitem">
+Brini, Alessio. 2026. <em>Forecasting Realized Volatility with Time
+Series Foundation Models: A Comparison with Econometric Benchmarks</em>.
+<a
+href="https://arxiv.org/abs/2607.05291">https://arxiv.org/abs/2607.05291</a>.
+</div>
+<div id="ref-chong1986" class="csl-entry" role="listitem">
+Chong, Yock Y., and David F. Hendry. 1986. <span>“Econometric Evaluation
+of Linear Macro-Economic Models.”</span> <em>The Review of Economic
+Studies</em> 53 (4): 671–90. <a
+href="https://doi.org/10.2307/2297611">https://doi.org/10.2307/2297611</a>.
+</div>
+<div id="ref-christoffersen1998" class="csl-entry" role="listitem">
+Christoffersen, Peter F. 1998. <span>“Evaluating Interval
+Forecasts.”</span> <em>International Economic Review</em> 39 (4):
+841–62. <a
+href="https://doi.org/10.2307/2527341">https://doi.org/10.2307/2527341</a>.
+</div>
+<div id="ref-corsi2009" class="csl-entry" role="listitem">
+Corsi, Fulvio. 2009. <span>“A Simple Approximate Long-Memory Model of
+Realized Volatility.”</span> <em>Journal of Financial Econometrics</em>
+7 (2): 174–96. <a
+href="https://doi.org/10.1093/jjfinec/nbp001">https://doi.org/10.1093/jjfinec/nbp001</a>.
+</div>
+<div id="ref-das2024timesfm" class="csl-entry" role="listitem">
+Das, Abhimanyu, Weihao Kong, Rajat Sen, and Yichen Zhou. 2024. <span>“A
+Decoder-Only Foundation Model for Time-Series Forecasting.”</span>
+<em>Proceedings of the 41st International Conference on Machine
+Learning</em>, PMLR, vol. 235: 10148–67. <a
+href="https://arxiv.org/abs/2310.10688">https://arxiv.org/abs/2310.10688</a>.
+</div>
+<div id="ref-diebold1995" class="csl-entry" role="listitem">
+Diebold, Francis X., and Roberto S. Mariano. 1995. <span>“Comparing
+Predictive Accuracy.”</span> <em>Journal of Business &amp; Economic
+Statistics</em> 13 (3): 253–63. <a
+href="https://doi.org/10.1080/07350015.1995.10524599">https://doi.org/10.1080/07350015.1995.10524599</a>.
+</div>
+<div id="ref-ekambaram2024ttm" class="csl-entry" role="listitem">
+<span class="nocase">Ekambaram, Vijay et al.</span> 2024. <span>“Tiny
+Time Mixers (<span>TTMs</span>): Fast Pre-Trained Models for Enhanced
+Zero/Few-Shot Forecasting of Multivariate Time Series.”</span>
+<em>Advances in Neural Information Processing Systems</em>. <a
+href="https://arxiv.org/abs/2401.03955">https://arxiv.org/abs/2401.03955</a>.
+</div>
+<div id="ref-glosten1993" class="csl-entry" role="listitem">
+Glosten, Lawrence R., Ravi Jagannathan, and David E. Runkle. 1993.
+<span>“On the Relation Between the Expected Value and the Volatility of
+the Nominal Excess Return on Stocks.”</span> <em>The Journal of
+Finance</em> 48 (5): 1779–801. <a
+href="https://doi.org/10.1111/j.1540-6261.1993.tb05128.x">https://doi.org/10.1111/j.1540-6261.1993.tb05128.x</a>.
+</div>
+<div id="ref-goel2025" class="csl-entry" role="listitem">
+Goel, Anubha, Puneet Pasricha, Martin Magris, and Juho Kanniainen. 2025.
+<em>Foundation Time-Series <span>AI</span> Model for Realized Volatility
+Forecasting</em>. <a
+href="https://arxiv.org/abs/2505.11163">https://arxiv.org/abs/2505.11163</a>.
+</div>
+<div id="ref-timesfm25card" class="csl-entry" role="listitem">
+Google Research. 2025. <em><span>TimesFM</span> 2.5 (200M, PyTorch)
+Model Card, Revision 1d952420fba87f3c6dee4f240de0f1a0fbc790e3</em>. <a
+href="https://huggingface.co/google/timesfm-2.5-200m-pytorch"
+class="uri">Https://huggingface.co/google/timesfm-2.5-200m-pytorch</a>.
+</div>
+<div id="ref-hansen2011mcs" class="csl-entry" role="listitem">
+Hansen, Peter R., Asger Lunde, and James M. Nason. 2011. <span>“The
+Model Confidence Set.”</span> <em>Econometrica</em> 79 (2): 453–97. <a
+href="https://doi.org/10.3982/ECTA5771">https://doi.org/10.3982/ECTA5771</a>.
+</div>
+<div id="ref-harvey1997" class="csl-entry" role="listitem">
+Harvey, David, Stephen Leybourne, and Paul Newbold. 1997. <span>“Testing
+the Equality of Prediction Mean Squared Errors.”</span>
+<em>International Journal of Forecasting</em> 13 (2): 281–91. <a
+href="https://doi.org/10.1016/S0169-2070(96)00719-4">https://doi.org/10.1016/S0169-2070(96)00719-4</a>.
+</div>
+<div id="ref-holm1979" class="csl-entry" role="listitem">
+Holm, Sture. 1979. <span>“A Simple Sequentially Rejective Multiple Test
+Procedure.”</span> <em>Scandinavian Journal of Statistics</em> 6 (2):
+65–70.
+</div>
+<div id="ref-hu2021lora" class="csl-entry" role="listitem">
+Hu, Edward J., Yelong Shen, Phillip Wallis, et al. 2021.
+<em><span>LoRA</span>: Low-Rank Adaptation of Large Language
+Models</em>. <a
+href="https://arxiv.org/abs/2106.09685">https://arxiv.org/abs/2106.09685</a>.
+</div>
+<div id="ref-kupiec1995" class="csl-entry" role="listitem">
+Kupiec, Paul H. 1995. <span>“Techniques for Verifying the Accuracy of
+Risk Measurement Models.”</span> <em>The Journal of Derivatives</em> 3
+(2): 73–84. <a
+href="https://doi.org/10.3905/jod.1995.407942">https://doi.org/10.3905/jod.1995.407942</a>.
+</div>
+<div id="ref-lan1983" class="csl-entry" role="listitem">
+Lan, K. K. Gordon, and David L. DeMets. 1983. <span>“Discrete Sequential
+Boundaries for Clinical Trials.”</span> <em>Biometrika</em> 70 (3):
+659–63. <a
+href="https://doi.org/10.1093/biomet/70.3.659">https://doi.org/10.1093/biomet/70.3.659</a>.
+</div>
+<div id="ref-liu2025moirai2" class="csl-entry" role="listitem">
+Liu, Chenghao, Taha Aksu, Juncheng Liu, et al. 2025.
+<em><span>Moirai</span> 2.0: When Less Is More for Time Series
+Forecasting</em>. <a
+href="https://arxiv.org/abs/2511.11698">https://arxiv.org/abs/2511.11698</a>.
+</div>
+<div id="ref-maurer2013" class="csl-entry" role="listitem">
+Maurer, Willi, and Frank Bretz. 2013. <span>“Multiple Testing in Group
+Sequential Trials Using Graphical Approaches.”</span> <em>Statistics in
+Biopharmaceutical Research</em> 5 (4): 311–20. <a
+href="https://doi.org/10.1080/19466315.2013.807748">https://doi.org/10.1080/19466315.2013.807748</a>.
+</div>
+<div id="ref-meyer2025tsarena" class="csl-entry" role="listitem">
+Meyer, Marcel, Sascha Kaltenpoth, Henrik Albers, Kevin Zalipski, and
+Oliver Müller. 2025. <em><span>TS-Arena</span> – a Live Forecast
+Pre-Registration Platform</em>. <a
+href="https://arxiv.org/abs/2512.20761">https://arxiv.org/abs/2512.20761</a>.
+</div>
+<div id="ref-meyer2025leakage" class="csl-entry" role="listitem">
+Meyer, Marcel, Sascha Kaltenpoth, Kevin Zalipski, and Oliver Müller.
+2025. <em>Rethinking Evaluation in the Era of Time Series Foundation
+Models: (Un)known Information Leakage Challenges</em>. <a
+href="https://arxiv.org/abs/2510.13654">https://arxiv.org/abs/2510.13654</a>.
+</div>
+<div id="ref-mincer1969" class="csl-entry" role="listitem">
+Mincer, Jacob A., and Victor Zarnowitz. 1969. <span>“The Evaluation of
+Economic Forecasts.”</span> Chap. 1 in <em>Economic Forecasts and
+Expectations: Analysis of Forecasting Behavior and Performance</em>,
+edited by Jacob A. Mincer. Studies in Business Cycles. National Bureau
+of Economic Research. <a
+href="https://www.nber.org/books-and-chapters/economic-forecasts-and-expectations-analysis-forecasting-behavior-and-performance/evaluation-economic-forecasts">https://www.nber.org/books-and-chapters/economic-forecasts-and-expectations-analysis-forecasting-behavior-and-performance/evaluation-economic-forecasts</a>.
+</div>
+<div id="ref-newey1987" class="csl-entry" role="listitem">
+Newey, Whitney K., and Kenneth D. West. 1987. <span>“A Simple, Positive
+Semi-Definite, Heteroskedasticity and Autocorrelation Consistent
+Covariance Matrix.”</span> <em>Econometrica</em> 55 (3): 703–8. <a
+href="https://doi.org/10.2307/1913610">https://doi.org/10.2307/1913610</a>.
+</div>
+<div id="ref-newman2022sigstore" class="csl-entry" role="listitem">
+Newman, Zachary, John Speed Meyers, and Santiago Torres-Arias. 2022.
+<span>“Sigstore: Software Signing for Everybody.”</span> <em>Proceedings
+of the 2022 ACM SIGSAC Conference on Computer and Communications
+Security</em>, 2353–67. <a
+href="https://doi.org/10.1145/3548606.3560596">https://doi.org/10.1145/3548606.3560596</a>.
+</div>
+<div id="ref-obrien1979" class="csl-entry" role="listitem">
+O’Brien, Peter C., and Thomas R. Fleming. 1979. <span>“A Multiple
+Testing Procedure for Clinical Trials.”</span> <em>Biometrics</em> 35
+(3): 549–56. <a
+href="https://doi.org/10.2307/2530245">https://doi.org/10.2307/2530245</a>.
+</div>
+<div id="ref-patton2011" class="csl-entry" role="listitem">
+Patton, Andrew J. 2011. <span>“Volatility Forecast Comparison Using
+Imperfect Volatility Proxies.”</span> <em>Journal of Econometrics</em>
+160 (1): 246–56. <a
+href="https://doi.org/10.1016/j.jeconom.2010.03.034">https://doi.org/10.1016/j.jeconom.2010.03.034</a>.
+</div>
+<div id="ref-politis1994" class="csl-entry" role="listitem">
+Politis, Dimitris N., and Joseph P. Romano. 1994. <span>“The Stationary
+Bootstrap.”</span> <em>Journal of the American Statistical
+Association</em> 89 (428): 1303–13. <a
+href="https://doi.org/10.1080/01621459.1994.10476870">https://doi.org/10.1080/01621459.1994.10476870</a>.
+</div>
+<div id="ref-schuirmann1987" class="csl-entry" role="listitem">
+Schuirmann, Donald J. 1987. <span>“A Comparison of the Two One-Sided
+Tests Procedure and the Power Approach for Assessing the Equivalence of
+Average Bioavailability.”</span> <em>Journal of Pharmacokinetics and
+Biopharmaceutics</em> 15 (6): 657–80. <a
+href="https://doi.org/10.1007/BF01068419">https://doi.org/10.1007/BF01068419</a>.
+</div>
+<div id="ref-opentimestamps" class="csl-entry" role="listitem">
+Todd, Peter. 2016. <em><span>OpenTimestamps</span>: Scalable,
+Trust-Minimized, Distributed Timestamping with
+<span>Bitcoin</span></em>. <a href="https://opentimestamps.org"
+class="uri">Https://opentimestamps.org</a>.
+</div>
+<div id="ref-upadhyay2026" class="csl-entry" role="listitem">
+Upadhyay, Rishabh. 2026. <em>Do Time-Series Foundation Models Forecast
+Index-Futures Returns? A Preregistered Evaluation of Models, Metrics,
+and Input Representations</em>. <a
+href="https://arxiv.org/abs/2611.12141">https://arxiv.org/abs/2611.12141</a>.
+</div>
+<div id="ref-wen2026livehouse" class="csl-entry" role="listitem">
+Wen, Haomin, Ziyu Zhou, Qingxiang Liu, Siru Zhong, and Yuxuan Liang.
+2026. <em><span>LiveHouse-TS</span>: An Open-World Living Benchmark for
+Time Series Foundation Models</em>. <a
+href="https://arxiv.org/abs/2608.17299">https://arxiv.org/abs/2608.17299</a>.
+</div>
+<div id="ref-zhang2005" class="csl-entry" role="listitem">
+Zhang, Lan, Per A. Mykland, and Yacine Aı̈t-Sahalia. 2005. <span>“A Tale
+of Two Time Scales: Determining Integrated Volatility with Noisy
+High-Frequency Data.”</span> <em>Journal of the American Statistical
+Association</em> 100 (472): 1394–411. <a
+href="https://doi.org/10.1198/016214505000000169">https://doi.org/10.1198/016214505000000169</a>.
+</div>
+</div>
+</section>
+<section id="appendix-a-amendment-log" class="level1 unnumbered">
+<h1 class="unnumbered">Appendix A: Amendment log</h1>
+<p>All amendments are dated and non-retroactive. A1–A6 were adopted on
+the go-live date, 2026-11-29, and A7 (operational) on 2026-11-30.
+</p>
+<div class="table-wrap prose-table">
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Change</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1</td>
+<td>Sigstore attestation (Rekor) of the ledger and forecast files on
+every publishing run; daily OpenTimestamps anchor of the ledger head.
+RFC 3161 tokens still decide validity</td>
+<td>Strengthens the proof of timing; affects no forecast</td>
+</tr>
+<tr>
+<td>A2</td>
+<td><code>dvol</code> (Deribit DVOL, BTC and ETH) enters as a market
+benchmark; reported everywhere, not in the H1 family; BT/PR from Deribit
+history starting 2021-03-24</td>
+<td>Extension “model versus market”</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>A <code>keeper</code> workflow dispatches the live job while the
+platform’s native schedule does not fire</td>
+<td>Operational; runs are idempotent</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>Primary family moves to 1h; group-sequential design with calibrated
+O’Brien–Fleming boundaries (×1.15 DM, ×1.20 equivalence); margins 0.10
+then 0.05; non-binding futility; first confirmatory look 2027-02-27</td>
+<td>Pre-live power study: 1d cannot reach power, DM over-rejects under
+heavy tails, 0.05 alone is unreachable within two years</td>
+</tr>
+<tr>
+<td>A5</td>
+<td>H2 recipe frozen: <code>chronos-2-ft</code>, LoRA, learning rate
+<span class="math inline">\(10^{-5}\)</span>, 1,000 steps, batch 64,
+trained on 2020–2025; holdout 2026-01-01 to 2026-11-28</td>
+<td>Makes H2 testable without hyperparameter search on test data</td>
+</tr>
+<tr>
+<td>A6</td>
+<td>Moirai-2 and TTM r2 enter as a secondary family, isolated
+environments, separate Holm correction</td>
+<td>More TSFM families; the frozen primary boundaries are unchanged</td>
+</tr>
+<tr>
+<td>A7</td>
+<td>The keeper no longer stops itself; an hourly native cron restarts
+the chain if it breaks. No forecast window was lost</td>
+<td>One success does not prove an irregular scheduler is reliable</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="appendix-b-power-study" class="level1 unnumbered">
+<h1 class="unnumbered">Appendix B: Power study</h1>
+<p>The design of Section 6.3 rests on this table.</p>
+<div class="table-caption">
+<strong>Table 7.</strong> Days needed for 80 % power (pooled across
+assets, <span class="math inline">\(\alpha/9\)</span>, <span
+class="math inline">\(\theta = 0\)</span> for equivalence).
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Horizon</th>
+<th style="text-align: right;">DM, <span
+class="math inline">\(\lvert\theta\rvert = 0.10\)</span></th>
+<th style="text-align: right;">DM, <span
+class="math inline">\(\lvert\theta\rvert = 0.20\)</span></th>
+<th style="text-align: right;">Equivalence, <span
+class="math inline">\(m = 0.05\)</span></th>
+<th style="text-align: right;">Equivalence, <span
+class="math inline">\(m = 0.10\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1h</td>
+<td style="text-align: right;">380</td>
+<td style="text-align: right;">118</td>
+<td style="text-align: right;">1,369</td>
+<td style="text-align: right;">341</td>
+</tr>
+<tr>
+<td>1d (PR / BT)</td>
+<td style="text-align: right;">12,425 / 6,254</td>
+<td style="text-align: right;">3,541 / 1,965</td>
+<td style="text-align: right;">48,913 / 22,874</td>
+<td style="text-align: right;">12,240 / 5,704</td>
+</tr>
+<tr>
+<td>1w</td>
+<td style="text-align: right;">15,760</td>
+<td style="text-align: right;">5,487</td>
+<td style="text-align: right;">48,958</td>
+<td style="text-align: right;">12,208</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</body>
+</html>
