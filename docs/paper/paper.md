@@ -492,9 +492,9 @@ This window contains no event comparable to the crash of 2025-10-10 (Section 7.2
 whether the advantage survives a tail event is a question for the live sample.
 
 The ranking is not an artefact of measurement noise in the 5-minute target. Re-scoring the
-same forecasts against realized variance from 1-minute returns (60 per hour) leaves every 1h
-ratio within 0.04 of its value and on the same side of 1. Chronos-2 on BTC moves from 0.759 to
-0.726, and TTM still loses in most hours. At 1d the ratios rise by 0.02–0.07; Moirai-2 on ETH
+same forecasts against realized variance from 1-minute returns (60 per hour) moves every 1h
+ratio by less than 0.04. Only TiRex on ETH changes side, from 1.020 to 0.995. Chronos-2 on BTC
+moves from 0.759 to 0.726, and TTM still loses in most hours. At 1d the ratios rise by 0.02–0.07; Moirai-2 on ETH
 and SOL crosses to just above 1.
 <!-- source: docs/results-v1.md (section "Robustness to the RV estimator"); scripts/rv1_robustness.py -->
 
