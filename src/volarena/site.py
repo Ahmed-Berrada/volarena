@@ -37,6 +37,7 @@ API_SCHEMA_VERSION = "1"
 DOCS_DIR = Path(__file__).resolve().parents[2] / "docs"
 RESULTS_V1 = DOCS_DIR / "results-v1.md"
 PAPER_HTML = DOCS_DIR / "paper" / "paper.html"
+OG_IMAGE = DOCS_DIR / "og.png"  # social preview, 1200x630 (scripts/og_image.py)
 FINDINGS = DOCS_DIR / "findings.json"  # headline backtest figures (scripts/findings.py)
 CHART_MIN_WINDOWS = 10
 CHART_MODELS = 4  # best-ranked models drawn next to the benchmark
@@ -446,8 +447,17 @@ def _head(css: str) -> str:
         "<meta property='og:title' content='VolArena'>"
         f"<meta property='og:description' content='{esc(DESCRIPTION)}'>"
         f"<meta property='og:url' content='{SITE_URL}'>"
-        "<meta name='twitter:card' content='summary'>"
-        f"<link rel='icon' href='{esc(icon)}'>"
+        + (
+            f"<meta property='og:image' content='{SITE_URL}og.png'>"
+            "<meta property='og:image:width' content='1200'>"
+            "<meta property='og:image:height' content='630'>"
+            "<meta property='og:image:alt' content='VolArena: backtest QLIKE ratios of five "
+            "foundation models against an econometric benchmark, and the three shortcuts'>"
+            "<meta name='twitter:card' content='summary_large_image'>"
+            if OG_IMAGE.exists()
+            else "<meta name='twitter:card' content='summary'>"
+        )
+        + f"<link rel='icon' href='{esc(icon)}'>"
         f"<style>{css}</style></head><body>"
     )
 
@@ -993,4 +1003,8 @@ def build(
         import shutil
 
         shutil.copyfile(PAPER_HTML, site_dir / "paper.html")
+    if OG_IMAGE.exists():
+        import shutil
+
+        shutil.copyfile(OG_IMAGE, site_dir / "og.png")
     return site_dir / "index.html"

@@ -170,3 +170,14 @@ def test_load_findings_tolerates_bad_file(tmp_path):
     bad.write_text("{not json")
     assert site.load_findings(bad) is None
     assert site.load_findings(tmp_path / "missing.json") is None
+
+
+def test_social_preview_served(tmp_path):
+    if not site.OG_IMAGE.exists():
+        pytest.skip("og.png not generated")
+    site.build(pd.Timestamp("2026-11-29 12:00", tz="UTC"), tmp_path / "live", tmp_path / "site")
+    page = (tmp_path / "site" / "index.html").read_text()
+    assert f"content='{site.SITE_URL}og.png'" in page  # absolute URL, as crawlers require
+    assert "summary_large_image" in page
+    assert (tmp_path / "site" / "og.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    _no_external_loads(page)

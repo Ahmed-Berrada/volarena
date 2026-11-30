@@ -110,7 +110,7 @@ uv run volarena risk --dir results/v1 --sample PR --horizon 1d
 uv run volarena look              # group-sequential decision; refuses before day 90
 uv run volarena live-report       # coverage, gaps and whether gaps fell on volatile hours
 uv run volarena check-pins        # pinned model revisions still resolve on Hugging Face
-bash scripts/make_results_v1.sh   # regenerates docs/results-v1.md and docs/findings.json
+bash scripts/make_results_v1.sh   # regenerates docs/results-v1.md, findings.json, og.png
 ```
 
 ## Data access

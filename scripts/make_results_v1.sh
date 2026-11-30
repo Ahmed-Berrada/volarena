@@ -65,3 +65,4 @@ EOF
 rm -rf "$tmp"
 echo "wrote $out"
 uv run python scripts/findings.py   # headline figures for the site, derived from $out
+uv run --with playwright python scripts/og_image.py || echo "docs/og.png not regenerated (needs Playwright with Chromium)"
