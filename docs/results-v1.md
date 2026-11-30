@@ -850,6 +850,19 @@ _no data_
 
 _no data_
 
+## Model vs market: Deribit implied volatility (descriptive, extension C)
+
+Implied variance F = (DVOL/100)² · H/8760, known at S − 1 h. Sample: 2021-03-25 to 2026-11-27 (1h: every 7th window). `VRP>0` = share of windows where implied variance exceeds realized variance. MZ: log RV = a + b·log F (HAC s.e.). Encompassing: log RV = a + b₁·log F_dvol + b₂·log F_bench.
+
+| horizon | asset | n | QLIKE ratio dvol/bench | VRP>0 | MZ a | MZ b | MZ R² | bench R² | enc. b₁ (dvol) | p(b₁) | enc. b₂ (bench) | p(b₂) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1h | BTC | 7106 | 1.407 | 0.81 | 0.42 | 1.13 | 0.276 | 0.600 | 0.05 | 0.0187 | 0.99 | 0 |
+| 1h | ETH | 7106 | 1.367 | 0.78 | 1.34 | 1.22 | 0.319 | 0.591 | 0.09 | 0.000451 | 0.97 | 0 |
+| 1d | BTC | 2069 | 1.187 | 0.76 | -0.17 | 1.05 | 0.382 | 0.504 | 0.27 | 1.98e-08 | 0.82 | 1.62e-81 |
+| 1d | ETH | 2069 | 1.223 | 0.74 | 0.20 | 1.09 | 0.420 | 0.550 | 0.24 | 1.4e-07 | 0.84 | 9.35e-97 |
+| 1w | BTC | 291 | 1.048 | 0.77 | -1.06 | 0.86 | 0.449 | 0.499 | 0.27 | 0.0623 | 0.66 | 1.14e-05 |
+| 1w | ETH | 291 | 1.083 | 0.74 | -0.62 | 0.92 | 0.460 | 0.506 | 0.30 | 0.0369 | 0.67 | 7.94e-07 |
+
 ## Risk translation, 1d, PR (ADR-013)
 ### VaR 99 %, normal
 
