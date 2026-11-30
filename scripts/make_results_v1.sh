@@ -12,6 +12,7 @@ export OMP_NUM_THREADS="${OMP_NUM_THREADS:-4}"
 uv run volarena analyze --dir results/v1 --sample PR --horizons 1h 1d 1w --out "$tmp/pr.md"
 uv run volarena analyze --dir results/v1 --sample BT --horizons 1h 1d 1w --no-mcs --out "$tmp/bt.md"
 uv run volarena risk --dir results/v1 --sample PR --horizon 1d --out "$tmp/risk.md"
+uv run python scripts/common_windows.py results/v1 > "$tmp/common.md"
 
 {
   cat <<'EOF'
@@ -42,11 +43,17 @@ Key caveats, stated up front:
 1. Mean QLIKE is dominated by a few extreme windows. When the pre-registered DM test and the
    rank-based robustness tests disagree, it means "better on most days" and "better on
    average" are different claims. Both are reported.
-2. The H3 placebo, which compares two contaminated periods, is often not near zero. The
+2. **A single hour can decide a ranking.** On 2025-10-10, 21:00–22:00 UTC (the crypto crash),
+   the QLIKE difference between TimesFM 2.5 and log-har-s on BTC is +271, against about 0.1
+   on a typical hour. TimesFM and TiRex have PR samples that start before the crash, while
+   Chronos-2's starts after it, so their per-model PR ratios are **not comparable across
+   models**. The common-window table below compares all TSFMs on the same windows.
+3. The H3 placebo, which compares two contaminated periods, is often not near zero. The
    relative performance of TSFMs drifts over time, so the backtest-to-clean
    difference-in-differences cannot cleanly isolate contamination.
 
 EOF
+  cat "$tmp/common.md"; echo
   echo "## Post-release sample (PR)"; sed '1,/^## /{/^## /!d}' "$tmp/pr.md" | sed 's/^## /### /'
   echo; echo "## Before-release sample (BT, descriptive)"; sed '1,/^## /{/^## /!d}' "$tmp/bt.md" | sed 's/^## /### /'
   echo; echo "## Risk translation, 1d, PR (ADR-013)"; sed '1,/^## /{/^## /!d}' "$tmp/risk.md" | sed 's/^## /### /'

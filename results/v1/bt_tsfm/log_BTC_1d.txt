@@ -1,0 +1,1 @@
+INFO volarena.backtest BTC 1d: 500/2157 origins, 1 min elapsed, ~4 min left
