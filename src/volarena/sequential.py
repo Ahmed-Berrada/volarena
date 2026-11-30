@@ -50,7 +50,7 @@ TSFMS = ("chronos-2", "timesfm-2.5", "tirex")
 ASSETS = ("BTC", "ETH", "SOL")
 BENCH = "log-har-s"
 HORIZON = "1h"
-DEFAULT_LIVE_START = "2026-11-29"
+DEFAULT_LIVE_START = "2026-11-29"  # = analysis.LIVE_START (first issued window day)
 
 
 # ------------------------------------------------------------------ boundaries
@@ -197,7 +197,7 @@ def _evaluate(st: _Arm, key, s: dict, day: int, level: float, dm_set: dict, eq_s
     if e is not None:
         info["eq_const"] = KAPPA_EQ * e
     se, th = s["se"], s["theta"]
-    if e is not None and not np.isnan(se) and not st.stopped():
+    if e is not None and not np.isnan(se) and not st.stopped() and st.eq_closed is None:
         for m in MARGINS:
             if m not in st.eq and abs(th) + KAPPA_EQ * e * se <= m:
                 st.eq[m] = day
@@ -285,8 +285,13 @@ def _pairs(df: pd.DataFrame) -> tuple[dict, dict]:
     df = df[df["horizon"] == HORIZON].copy()
     df["end"] = pd.to_datetime(df["window_end"], utc=True)
     names = {}
-    for model in sorted(df["model"].unique()):
-        names[base_name(model)] = model  # latest version wins
+
+    def version(m: str) -> int:
+        tail = m.rsplit("@", 1)[-1]
+        return int(tail) if tail.isdigit() else 0
+
+    for model in sorted(df["model"].unique(), key=lambda m: (base_name(m), version(m))):
+        names[base_name(model)] = model  # highest version wins (numeric: @10 > @2)
     bench = names.get(BENCH)
     out = {}
     for ts in TSFMS:

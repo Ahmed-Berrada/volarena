@@ -3,6 +3,7 @@ dated protocol amendment (docs/PROTOCOL.md section 7)."""
 
 from __future__ import annotations
 
+import logging
 import os
 
 from volarena.models.base import Model
@@ -37,8 +38,12 @@ def legacy_tsfm_models() -> list[Model]:
     for cls, env in ((Moirai2, "moirai"), (TTM, "ttm")):
         if env_ready(env):
             out.append(cls())
-        elif os.environ.get("VOLARENA_REQUIRE_TSFM") == "1":
-            raise ImportError(f"legacy env {env} is not installed (uv sync --project legacy/{env})")
+        else:
+            # Secondary family: a missing env is logged, never fatal (it must not stop the
+            # primary models; VOLARENA_REQUIRE_TSFM applies to the primary group only).
+            logging.getLogger("volarena.models").error(
+                "legacy env %s is not installed (uv sync --project legacy/%s)", env, env
+            )
     return out
 
 

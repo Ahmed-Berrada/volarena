@@ -227,7 +227,12 @@ def analyze_risk(
         raise FileNotFoundError("no data for the requested sample")
     tsfms = sorted(src.loc[src["family"] == "tsfm-zero-shot", "model"].unique())
     rels = [release_date(m) for m in tsfms]
-    default_release = min(rels) if rels else LIVE_START
+    # Non-TSFM rows use the window set of the common-window comparison: from the latest
+    # primary-family release (results-v1), so they are paired with the TSFM rows.
+    from volarena.analysis import PRIMARY_TSFMS
+
+    prim = [release_date(m) for m in tsfms if m.split("@")[0] in PRIMARY_TSFMS]
+    default_release = max(prim) if prim else (max(rels) if rels else LIVE_START)
 
     rows = []
     for a in assets:

@@ -24,7 +24,7 @@ split at its own release date:
 
 - **BT** (before release): the model may have seen these years in pretraining. The rows are
   descriptive, *not* evidence.
-- **PR** (from release to the live start, 2026-11-28): no pretraining contamination is
+- **PR** (from release to the live start, 2026-11-29): no pretraining contamination is
   possible.
 
 ## How to read the status column

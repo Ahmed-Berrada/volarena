@@ -24,7 +24,7 @@ RELEASE = {
     "moirai-2": "2025-11-04",
     "ttm": "2024-10-08",
 }
-LIVE_START = "2026-11-28"
+LIVE_START = "2026-11-29"  # = volarena.analysis.LIVE_START
 
 
 def load(d: Path, asset: str, h: str) -> pd.DataFrame:

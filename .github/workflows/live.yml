@@ -51,8 +51,9 @@ jobs:
         working-directory: code
         run: |
           uv sync --frozen --group tsfm
-          uv sync --frozen --project legacy/moirai
-          uv sync --frozen --project legacy/ttm
+          # Secondary family (A6): an install failure only removes Moirai-2/TTM for this run.
+          uv sync --frozen --project legacy/moirai || echo "::error::legacy/moirai install failed"
+          uv sync --frozen --project legacy/ttm || echo "::error::legacy/ttm install failed"
       - name: Count entries already published
         run: |
           echo "PUSHED=$(grep -c . state/live/ledger.jsonl 2>/dev/null || echo 0)" >> "$GITHUB_ENV"
@@ -91,7 +92,11 @@ jobs:
             exit 1
           fi
           echo "COMMITTED=1" >> "$GITHUB_ENV"
-      - name: Sigstore attestation of the ledger and today's forecasts (Rekor; ADR-007b)
+      - name: Push to `live`
+        if: env.COMMITTED == '1'
+        working-directory: state
+        run: git push origin HEAD:live
+      - name: Sigstore attestation of the ledger and today's forecasts (Rekor, ADR-007b), after the push and off the critical path
         if: env.COMMITTED == '1'
         continue-on-error: true
         uses: actions/attest-build-provenance@v2
@@ -99,10 +104,6 @@ jobs:
           subject-path: |
             state/live/ledger.jsonl
             state/live/forecasts/*.jsonl
-      - name: Push to `live`
-        if: env.COMMITTED == '1'
-        working-directory: state
-        run: git push origin HEAD:live
       - name: Upload the leaderboard
         uses: actions/upload-pages-artifact@v3
         with:

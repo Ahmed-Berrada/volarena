@@ -8,7 +8,7 @@ from volarena.windows import Horizon
 def test_serialization_round_trip(monkeypatch):
     seen = {}
 
-    def fake_run(cmd, env, capture_output, text):
+    def fake_run(cmd, env, capture_output, text, timeout=None):
         z = np.load(cmd[-2])
         seen["lens"], seen["flat"] = z["lens"], z["flat"]
         seen["steps"], seen["meta"] = int(z["steps"]), str(z["meta"])
@@ -58,3 +58,26 @@ def test_ttm_integration():
     c = np.log(np.abs(np.random.default_rng(0).normal(1, 0.2, 300)) + 0.1).astype(np.float32)
     f = legacy.TTM().predict_many([c], Horizon.W1)[0]
     assert np.isfinite(f) and f > 0
+
+
+def test_a_timeout_trips_the_breaker(monkeypatch):
+    import subprocess
+
+    import pytest
+
+    from volarena.models import legacy
+
+    calls = []
+
+    def hang(*a, **k):
+        calls.append(1)
+        raise subprocess.TimeoutExpired(cmd="infer", timeout=1)
+
+    monkeypatch.setattr(legacy, "_TRIPPED", set())
+    monkeypatch.setattr(legacy.subprocess, "run", hang)
+    ctx = [np.zeros(10, dtype=np.float32)]
+    with pytest.raises(RuntimeError, match="timed out"):
+        legacy.run_infer("moirai", ctx, 1, {})
+    with pytest.raises(RuntimeError, match="skipped"):
+        legacy.run_infer("moirai", ctx, 1, {})
+    assert len(calls) == 1  # the second call never reached subprocess

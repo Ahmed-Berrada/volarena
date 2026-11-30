@@ -277,13 +277,22 @@ class Chronos2FT(Chronos2):
             if not (root / "chronos-2-ft").exists():
                 root.parent.mkdir(parents=True, exist_ok=True)
                 if not tarball.exists():
-                    urllib.request.urlretrieve(self.FT_URL, tarball)
+                    part = tarball.with_suffix(".part")
+                    with urllib.request.urlopen(self.FT_URL, timeout=120) as r:
+                        part.write_bytes(r.read())
+                    part.rename(tarball)
                 digest = hashlib.sha256(tarball.read_bytes()).hexdigest()
                 if digest != self.FT_SHA256:
                     tarball.unlink()
                     raise RuntimeError(f"chronos-2-ft checksum mismatch: {digest}")
+                import shutil
+                import tempfile
+
+                tmp = Path(tempfile.mkdtemp(dir=root.parent))  # extract, then rename: atomic
                 with tarfile.open(tarball) as tf:
-                    tf.extractall(root, filter="data")
+                    tf.extractall(tmp, filter="data")
+                shutil.rmtree(root, ignore_errors=True)
+                tmp.rename(root)
             torch.set_num_threads(4)
             self._pipe = Chronos2Pipeline.from_pretrained(root / "chronos-2-ft", device_map="cpu")
         return self._pipe

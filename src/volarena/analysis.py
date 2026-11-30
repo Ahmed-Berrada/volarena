@@ -294,6 +294,8 @@ def status_label(model: str, sample: str) -> str:
     if sample == "PR":
         if name == "chronos-2":
             return "exploratory (seen before freeze)"
+        if name == "ttm":  # A8: its fixed S2 was estimated on 2020-2025, overlapping its PR
+            return "exploratory (S2 fitted on data overlapping PR, A8)"
         return (
             "confirmatory-secondary, secondary family (A6)"
             if secondary
@@ -487,6 +489,7 @@ def analyze(
     if src is None or not len(src):
         raise FileNotFoundError("no data for the requested sample")
     tsfms = sorted(src.loc[src["family"] == "tsfm-zero-shot", "model"].unique())
+    classic = set(src.loc[src["family"].isin(["naive", "econometric"]), "model"].unique())
 
     main_rows, did_rows, stress_rows, mcs_rows = [], [], [], []
     for h in horizons:
@@ -540,7 +543,10 @@ def analyze(
 
                 if mcs:
                     sub = frame.pivot_table(index="window_start", columns="model", values="qlike")
-                    keep = [c for c in sub.columns if c == m or c not in tsfms]
+                    # Benchmarks of the MCS: naive and econometric models only. The implied
+                    # model (dvol, missing before 2021-03) and fine-tuned models would change
+                    # the paired sample through their coverage.
+                    keep = [c for c in sub.columns if c == m or c in classic]
                     p = model_confidence_set(sub[keep], reps=reps, seed=seed)
                     for mod, pv in p.items():
                         mcs_rows.append(

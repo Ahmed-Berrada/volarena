@@ -33,6 +33,12 @@ from volarena.windows import Horizon
 LEGACY_DIR = Path(__file__).resolve().parents[3] / "legacy"
 
 
+LEGACY_TIMEOUT_S = 180  # per call; a Sunday-night run makes up to ~18 calls
+# Circuit breaker: after one timeout, every later legacy call in this process fails at once,
+# so a hung environment costs at most one timeout per run, not one per call.
+_TRIPPED: set[str] = set()
+
+
 def env_ready(name: str) -> bool:
     return (LEGACY_DIR / name / ".venv").exists()
 
@@ -41,6 +47,8 @@ def run_infer(
     name: str, contexts: list[np.ndarray], n_steps: int, meta: dict
 ) -> np.lib.npyio.NpzFile:
     """Serialise, run legacy/<name>/infer.py in its own env, return the output arrays."""
+    if name in _TRIPPED:
+        raise RuntimeError(f"legacy/{name} skipped: it timed out earlier in this run")
     with tempfile.TemporaryDirectory() as d:
         src, dst = Path(d, "in.npz"), Path(d, "out.npz")
         np.savez(
@@ -62,7 +70,14 @@ def run_infer(
             str(src),
             str(dst),
         ]
-        r = subprocess.run(cmd, env=env, capture_output=True, text=True)
+        try:
+            r = subprocess.run(
+                cmd, env=env, capture_output=True, text=True, timeout=LEGACY_TIMEOUT_S
+            )
+        except subprocess.TimeoutExpired as exc:
+            # A hung secondary model must never cost the primary models their slot.
+            _TRIPPED.add(name)
+            raise RuntimeError(f"legacy/{name} infer timed out after {LEGACY_TIMEOUT_S} s") from exc
         if r.returncode:
             raise RuntimeError(f"legacy/{name} infer failed: {r.stderr[-1500:]}")
         return {k: v for k, v in np.load(dst).items()}
