@@ -1,5 +1,12 @@
 # Preliminary results (exploratory, 29 Nov 2026)
 
+> **Superseded by [results-v1.md](results-v1.md) (2026-11-30).** The numbers below were
+> computed before the protocol freeze, with an earlier quantile-to-mean rule (q10/q50/q90,
+> lognormal), seven-step 1w aggregation and a different refit schedule. They are kept as the
+> record of what was known at freeze time. In particular, "Chronos-2 ties log-har-s at 1h"
+> does not hold under the frozen specification. See results-v1, and its common-window table.
+
+
 **Status: exploratory.** These results come from the backtest (BT) and post-release (PR)
 samples, computed before the live start and before the pre-registration was frozen. They
 are not the confirmatory test, which is the live sample. They are recorded here, with their
