@@ -6,7 +6,7 @@ split at its own release date:
 
 - **BT** (before release): the model may have seen these years in pretraining. The rows are
   descriptive, *not* evidence.
-- **PR** (from release to the live start, 2026-11-28): no pretraining contamination is
+- **PR** (from release to the live start, 2026-11-29): no pretraining contamination is
   possible.
 
 ## How to read the status column
@@ -40,16 +40,34 @@ Every zero-shot TSFM present, from the latest of their release dates to the live
 
 | horizon | asset | from | n | model | ratio | median diff | share better |
 |---|---|---|---|---|---:|---:|---:|
+| 1h | BTC | 2025-11-04 | 1331 | log-har@1 (no seasonality) | 1.198 | +0.0360 | 0.36 |
+| 1h | BTC | 2025-11-04 | 1331 | chronos-2@1 vs log-har@1 | 0.633 | -0.0534 | 0.66 |
+| 1h | BTC | 2025-11-04 | 1331 | moirai-2@1 vs log-har@1 | 0.708 | -0.0502 | 0.63 |
+| 1h | BTC | 2025-11-04 | 1331 | timesfm-2.5@1 vs log-har@1 | 0.703 | -0.0625 | 0.66 |
+| 1h | BTC | 2025-11-04 | 1331 | tirex@1 vs log-har@1 | 0.694 | -0.0525 | 0.64 |
+| 1h | BTC | 2025-11-04 | 1331 | ttm@1 vs log-har@1 | 0.785 | -0.0045 | 0.53 |
 | 1h | BTC | 2025-11-04 | 1331 | chronos-2@1 | 0.759 | -0.0181 | 0.58 |
 | 1h | BTC | 2025-11-04 | 1331 | moirai-2@1 | 0.848 | -0.0140 | 0.57 |
 | 1h | BTC | 2025-11-04 | 1331 | timesfm-2.5@1 | 0.842 | -0.0196 | 0.60 |
 | 1h | BTC | 2025-11-04 | 1331 | tirex@1 | 0.831 | -0.0175 | 0.58 |
 | 1h | BTC | 2025-11-04 | 1331 | ttm@1 | 0.940 | +0.0227 | 0.40 |
+| 1h | ETH | 2025-11-04 | 1331 | log-har@1 (no seasonality) | 1.127 | +0.0304 | 0.37 |
+| 1h | ETH | 2025-11-04 | 1331 | chronos-2@1 vs log-har@1 | 0.790 | -0.0395 | 0.62 |
+| 1h | ETH | 2025-11-04 | 1331 | moirai-2@1 vs log-har@1 | 0.912 | -0.0464 | 0.62 |
+| 1h | ETH | 2025-11-04 | 1331 | timesfm-2.5@1 vs log-har@1 | 0.919 | -0.0595 | 0.64 |
+| 1h | ETH | 2025-11-04 | 1331 | tirex@1 vs log-har@1 | 0.905 | -0.0475 | 0.62 |
+| 1h | ETH | 2025-11-04 | 1331 | ttm@1 vs log-har@1 | 0.920 | -0.0097 | 0.54 |
 | 1h | ETH | 2025-11-04 | 1331 | chronos-2@1 | 0.890 | -0.0113 | 0.56 |
 | 1h | ETH | 2025-11-04 | 1331 | moirai-2@1 | 1.028 | -0.0138 | 0.57 |
 | 1h | ETH | 2025-11-04 | 1331 | timesfm-2.5@1 | 1.036 | -0.0182 | 0.58 |
 | 1h | ETH | 2025-11-04 | 1331 | tirex@1 | 1.020 | -0.0107 | 0.56 |
 | 1h | ETH | 2025-11-04 | 1331 | ttm@1 | 1.037 | +0.0143 | 0.43 |
+| 1h | SOL | 2025-11-04 | 1331 | log-har@1 (no seasonality) | 1.102 | +0.0359 | 0.37 |
+| 1h | SOL | 2025-11-04 | 1331 | chronos-2@1 vs log-har@1 | 0.757 | -0.0365 | 0.61 |
+| 1h | SOL | 2025-11-04 | 1331 | moirai-2@1 vs log-har@1 | 0.830 | -0.0372 | 0.62 |
+| 1h | SOL | 2025-11-04 | 1331 | timesfm-2.5@1 vs log-har@1 | 0.833 | -0.0473 | 0.64 |
+| 1h | SOL | 2025-11-04 | 1331 | tirex@1 vs log-har@1 | 0.824 | -0.0363 | 0.62 |
+| 1h | SOL | 2025-11-04 | 1331 | ttm@1 vs log-har@1 | 0.882 | +0.0038 | 0.48 |
 | 1h | SOL | 2025-11-04 | 1331 | chronos-2@1 | 0.835 | -0.0154 | 0.57 |
 | 1h | SOL | 2025-11-04 | 1331 | moirai-2@1 | 0.915 | -0.0128 | 0.56 |
 | 1h | SOL | 2025-11-04 | 1331 | timesfm-2.5@1 | 0.918 | -0.0218 | 0.60 |
@@ -159,10 +177,10 @@ Mean QLIKE ratio on each model's own PR sample, then without its single most ext
 | 1d | tirex@1 | ETH | 551 | 0.8979 | 0.1271 | 0.89 | -0.2454 | 0.01146 | no | no | inconclusive | 3/5 agree with raw DM (n.s.) | confirmatory-secondary |
 | 1d | tirex@1 | SOL | 551 | 0.9047 | 0.1964 | 1 | -0.2538 | 0.02497 | no | no | inconclusive | 3/5 agree with raw DM (n.s.) | confirmatory-secondary |
 | 1d | tirex@1 | pooled | 551 | 0.8633 | 0.04547 | 0.1364 | -0.3008 | -0.02122 | no | no | inconclusive | – | confirmatory-secondary |
-| 1d | ttm@1 | BTC | 781 | 1.094 | 2.019e-05 | 0.0001212 | 0.05264 | 0.1317 | no | no | differs | 5/5 agree with raw DM (sig) | confirmatory-secondary, secondary family (A6) |
-| 1d | ttm@1 | ETH | 781 | 1.055 | 0.07363 | 0.2945 | 0.002159 | 0.1117 | no | no | inconclusive | 3/5 agree with raw DM (n.s.) | confirmatory-secondary, secondary family (A6) |
-| 1d | ttm@1 | SOL | 781 | 1.142 | 0.000126 | 0.0006299 | 0.0675 | 0.2024 | no | no | differs | 5/5 agree with raw DM (sig) | confirmatory-secondary, secondary family (A6) |
-| 1d | ttm@1 | pooled | 781 | 1.094 | 0.0004199 | 0.0008399 | 0.04243 | 0.1413 | no | no | differs | – | confirmatory-secondary, secondary family (A6) |
+| 1d | ttm@1 | BTC | 781 | 1.094 | 2.019e-05 | 0.0001212 | 0.05264 | 0.1317 | no | no | differs | 5/5 agree with raw DM (sig) | exploratory (S2 fitted on data overlapping PR, A8) |
+| 1d | ttm@1 | ETH | 781 | 1.055 | 0.07363 | 0.2945 | 0.002159 | 0.1117 | no | no | inconclusive | 3/5 agree with raw DM (n.s.) | exploratory (S2 fitted on data overlapping PR, A8) |
+| 1d | ttm@1 | SOL | 781 | 1.142 | 0.000126 | 0.0006299 | 0.0675 | 0.2024 | no | no | differs | 5/5 agree with raw DM (sig) | exploratory (S2 fitted on data overlapping PR, A8) |
+| 1d | ttm@1 | pooled | 781 | 1.094 | 0.0004199 | 0.0008399 | 0.04243 | 0.1413 | no | no | differs | – | exploratory (S2 fitted on data overlapping PR, A8) |
 | 1h | chronos-2@1 | BTC | 1348 | 0.7586 | 1.243e-06 | 1.119e-05 | -0.3739 | -0.185 | no | no | differs | 3/5 agree with raw DM (sig) | exploratory (seen before freeze) |
 | 1h | chronos-2@1 | ETH | 1348 | 0.891 | 0.07802 | 0.5461 | -0.2402 | 0.0005715 | no | no | inconclusive | 3/5 agree with raw DM (n.s.) | exploratory (seen before freeze) |
 | 1h | chronos-2@1 | SOL | 1348 | 0.8345 | 0.0007642 | 0.006114 | -0.2683 | -0.09593 | no | no | differs | 4/5 agree with raw DM (sig) | exploratory (seen before freeze) |
@@ -179,10 +197,10 @@ Mean QLIKE ratio on each model's own PR sample, then without its single most ext
 | 1h | tirex@1 | ETH | 1886 | 1.154 | 0.3687 | 1 | -0.09557 | 0.3407 | no | no | inconclusive | 3/5 agree with raw DM (n.s.) | confirmatory-secondary |
 | 1h | tirex@1 | SOL | 1886 | 1.047 | 0.6875 | 1 | -0.1287 | 0.1891 | no | no | inconclusive | 3/5 agree with raw DM (n.s.) | confirmatory-secondary |
 | 1h | tirex@1 | pooled | 1886 | 1.122 | 0.5225 | 0.8484 | -0.1352 | 0.3333 | no | no | inconclusive | – | confirmatory-secondary |
-| 1h | ttm@1 | BTC | 2675 | 1.095 | 0.5107 | 1 | -0.07732 | 0.2706 | no | no | inconclusive | 3/5 agree with raw DM (n.s.) | confirmatory-secondary, secondary family (A6) |
-| 1h | ttm@1 | ETH | 2675 | 1.114 | 0.3169 | 1 | -0.044 | 0.2517 | no | no | inconclusive | 3/5 agree with raw DM (n.s.) | confirmatory-secondary, secondary family (A6) |
-| 1h | ttm@1 | SOL | 2675 | 1.037 | 0.6051 | 1 | -0.06271 | 0.1336 | no | no | inconclusive | 4/5 agree with raw DM (n.s.) | confirmatory-secondary, secondary family (A6) |
-| 1h | ttm@1 | pooled | 2675 | 1.083 | 0.445 | 0.5163 | -0.05398 | 0.2175 | no | no | inconclusive | – | confirmatory-secondary, secondary family (A6) |
+| 1h | ttm@1 | BTC | 2675 | 1.095 | 0.5107 | 1 | -0.07732 | 0.2706 | no | no | inconclusive | 3/5 agree with raw DM (n.s.) | exploratory (S2 fitted on data overlapping PR, A8) |
+| 1h | ttm@1 | ETH | 2675 | 1.114 | 0.3169 | 1 | -0.044 | 0.2517 | no | no | inconclusive | 3/5 agree with raw DM (n.s.) | exploratory (S2 fitted on data overlapping PR, A8) |
+| 1h | ttm@1 | SOL | 2675 | 1.037 | 0.6051 | 1 | -0.06271 | 0.1336 | no | no | inconclusive | 4/5 agree with raw DM (n.s.) | exploratory (S2 fitted on data overlapping PR, A8) |
+| 1h | ttm@1 | pooled | 2675 | 1.083 | 0.445 | 0.5163 | -0.05398 | 0.2175 | no | no | inconclusive | – | exploratory (S2 fitted on data overlapping PR, A8) |
 | 1w | chronos-2@1 | BTC | 55 | 1.069 | 0.3589 | 1 | -0.04367 | 0.2227 | no | no | inconclusive | 4/5 agree with raw DM (n.s.) | exploratory (seen before freeze) |
 | 1w | chronos-2@1 | ETH | 55 | 1.12 | 0.1778 | 1 | -0.01301 | 0.2804 | no | no | inconclusive | 4/5 agree with raw DM (n.s.) | exploratory (seen before freeze) |
 | 1w | chronos-2@1 | SOL | 55 | 1.14 | 0.02755 | 0.2204 | 0.06021 | 0.216 | no | no | inconclusive | 4/5 agree with raw DM (sig) | exploratory (seen before freeze) |
@@ -199,10 +217,10 @@ Mean QLIKE ratio on each model's own PR sample, then without its single most ext
 | 1w | tirex@1 | ETH | 78 | 1.146 | 0.06334 | 0.4434 | 0.03873 | 0.2339 | no | no | inconclusive | 2/5 agree with raw DM (n.s.) | confirmatory-secondary |
 | 1w | tirex@1 | SOL | 78 | 1.179 | 0.01658 | 0.1492 | 0.0852 | 0.2548 | no | no | inconclusive | 5/5 agree with raw DM (sig) | confirmatory-secondary |
 | 1w | tirex@1 | pooled | 78 | 1.144 | 0.03011 | 0.09032 | 0.0606 | 0.2012 | no | no | inconclusive | – | confirmatory-secondary |
-| 1w | ttm@1 | BTC | 110 | 1.206 | 0.02662 | 0.1597 | 0.05055 | 0.3631 | no | no | inconclusive | 4/5 agree with raw DM (sig) | confirmatory-secondary, secondary family (A6) |
-| 1w | ttm@1 | ETH | 110 | 1.08 | 0.2901 | 0.7936 | -0.05217 | 0.2269 | no | no | inconclusive | 2/5 agree with raw DM (n.s.) | confirmatory-secondary, secondary family (A6) |
-| 1w | ttm@1 | SOL | 110 | 1.104 | 0.09839 | 0.3936 | -0.002897 | 0.2242 | no | no | inconclusive | 2/5 agree with raw DM (n.s.) | confirmatory-secondary, secondary family (A6) |
-| 1w | ttm@1 | pooled | 110 | 1.128 | 0.02559 | 0.05118 | 0.02553 | 0.2412 | no | no | inconclusive | – | confirmatory-secondary, secondary family (A6) |
+| 1w | ttm@1 | BTC | 110 | 1.206 | 0.02662 | 0.1597 | 0.05055 | 0.3631 | no | no | inconclusive | 4/5 agree with raw DM (sig) | exploratory (S2 fitted on data overlapping PR, A8) |
+| 1w | ttm@1 | ETH | 110 | 1.08 | 0.2901 | 0.7936 | -0.05217 | 0.2269 | no | no | inconclusive | 2/5 agree with raw DM (n.s.) | exploratory (S2 fitted on data overlapping PR, A8) |
+| 1w | ttm@1 | SOL | 110 | 1.104 | 0.09839 | 0.3936 | -0.002897 | 0.2242 | no | no | inconclusive | 2/5 agree with raw DM (n.s.) | exploratory (S2 fitted on data overlapping PR, A8) |
+| 1w | ttm@1 | pooled | 110 | 1.128 | 0.02559 | 0.05118 | 0.02553 | 0.2412 | no | no | inconclusive | – | exploratory (S2 fitted on data overlapping PR, A8) |
 
 ### Robustness (per asset)
 
@@ -329,7 +347,6 @@ Mean QLIKE ratio on each model's own PR sample, then without its single most ext
 | horizon | asset | tsfm_sample | model | n | mcs_p | in_set |
 |---|---|---|---|---|---|---|
 | 1h | BTC | chronos-2@1 | chronos-2@1 | 1348 | 1 | yes |
-| 1h | BTC | chronos-2@1 | dvol@1 | 1348 | 0 | no |
 | 1h | BTC | chronos-2@1 | ewma@1 | 1348 | 0 | no |
 | 1h | BTC | chronos-2@1 | garch@1 | 1348 | 0 | no |
 | 1h | BTC | chronos-2@1 | gjr-garch@1 | 1348 | 0 | no |
@@ -339,7 +356,6 @@ Mean QLIKE ratio on each model's own PR sample, then without its single most ext
 | 1h | BTC | chronos-2@1 | log-har@1 | 1348 | 0 | no |
 | 1h | BTC | chronos-2@1 | rw@1 | 1348 | 0 | no |
 | 1h | ETH | chronos-2@1 | chronos-2@1 | 1348 | 1 | yes |
-| 1h | ETH | chronos-2@1 | dvol@1 | 1348 | 0 | no |
 | 1h | ETH | chronos-2@1 | ewma@1 | 1348 | 0.0025 | no |
 | 1h | ETH | chronos-2@1 | garch@1 | 1348 | 0.0025 | no |
 | 1h | ETH | chronos-2@1 | gjr-garch@1 | 1348 | 0.0025 | no |
@@ -357,7 +373,6 @@ Mean QLIKE ratio on each model's own PR sample, then without its single most ext
 | 1h | SOL | chronos-2@1 | log-har-s@1 | 1348 | 0.0005 | no |
 | 1h | SOL | chronos-2@1 | log-har@1 | 1348 | 0 | no |
 | 1h | SOL | chronos-2@1 | rw@1 | 1348 | 0 | no |
-| 1h | BTC | moirai-2@1 | dvol@1 | 1331 | 0 | no |
 | 1h | BTC | moirai-2@1 | ewma@1 | 1331 | 0 | no |
 | 1h | BTC | moirai-2@1 | garch@1 | 1331 | 0 | no |
 | 1h | BTC | moirai-2@1 | gjr-garch@1 | 1331 | 0 | no |
@@ -367,7 +382,6 @@ Mean QLIKE ratio on each model's own PR sample, then without its single most ext
 | 1h | BTC | moirai-2@1 | log-har@1 | 1331 | 0 | no |
 | 1h | BTC | moirai-2@1 | moirai-2@1 | 1331 | 1 | yes |
 | 1h | BTC | moirai-2@1 | rw@1 | 1331 | 0 | no |
-| 1h | ETH | moirai-2@1 | dvol@1 | 1331 | 0 | no |
 | 1h | ETH | moirai-2@1 | ewma@1 | 1331 | 0.0195 | no |
 | 1h | ETH | moirai-2@1 | garch@1 | 1331 | 0.0195 | no |
 | 1h | ETH | moirai-2@1 | gjr-garch@1 | 1331 | 0.0195 | no |
@@ -386,7 +400,6 @@ Mean QLIKE ratio on each model's own PR sample, then without its single most ext
 | 1h | SOL | moirai-2@1 | log-har@1 | 1331 | 0.001 | no |
 | 1h | SOL | moirai-2@1 | moirai-2@1 | 1331 | 1 | yes |
 | 1h | SOL | moirai-2@1 | rw@1 | 1331 | 0 | no |
-| 1h | BTC | timesfm-2.5@1 | dvol@1 | 1447 | 0.025 | no |
 | 1h | BTC | timesfm-2.5@1 | ewma@1 | 1447 | 0.028 | no |
 | 1h | BTC | timesfm-2.5@1 | garch@1 | 1447 | 0.028 | no |
 | 1h | BTC | timesfm-2.5@1 | gjr-garch@1 | 1447 | 0.025 | no |
@@ -396,7 +409,6 @@ Mean QLIKE ratio on each model's own PR sample, then without its single most ext
 | 1h | BTC | timesfm-2.5@1 | log-har@1 | 1447 | 0.614 | yes |
 | 1h | BTC | timesfm-2.5@1 | rw@1 | 1447 | 0.028 | no |
 | 1h | BTC | timesfm-2.5@1 | timesfm-2.5@1 | 1447 | 0.614 | yes |
-| 1h | ETH | timesfm-2.5@1 | dvol@1 | 1447 | 0.01 | no |
 | 1h | ETH | timesfm-2.5@1 | ewma@1 | 1447 | 0.079 | no |
 | 1h | ETH | timesfm-2.5@1 | garch@1 | 1447 | 0.432 | yes |
 | 1h | ETH | timesfm-2.5@1 | gjr-garch@1 | 1447 | 0.5145 | yes |
@@ -404,7 +416,7 @@ Mean QLIKE ratio on each model's own PR sample, then without its single most ext
 | 1h | ETH | timesfm-2.5@1 | harq@1 | 1447 | 0.5815 | yes |
 | 1h | ETH | timesfm-2.5@1 | log-har-s@1 | 1447 | 1 | yes |
 | 1h | ETH | timesfm-2.5@1 | log-har@1 | 1447 | 0.5815 | yes |
-| 1h | ETH | timesfm-2.5@1 | rw@1 | 1447 | 0.007 | no |
+| 1h | ETH | timesfm-2.5@1 | rw@1 | 1447 | 0.0035 | no |
 | 1h | ETH | timesfm-2.5@1 | timesfm-2.5@1 | 1447 | 0.5815 | yes |
 | 1h | SOL | timesfm-2.5@1 | ewma@1 | 1447 | 0.162 | yes |
 | 1h | SOL | timesfm-2.5@1 | garch@1 | 1447 | 0.367 | yes |
@@ -415,7 +427,6 @@ Mean QLIKE ratio on each model's own PR sample, then without its single most ext
 | 1h | SOL | timesfm-2.5@1 | log-har@1 | 1447 | 0.614 | yes |
 | 1h | SOL | timesfm-2.5@1 | rw@1 | 1447 | 0.0245 | no |
 | 1h | SOL | timesfm-2.5@1 | timesfm-2.5@1 | 1447 | 0.614 | yes |
-| 1h | BTC | tirex@1 | dvol@1 | 1886 | 0.009 | no |
 | 1h | BTC | tirex@1 | ewma@1 | 1886 | 0.0105 | no |
 | 1h | BTC | tirex@1 | garch@1 | 1886 | 0.0105 | no |
 | 1h | BTC | tirex@1 | gjr-garch@1 | 1886 | 0.0105 | no |
@@ -425,7 +436,6 @@ Mean QLIKE ratio on each model's own PR sample, then without its single most ext
 | 1h | BTC | tirex@1 | log-har@1 | 1886 | 0.6375 | yes |
 | 1h | BTC | tirex@1 | rw@1 | 1886 | 0.0105 | no |
 | 1h | BTC | tirex@1 | tirex@1 | 1886 | 0.6375 | yes |
-| 1h | ETH | tirex@1 | dvol@1 | 1886 | 0.007 | no |
 | 1h | ETH | tirex@1 | ewma@1 | 1886 | 0.0885 | no |
 | 1h | ETH | tirex@1 | garch@1 | 1886 | 0.1175 | yes |
 | 1h | ETH | tirex@1 | gjr-garch@1 | 1886 | 0.1865 | yes |
@@ -444,7 +454,6 @@ Mean QLIKE ratio on each model's own PR sample, then without its single most ext
 | 1h | SOL | tirex@1 | log-har@1 | 1886 | 0.462 | yes |
 | 1h | SOL | tirex@1 | rw@1 | 1886 | 0.001 | no |
 | 1h | SOL | tirex@1 | tirex@1 | 1886 | 0.671 | yes |
-| 1h | BTC | ttm@1 | dvol@1 | 2675 | 0 | no |
 | 1h | BTC | ttm@1 | ewma@1 | 2675 | 0 | no |
 | 1h | BTC | ttm@1 | garch@1 | 2675 | 0 | no |
 | 1h | BTC | ttm@1 | gjr-garch@1 | 2675 | 0 | no |
@@ -454,7 +463,6 @@ Mean QLIKE ratio on each model's own PR sample, then without its single most ext
 | 1h | BTC | ttm@1 | log-har@1 | 2675 | 0.114 | yes |
 | 1h | BTC | ttm@1 | rw@1 | 2675 | 0 | no |
 | 1h | BTC | ttm@1 | ttm@1 | 2675 | 0.618 | yes |
-| 1h | ETH | ttm@1 | dvol@1 | 2675 | 0.0005 | no |
 | 1h | ETH | ttm@1 | ewma@1 | 2675 | 0.06 | no |
 | 1h | ETH | ttm@1 | garch@1 | 2675 | 0.06 | no |
 | 1h | ETH | ttm@1 | gjr-garch@1 | 2675 | 0.06 | no |
@@ -593,24 +601,22 @@ Mean QLIKE ratio on each model's own PR sample, then without its single most ext
 | 1d | SOL | ttm@1 | log-har@1 | 781 | 1 | yes |
 | 1d | SOL | ttm@1 | rw@1 | 781 | 0 | no |
 | 1d | SOL | ttm@1 | ttm@1 | 781 | 0.107 | yes |
-| 1w | BTC | chronos-2@1 | chronos-2@1 | 55 | 0.5465 | yes |
-| 1w | BTC | chronos-2@1 | dvol@1 | 55 | 0.721 | yes |
-| 1w | BTC | chronos-2@1 | ewma@1 | 55 | 0.2325 | yes |
-| 1w | BTC | chronos-2@1 | garch@1 | 55 | 0.5465 | yes |
+| 1w | BTC | chronos-2@1 | chronos-2@1 | 55 | 0.3965 | yes |
+| 1w | BTC | chronos-2@1 | ewma@1 | 55 | 0.2255 | yes |
+| 1w | BTC | chronos-2@1 | garch@1 | 55 | 0.3965 | yes |
 | 1w | BTC | chronos-2@1 | gjr-garch@1 | 55 | 0.7555 | yes |
 | 1w | BTC | chronos-2@1 | har@1 | 55 | 0.7555 | yes |
 | 1w | BTC | chronos-2@1 | harq@1 | 55 | 1 | yes |
-| 1w | BTC | chronos-2@1 | log-har@1 | 55 | 0.7175 | yes |
-| 1w | BTC | chronos-2@1 | rw@1 | 55 | 0.354 | yes |
-| 1w | ETH | chronos-2@1 | chronos-2@1 | 55 | 0.761 | yes |
-| 1w | ETH | chronos-2@1 | dvol@1 | 55 | 0.9035 | yes |
-| 1w | ETH | chronos-2@1 | ewma@1 | 55 | 0.761 | yes |
-| 1w | ETH | chronos-2@1 | garch@1 | 55 | 0.761 | yes |
-| 1w | ETH | chronos-2@1 | gjr-garch@1 | 55 | 0.761 | yes |
-| 1w | ETH | chronos-2@1 | har@1 | 55 | 0.8235 | yes |
+| 1w | BTC | chronos-2@1 | log-har@1 | 55 | 0.5015 | yes |
+| 1w | BTC | chronos-2@1 | rw@1 | 55 | 0.297 | yes |
+| 1w | ETH | chronos-2@1 | chronos-2@1 | 55 | 0.709 | yes |
+| 1w | ETH | chronos-2@1 | ewma@1 | 55 | 0.709 | yes |
+| 1w | ETH | chronos-2@1 | garch@1 | 55 | 0.709 | yes |
+| 1w | ETH | chronos-2@1 | gjr-garch@1 | 55 | 0.709 | yes |
+| 1w | ETH | chronos-2@1 | har@1 | 55 | 0.709 | yes |
 | 1w | ETH | chronos-2@1 | harq@1 | 55 | 1 | yes |
-| 1w | ETH | chronos-2@1 | log-har@1 | 55 | 0.9035 | yes |
-| 1w | ETH | chronos-2@1 | rw@1 | 55 | 0.761 | yes |
+| 1w | ETH | chronos-2@1 | log-har@1 | 55 | 0.709 | yes |
+| 1w | ETH | chronos-2@1 | rw@1 | 55 | 0.709 | yes |
 | 1w | SOL | chronos-2@1 | chronos-2@1 | 55 | 0.6085 | yes |
 | 1w | SOL | chronos-2@1 | ewma@1 | 55 | 0.4795 | yes |
 | 1w | SOL | chronos-2@1 | garch@1 | 55 | 0.9435 | yes |
@@ -619,24 +625,22 @@ Mean QLIKE ratio on each model's own PR sample, then without its single most ext
 | 1w | SOL | chronos-2@1 | harq@1 | 55 | 1 | yes |
 | 1w | SOL | chronos-2@1 | log-har@1 | 55 | 0.9435 | yes |
 | 1w | SOL | chronos-2@1 | rw@1 | 55 | 0.4015 | yes |
-| 1w | BTC | moirai-2@1 | dvol@1 | 54 | 0.7325 | yes |
-| 1w | BTC | moirai-2@1 | ewma@1 | 54 | 0.246 | yes |
-| 1w | BTC | moirai-2@1 | garch@1 | 54 | 0.4735 | yes |
+| 1w | BTC | moirai-2@1 | ewma@1 | 54 | 0.229 | yes |
+| 1w | BTC | moirai-2@1 | garch@1 | 54 | 0.3425 | yes |
 | 1w | BTC | moirai-2@1 | gjr-garch@1 | 54 | 0.7425 | yes |
-| 1w | BTC | moirai-2@1 | har@1 | 54 | 0.7325 | yes |
+| 1w | BTC | moirai-2@1 | har@1 | 54 | 0.677 | yes |
 | 1w | BTC | moirai-2@1 | harq@1 | 54 | 1 | yes |
-| 1w | BTC | moirai-2@1 | log-har@1 | 54 | 0.7325 | yes |
-| 1w | BTC | moirai-2@1 | moirai-2@1 | 54 | 0.422 | yes |
-| 1w | BTC | moirai-2@1 | rw@1 | 54 | 0.4025 | yes |
-| 1w | ETH | moirai-2@1 | dvol@1 | 54 | 0.9135 | yes |
-| 1w | ETH | moirai-2@1 | ewma@1 | 54 | 0.734 | yes |
-| 1w | ETH | moirai-2@1 | garch@1 | 54 | 0.734 | yes |
-| 1w | ETH | moirai-2@1 | gjr-garch@1 | 54 | 0.734 | yes |
-| 1w | ETH | moirai-2@1 | har@1 | 54 | 0.9135 | yes |
+| 1w | BTC | moirai-2@1 | log-har@1 | 54 | 0.5425 | yes |
+| 1w | BTC | moirai-2@1 | moirai-2@1 | 54 | 0.3425 | yes |
+| 1w | BTC | moirai-2@1 | rw@1 | 54 | 0.3425 | yes |
+| 1w | ETH | moirai-2@1 | ewma@1 | 54 | 0.692 | yes |
+| 1w | ETH | moirai-2@1 | garch@1 | 54 | 0.692 | yes |
+| 1w | ETH | moirai-2@1 | gjr-garch@1 | 54 | 0.692 | yes |
+| 1w | ETH | moirai-2@1 | har@1 | 54 | 0.693 | yes |
 | 1w | ETH | moirai-2@1 | harq@1 | 54 | 1 | yes |
-| 1w | ETH | moirai-2@1 | log-har@1 | 54 | 0.9135 | yes |
-| 1w | ETH | moirai-2@1 | moirai-2@1 | 54 | 0.9135 | yes |
-| 1w | ETH | moirai-2@1 | rw@1 | 54 | 0.734 | yes |
+| 1w | ETH | moirai-2@1 | log-har@1 | 54 | 0.693 | yes |
+| 1w | ETH | moirai-2@1 | moirai-2@1 | 54 | 0.693 | yes |
+| 1w | ETH | moirai-2@1 | rw@1 | 54 | 0.692 | yes |
 | 1w | SOL | moirai-2@1 | ewma@1 | 54 | 0.485 | yes |
 | 1w | SOL | moirai-2@1 | garch@1 | 54 | 0.9585 | yes |
 | 1w | SOL | moirai-2@1 | gjr-garch@1 | 54 | 1 | yes |
@@ -645,24 +649,22 @@ Mean QLIKE ratio on each model's own PR sample, then without its single most ext
 | 1w | SOL | moirai-2@1 | log-har@1 | 54 | 0.9585 | yes |
 | 1w | SOL | moirai-2@1 | moirai-2@1 | 54 | 0.5075 | yes |
 | 1w | SOL | moirai-2@1 | rw@1 | 54 | 0.4525 | yes |
-| 1w | BTC | timesfm-2.5@1 | dvol@1 | 59 | 0.583 | yes |
-| 1w | BTC | timesfm-2.5@1 | ewma@1 | 59 | 0.176 | yes |
-| 1w | BTC | timesfm-2.5@1 | garch@1 | 59 | 0.5715 | yes |
+| 1w | BTC | timesfm-2.5@1 | ewma@1 | 59 | 0.1685 | yes |
+| 1w | BTC | timesfm-2.5@1 | garch@1 | 59 | 0.468 | yes |
 | 1w | BTC | timesfm-2.5@1 | gjr-garch@1 | 59 | 0.705 | yes |
 | 1w | BTC | timesfm-2.5@1 | har@1 | 59 | 0.705 | yes |
 | 1w | BTC | timesfm-2.5@1 | harq@1 | 59 | 1 | yes |
-| 1w | BTC | timesfm-2.5@1 | log-har@1 | 59 | 0.5715 | yes |
-| 1w | BTC | timesfm-2.5@1 | rw@1 | 59 | 0.176 | yes |
-| 1w | BTC | timesfm-2.5@1 | timesfm-2.5@1 | 59 | 0.176 | yes |
-| 1w | ETH | timesfm-2.5@1 | dvol@1 | 59 | 0.9175 | yes |
-| 1w | ETH | timesfm-2.5@1 | ewma@1 | 59 | 0.5925 | yes |
-| 1w | ETH | timesfm-2.5@1 | garch@1 | 59 | 0.5925 | yes |
-| 1w | ETH | timesfm-2.5@1 | gjr-garch@1 | 59 | 0.5925 | yes |
-| 1w | ETH | timesfm-2.5@1 | har@1 | 59 | 0.9175 | yes |
+| 1w | BTC | timesfm-2.5@1 | log-har@1 | 59 | 0.468 | yes |
+| 1w | BTC | timesfm-2.5@1 | rw@1 | 59 | 0.1685 | yes |
+| 1w | BTC | timesfm-2.5@1 | timesfm-2.5@1 | 59 | 0.1685 | yes |
+| 1w | ETH | timesfm-2.5@1 | ewma@1 | 59 | 0.517 | yes |
+| 1w | ETH | timesfm-2.5@1 | garch@1 | 59 | 0.517 | yes |
+| 1w | ETH | timesfm-2.5@1 | gjr-garch@1 | 59 | 0.517 | yes |
+| 1w | ETH | timesfm-2.5@1 | har@1 | 59 | 0.826 | yes |
 | 1w | ETH | timesfm-2.5@1 | harq@1 | 59 | 1 | yes |
-| 1w | ETH | timesfm-2.5@1 | log-har@1 | 59 | 0.9175 | yes |
-| 1w | ETH | timesfm-2.5@1 | rw@1 | 59 | 0.4635 | yes |
-| 1w | ETH | timesfm-2.5@1 | timesfm-2.5@1 | 59 | 0.9175 | yes |
+| 1w | ETH | timesfm-2.5@1 | log-har@1 | 59 | 0.826 | yes |
+| 1w | ETH | timesfm-2.5@1 | rw@1 | 59 | 0.423 | yes |
+| 1w | ETH | timesfm-2.5@1 | timesfm-2.5@1 | 59 | 0.826 | yes |
 | 1w | SOL | timesfm-2.5@1 | ewma@1 | 59 | 0.289 | yes |
 | 1w | SOL | timesfm-2.5@1 | garch@1 | 59 | 0.896 | yes |
 | 1w | SOL | timesfm-2.5@1 | gjr-garch@1 | 59 | 0.896 | yes |
@@ -671,24 +673,22 @@ Mean QLIKE ratio on each model's own PR sample, then without its single most ext
 | 1w | SOL | timesfm-2.5@1 | log-har@1 | 59 | 0.896 | yes |
 | 1w | SOL | timesfm-2.5@1 | rw@1 | 59 | 0.2755 | yes |
 | 1w | SOL | timesfm-2.5@1 | timesfm-2.5@1 | 59 | 0.7585 | yes |
-| 1w | BTC | tirex@1 | dvol@1 | 78 | 0.9525 | yes |
-| 1w | BTC | tirex@1 | ewma@1 | 78 | 0.554 | yes |
-| 1w | BTC | tirex@1 | garch@1 | 78 | 0.554 | yes |
-| 1w | BTC | tirex@1 | gjr-garch@1 | 78 | 0.78 | yes |
-| 1w | BTC | tirex@1 | har@1 | 78 | 0.9525 | yes |
+| 1w | BTC | tirex@1 | ewma@1 | 78 | 0.5065 | yes |
+| 1w | BTC | tirex@1 | garch@1 | 78 | 0.5065 | yes |
+| 1w | BTC | tirex@1 | gjr-garch@1 | 78 | 0.69 | yes |
+| 1w | BTC | tirex@1 | har@1 | 78 | 0.781 | yes |
 | 1w | BTC | tirex@1 | harq@1 | 78 | 1 | yes |
-| 1w | BTC | tirex@1 | log-har@1 | 78 | 0.9525 | yes |
-| 1w | BTC | tirex@1 | rw@1 | 78 | 0.554 | yes |
-| 1w | BTC | tirex@1 | tirex@1 | 78 | 0.78 | yes |
-| 1w | ETH | tirex@1 | dvol@1 | 78 | 0.9415 | yes |
-| 1w | ETH | tirex@1 | ewma@1 | 78 | 0.6005 | yes |
-| 1w | ETH | tirex@1 | garch@1 | 78 | 0.6005 | yes |
-| 1w | ETH | tirex@1 | gjr-garch@1 | 78 | 0.6005 | yes |
-| 1w | ETH | tirex@1 | har@1 | 78 | 0.7935 | yes |
+| 1w | BTC | tirex@1 | log-har@1 | 78 | 0.781 | yes |
+| 1w | BTC | tirex@1 | rw@1 | 78 | 0.5065 | yes |
+| 1w | BTC | tirex@1 | tirex@1 | 78 | 0.69 | yes |
+| 1w | ETH | tirex@1 | ewma@1 | 78 | 0.578 | yes |
+| 1w | ETH | tirex@1 | garch@1 | 78 | 0.578 | yes |
+| 1w | ETH | tirex@1 | gjr-garch@1 | 78 | 0.578 | yes |
+| 1w | ETH | tirex@1 | har@1 | 78 | 0.5795 | yes |
 | 1w | ETH | tirex@1 | harq@1 | 78 | 1 | yes |
-| 1w | ETH | tirex@1 | log-har@1 | 78 | 0.9415 | yes |
-| 1w | ETH | tirex@1 | rw@1 | 78 | 0.499 | yes |
-| 1w | ETH | tirex@1 | tirex@1 | 78 | 0.6005 | yes |
+| 1w | ETH | tirex@1 | log-har@1 | 78 | 0.603 | yes |
+| 1w | ETH | tirex@1 | rw@1 | 78 | 0.4555 | yes |
+| 1w | ETH | tirex@1 | tirex@1 | 78 | 0.578 | yes |
 | 1w | SOL | tirex@1 | ewma@1 | 78 | 0.3875 | yes |
 | 1w | SOL | tirex@1 | garch@1 | 78 | 0.9855 | yes |
 | 1w | SOL | tirex@1 | gjr-garch@1 | 78 | 1 | yes |
@@ -697,24 +697,22 @@ Mean QLIKE ratio on each model's own PR sample, then without its single most ext
 | 1w | SOL | tirex@1 | log-har@1 | 78 | 0.9855 | yes |
 | 1w | SOL | tirex@1 | rw@1 | 78 | 0.2995 | yes |
 | 1w | SOL | tirex@1 | tirex@1 | 78 | 0.494 | yes |
-| 1w | BTC | ttm@1 | dvol@1 | 110 | 0.982 | yes |
-| 1w | BTC | ttm@1 | ewma@1 | 110 | 0.234 | yes |
-| 1w | BTC | ttm@1 | garch@1 | 110 | 0.896 | yes |
-| 1w | BTC | ttm@1 | gjr-garch@1 | 110 | 0.982 | yes |
-| 1w | BTC | ttm@1 | har@1 | 110 | 0.982 | yes |
+| 1w | BTC | ttm@1 | ewma@1 | 110 | 0.1995 | yes |
+| 1w | BTC | ttm@1 | garch@1 | 110 | 0.819 | yes |
+| 1w | BTC | ttm@1 | gjr-garch@1 | 110 | 0.9385 | yes |
+| 1w | BTC | ttm@1 | har@1 | 110 | 0.9385 | yes |
 | 1w | BTC | ttm@1 | harq@1 | 110 | 1 | yes |
-| 1w | BTC | ttm@1 | log-har@1 | 110 | 0.982 | yes |
-| 1w | BTC | ttm@1 | rw@1 | 110 | 0.234 | yes |
-| 1w | BTC | ttm@1 | ttm@1 | 110 | 0.234 | yes |
-| 1w | ETH | ttm@1 | dvol@1 | 110 | 0.912 | yes |
-| 1w | ETH | ttm@1 | ewma@1 | 110 | 0.4625 | yes |
-| 1w | ETH | ttm@1 | garch@1 | 110 | 0.4625 | yes |
-| 1w | ETH | ttm@1 | gjr-garch@1 | 110 | 0.6725 | yes |
-| 1w | ETH | ttm@1 | har@1 | 110 | 0.8705 | yes |
+| 1w | BTC | ttm@1 | log-har@1 | 110 | 0.9385 | yes |
+| 1w | BTC | ttm@1 | rw@1 | 110 | 0.1995 | yes |
+| 1w | BTC | ttm@1 | ttm@1 | 110 | 0.1995 | yes |
+| 1w | ETH | ttm@1 | ewma@1 | 110 | 0.4975 | yes |
+| 1w | ETH | ttm@1 | garch@1 | 110 | 0.4975 | yes |
+| 1w | ETH | ttm@1 | gjr-garch@1 | 110 | 0.619 | yes |
+| 1w | ETH | ttm@1 | har@1 | 110 | 0.722 | yes |
 | 1w | ETH | ttm@1 | harq@1 | 110 | 1 | yes |
-| 1w | ETH | ttm@1 | log-har@1 | 110 | 0.912 | yes |
-| 1w | ETH | ttm@1 | rw@1 | 110 | 0.268 | yes |
-| 1w | ETH | ttm@1 | ttm@1 | 110 | 0.8705 | yes |
+| 1w | ETH | ttm@1 | log-har@1 | 110 | 0.733 | yes |
+| 1w | ETH | ttm@1 | rw@1 | 110 | 0.2275 | yes |
+| 1w | ETH | ttm@1 | ttm@1 | 110 | 0.722 | yes |
 | 1w | SOL | ttm@1 | ewma@1 | 110 | 0.2665 | yes |
 | 1w | SOL | ttm@1 | garch@1 | 110 | 0.9625 | yes |
 | 1w | SOL | ttm@1 | gjr-garch@1 | 110 | 0.9625 | yes |
@@ -858,38 +856,38 @@ _no data_
 | model | asset | violations | n | viol_rate | kupiec_p | p_ind | p_cc | vt_vol | share_gt3 |
 |---|---|---|---|---|---|---|---|---|---|
 | chronos-2@1 | BTC | 6 | 394 | 0.01523 | 0.3328 | 0.6662 | 0.5701 | 0.995 | 0.01269 |
-| ewma@1 | BTC | 18 | 781 | 0.02305 | 0.001732 | 0.4282 | 0.005404 | 1.054 | 0.01793 |
-| garch@1 | BTC | 9 | 781 | 0.01152 | 0.6761 | 0.6467 | 0.825 | 0.9403 | 0.007682 |
-| gjr-garch@1 | BTC | 9 | 781 | 0.01152 | 0.6761 | 0.6467 | 0.825 | 0.9349 | 0.007682 |
-| har@1 | BTC | 9 | 781 | 0.01152 | 0.6761 | 0.6467 | 0.825 | 0.9316 | 0.01024 |
-| harq@1 | BTC | 8 | 781 | 0.01024 | 0.9457 | 0.6839 | 0.9183 | 0.9338 | 0.01024 |
-| log-har@1 | BTC | 11 | 781 | 0.01408 | 0.2798 | 0.5748 | 0.4765 | 0.973 | 0.0128 |
+| ewma@1 | BTC | 11 | 394 | 0.02792 | 0.003368 | 0.3021 | 0.007983 | 1.059 | 0.01523 |
+| garch@1 | BTC | 6 | 394 | 0.01523 | 0.3328 | 0.6662 | 0.5701 | 0.9597 | 0.007614 |
+| gjr-garch@1 | BTC | 5 | 394 | 0.01269 | 0.6064 | 0.7196 | 0.8211 | 0.9407 | 0.005076 |
+| har@1 | BTC | 5 | 394 | 0.01269 | 0.6064 | 0.7196 | 0.8211 | 0.9381 | 0.01015 |
+| harq@1 | BTC | 4 | 394 | 0.01015 | 0.9758 | 0.7743 | 0.9593 | 0.9365 | 0.01015 |
+| log-har@1 | BTC | 7 | 394 | 0.01777 | 0.1626 | 0.6143 | 0.3322 | 0.9758 | 0.01015 |
 | moirai-2@1 | BTC | 7 | 389 | 0.01799 | 0.1542 | 0.612 | 0.3186 | 1.048 | 0.02057 |
-| rw@1 | BTC | 26 | 781 | 0.03329 | 2.514e-07 | 0.8848 | 1.664e-06 | 1.217 | 0.03585 |
+| rw@1 | BTC | 16 | 394 | 0.04061 | 4.355e-06 | 0.6745 | 2.396e-05 | 1.199 | 0.03299 |
 | timesfm-2.5@1 | BTC | 10 | 423 | 0.02364 | 0.01651 | 0.4859 | 0.04431 | 1.062 | 0.01418 |
 | tirex@1 | BTC | 9 | 551 | 0.01633 | 0.171 | 0.5842 | 0.3373 | 1.012 | 0.01452 |
 | ttm@1 | BTC | 9 | 781 | 0.01152 | 0.6761 | 0.6467 | 0.825 | 0.9294 | 0.0128 |
 | chronos-2@1 | ETH | 11 | 394 | 0.02792 | 0.003368 | 0.426 | 0.009903 | 1.11 | 0.01269 |
-| ewma@1 | ETH | 19 | 781 | 0.02433 | 0.0006717 | 0.4802 | 0.0024 | 1.185 | 0.02305 |
-| garch@1 | ETH | 13 | 781 | 0.01665 | 0.08841 | 0.5068 | 0.1879 | 1.012 | 0.01793 |
-| gjr-garch@1 | ETH | 15 | 781 | 0.01921 | 0.02174 | 0.4431 | 0.05354 | 1.033 | 0.01793 |
-| har@1 | ETH | 18 | 781 | 0.02305 | 0.001732 | 0.4282 | 0.005404 | 1.028 | 0.0128 |
-| harq@1 | ETH | 16 | 781 | 0.02049 | 0.009877 | 0.413 | 0.02564 | 1.04 | 0.01152 |
-| log-har@1 | ETH | 22 | 781 | 0.02817 | 2.95e-05 | 0.6474 | 0.0001463 | 1.091 | 0.0128 |
+| ewma@1 | ETH | 10 | 394 | 0.02538 | 0.01018 | 0.2427 | 0.01862 | 1.194 | 0.01777 |
+| garch@1 | ETH | 6 | 394 | 0.01523 | 0.3328 | 0.6662 | 0.5701 | 0.8777 | 0.007614 |
+| gjr-garch@1 | ETH | 7 | 394 | 0.01777 | 0.1626 | 0.6143 | 0.3322 | 0.873 | 0.007614 |
+| har@1 | ETH | 9 | 394 | 0.02284 | 0.02822 | 0.1896 | 0.0381 | 0.9395 | 0.005076 |
+| harq@1 | ETH | 7 | 394 | 0.01777 | 0.1626 | 0.6143 | 0.3322 | 0.9581 | 0.002538 |
+| log-har@1 | ETH | 12 | 394 | 0.03046 | 0.001028 | 0.3675 | 0.003044 | 1.055 | 0.005076 |
 | moirai-2@1 | ETH | 9 | 389 | 0.02314 | 0.02614 | 0.5132 | 0.06808 | 1.146 | 0.02057 |
-| rw@1 | ETH | 22 | 781 | 0.02817 | 2.95e-05 | 0.2584 | 8.579e-05 | 1.311 | 0.03713 |
+| rw@1 | ETH | 12 | 394 | 0.03046 | 0.001028 | 0.3846 | 0.00313 | 1.317 | 0.03046 |
 | timesfm-2.5@1 | ETH | 15 | 423 | 0.03546 | 4.344e-05 | 0.5512 | 0.0001965 | 1.147 | 0.01418 |
 | tirex@1 | ETH | 17 | 551 | 0.03085 | 7.951e-05 | 0.2977 | 0.0002418 | 1.109 | 0.01089 |
 | ttm@1 | ETH | 17 | 781 | 0.02177 | 0.004247 | 0.3841 | 0.01149 | 1.018 | 0.01024 |
 | chronos-2@1 | SOL | 8 | 394 | 0.0203 | 0.07122 | 0.5642 | 0.1664 | 0.9805 | 0.01523 |
-| ewma@1 | SOL | 16 | 781 | 0.02049 | 0.009877 | 0.413 | 0.02564 | 1.057 | 0.01408 |
-| garch@1 | SOL | 10 | 781 | 0.0128 | 0.4503 | 0.6103 | 0.6605 | 0.928 | 0.0128 |
-| gjr-garch@1 | SOL | 10 | 781 | 0.0128 | 0.4503 | 0.6103 | 0.6605 | 0.93 | 0.01152 |
-| har@1 | SOL | 8 | 781 | 0.01024 | 0.9457 | 0.6839 | 0.9183 | 0.8965 | 0.008963 |
-| harq@1 | SOL | 10 | 781 | 0.0128 | 0.4503 | 0.6103 | 0.6605 | 0.9217 | 0.01024 |
-| log-har@1 | SOL | 14 | 781 | 0.01793 | 0.04518 | 0.4744 | 0.1042 | 0.9852 | 0.0128 |
+| ewma@1 | SOL | 9 | 394 | 0.02284 | 0.02822 | 0.516 | 0.07293 | 1.029 | 0.01015 |
+| garch@1 | SOL | 5 | 394 | 0.01269 | 0.6064 | 0.7196 | 0.8211 | 0.8514 | 0.01269 |
+| gjr-garch@1 | SOL | 5 | 394 | 0.01269 | 0.6064 | 0.7196 | 0.8211 | 0.8534 | 0.01015 |
+| har@1 | SOL | 4 | 394 | 0.01015 | 0.9758 | 0.7743 | 0.9593 | 0.8407 | 0.007614 |
+| harq@1 | SOL | 5 | 394 | 0.01269 | 0.6064 | 0.7196 | 0.8211 | 0.8623 | 0.007614 |
+| log-har@1 | SOL | 7 | 394 | 0.01777 | 0.1626 | 0.6143 | 0.3322 | 0.9396 | 0.01015 |
 | moirai-2@1 | SOL | 8 | 389 | 0.02057 | 0.06678 | 0.5616 | 0.1574 | 1.029 | 0.01542 |
-| rw@1 | SOL | 21 | 781 | 0.02689 | 8.749e-05 | 0.281 | 0.0002546 | 1.186 | 0.01921 |
+| rw@1 | SOL | 13 | 394 | 0.03299 | 0.0002906 | 0.3456 | 0.0009029 | 1.148 | 0.01523 |
 | timesfm-2.5@1 | SOL | 8 | 423 | 0.01891 | 0.101 | 0.5782 | 0.2232 | 1.019 | 0.01891 |
 | tirex@1 | SOL | 11 | 551 | 0.01996 | 0.03846 | 0.5028 | 0.09377 | 1.014 | 0.01452 |
 | ttm@1 | SOL | 10 | 781 | 0.0128 | 0.4503 | 0.6103 | 0.6605 | 0.8995 | 0.01024 |
@@ -899,38 +897,38 @@ _no data_
 | model | asset | violations | n | viol_rate | kupiec_p | p_ind | p_cc | vt_vol | share_gt3 |
 |---|---|---|---|---|---|---|---|---|---|
 | chronos-2@1 | BTC | 5 | 394 | 0.01269 | 0.6064 | 0.7196 | 0.8211 | 0.995 | 0.01269 |
-| ewma@1 | BTC | 10 | 781 | 0.0128 | 0.4503 | 0.6103 | 0.6605 | 1.054 | 0.01793 |
-| garch@1 | BTC | 5 | 781 | 0.006402 | 0.2793 | 0.7995 | 0.5393 | 0.9403 | 0.007682 |
-| gjr-garch@1 | BTC | 5 | 781 | 0.006402 | 0.2793 | 0.7995 | 0.5393 | 0.9349 | 0.007682 |
-| har@1 | BTC | 4 | 781 | 0.005122 | 0.1306 | 0.8391 | 0.3124 | 0.9316 | 0.01024 |
-| harq@1 | BTC | 5 | 781 | 0.006402 | 0.2793 | 0.7995 | 0.5393 | 0.9338 | 0.01024 |
-| log-har@1 | BTC | 5 | 781 | 0.006402 | 0.2793 | 0.7995 | 0.5393 | 0.973 | 0.0128 |
+| ewma@1 | BTC | 5 | 394 | 0.01269 | 0.6064 | 0.7196 | 0.8211 | 1.059 | 0.01523 |
+| garch@1 | BTC | 3 | 394 | 0.007614 | 0.6193 | 0.8299 | 0.8637 | 0.9597 | 0.007614 |
+| gjr-garch@1 | BTC | 3 | 394 | 0.007614 | 0.6193 | 0.8299 | 0.8637 | 0.9407 | 0.005076 |
+| har@1 | BTC | 2 | 394 | 0.005076 | 0.2779 | 0.8863 | 0.5494 | 0.9381 | 0.01015 |
+| harq@1 | BTC | 2 | 394 | 0.005076 | 0.2779 | 0.8863 | 0.5494 | 0.9365 | 0.01015 |
+| log-har@1 | BTC | 2 | 394 | 0.005076 | 0.2779 | 0.8863 | 0.5494 | 0.9758 | 0.01015 |
 | moirai-2@1 | BTC | 6 | 389 | 0.01542 | 0.3193 | 0.6642 | 0.5543 | 1.048 | 0.02057 |
-| rw@1 | BTC | 18 | 781 | 0.02305 | 0.001732 | 0.4282 | 0.005404 | 1.217 | 0.03585 |
+| rw@1 | BTC | 12 | 394 | 0.03046 | 0.001028 | 0.3675 | 0.003044 | 1.199 | 0.03299 |
 | timesfm-2.5@1 | BTC | 7 | 423 | 0.01655 | 0.2161 | 0.627 | 0.4135 | 1.062 | 0.01418 |
 | tirex@1 | BTC | 8 | 551 | 0.01452 | 0.3179 | 0.627 | 0.5397 | 1.012 | 0.01452 |
 | ttm@1 | BTC | 5 | 781 | 0.006402 | 0.2793 | 0.7995 | 0.5393 | 0.9294 | 0.0128 |
 | chronos-2@1 | ETH | 6 | 394 | 0.01523 | 0.3328 | 0.6662 | 0.5701 | 1.11 | 0.01269 |
-| ewma@1 | ETH | 15 | 781 | 0.01921 | 0.02174 | 0.2869 | 0.04075 | 1.185 | 0.02305 |
-| garch@1 | ETH | 9 | 781 | 0.01152 | 0.6761 | 0.6467 | 0.825 | 1.012 | 0.01793 |
-| gjr-garch@1 | ETH | 9 | 781 | 0.01152 | 0.6761 | 0.6467 | 0.825 | 1.033 | 0.01793 |
-| har@1 | ETH | 8 | 781 | 0.01024 | 0.9457 | 0.6839 | 0.9183 | 1.028 | 0.0128 |
-| harq@1 | ETH | 10 | 781 | 0.0128 | 0.4503 | 0.6103 | 0.6605 | 1.04 | 0.01152 |
-| log-har@1 | ETH | 13 | 781 | 0.01665 | 0.08841 | 0.5068 | 0.1879 | 1.091 | 0.0128 |
+| ewma@1 | ETH | 7 | 394 | 0.01777 | 0.1626 | 0.1037 | 0.1003 | 1.194 | 0.01777 |
+| garch@1 | ETH | 3 | 394 | 0.007614 | 0.6193 | 0.8299 | 0.8637 | 0.8777 | 0.007614 |
+| gjr-garch@1 | ETH | 2 | 394 | 0.005076 | 0.2779 | 0.8863 | 0.5494 | 0.873 | 0.007614 |
+| har@1 | ETH | 3 | 394 | 0.007614 | 0.6193 | 0.8299 | 0.8637 | 0.9395 | 0.005076 |
+| harq@1 | ETH | 3 | 394 | 0.007614 | 0.6193 | 0.8299 | 0.8637 | 0.9581 | 0.002538 |
+| log-har@1 | ETH | 6 | 394 | 0.01523 | 0.3328 | 0.6662 | 0.5701 | 1.055 | 0.005076 |
 | moirai-2@1 | ETH | 6 | 389 | 0.01542 | 0.3193 | 0.6642 | 0.5543 | 1.146 | 0.02057 |
-| rw@1 | ETH | 20 | 781 | 0.02561 | 0.0002481 | 0.3049 | 0.0007177 | 1.311 | 0.03713 |
+| rw@1 | ETH | 10 | 394 | 0.02538 | 0.01018 | 0.4699 | 0.02837 | 1.317 | 0.03046 |
 | timesfm-2.5@1 | ETH | 9 | 423 | 0.02128 | 0.04276 | 0.5311 | 0.1055 | 1.147 | 0.01418 |
 | tirex@1 | ETH | 11 | 551 | 0.01996 | 0.03846 | 0.5028 | 0.09377 | 1.109 | 0.01089 |
 | ttm@1 | ETH | 11 | 781 | 0.01408 | 0.2798 | 0.5748 | 0.4765 | 1.018 | 0.01024 |
 | chronos-2@1 | SOL | 5 | 394 | 0.01269 | 0.6064 | 0.7196 | 0.8211 | 0.9805 | 0.01523 |
-| ewma@1 | SOL | 11 | 781 | 0.01408 | 0.2798 | 0.5748 | 0.4765 | 1.057 | 0.01408 |
-| garch@1 | SOL | 7 | 781 | 0.008963 | 0.7668 | 0.7218 | 0.8982 | 0.928 | 0.0128 |
-| gjr-garch@1 | SOL | 7 | 781 | 0.008963 | 0.7668 | 0.7218 | 0.8982 | 0.93 | 0.01152 |
-| har@1 | SOL | 7 | 781 | 0.008963 | 0.7668 | 0.7218 | 0.8982 | 0.8965 | 0.008963 |
-| harq@1 | SOL | 6 | 781 | 0.007682 | 0.4974 | 0.7604 | 0.7582 | 0.9217 | 0.01024 |
-| log-har@1 | SOL | 8 | 781 | 0.01024 | 0.9457 | 0.6839 | 0.9183 | 0.9852 | 0.0128 |
+| ewma@1 | SOL | 6 | 394 | 0.01523 | 0.3328 | 0.6662 | 0.5701 | 1.029 | 0.01015 |
+| garch@1 | SOL | 4 | 394 | 0.01015 | 0.9758 | 0.7743 | 0.9593 | 0.8514 | 0.01269 |
+| gjr-garch@1 | SOL | 4 | 394 | 0.01015 | 0.9758 | 0.7743 | 0.9593 | 0.8534 | 0.01015 |
+| har@1 | SOL | 4 | 394 | 0.01015 | 0.9758 | 0.7743 | 0.9593 | 0.8407 | 0.007614 |
+| harq@1 | SOL | 3 | 394 | 0.007614 | 0.6193 | 0.8299 | 0.8637 | 0.8623 | 0.007614 |
+| log-har@1 | SOL | 5 | 394 | 0.01269 | 0.6064 | 0.7196 | 0.8211 | 0.9396 | 0.01015 |
 | moirai-2@1 | SOL | 4 | 389 | 0.01028 | 0.9555 | 0.7728 | 0.9577 | 1.029 | 0.01542 |
-| rw@1 | SOL | 13 | 781 | 0.01665 | 0.08841 | 0.5068 | 0.1879 | 1.186 | 0.01921 |
+| rw@1 | SOL | 7 | 394 | 0.01777 | 0.1626 | 0.6143 | 0.3322 | 1.148 | 0.01523 |
 | timesfm-2.5@1 | SOL | 7 | 423 | 0.01655 | 0.2161 | 0.627 | 0.4135 | 1.019 | 0.01891 |
 | tirex@1 | SOL | 6 | 551 | 0.01089 | 0.8361 | 0.716 | 0.9162 | 1.014 | 0.01452 |
 | ttm@1 | SOL | 7 | 781 | 0.008963 | 0.7668 | 0.7218 | 0.8982 | 0.8995 | 0.01024 |
@@ -940,38 +938,38 @@ _no data_
 | model | asset | violations | n | viol_rate | kupiec_p | p_ind | p_cc | vt_vol | share_gt3 |
 |---|---|---|---|---|---|---|---|---|---|
 | chronos-2@1 | BTC | 18 | 394 | 0.04569 | 0.6902 | 0.8441 | 0.906 | 0.995 | 0.01269 |
-| ewma@1 | BTC | 43 | 781 | 0.05506 | 0.5231 | 0.6764 | 0.7475 | 1.054 | 0.01793 |
-| garch@1 | BTC | 32 | 781 | 0.04097 | 0.2328 | 0.1825 | 0.2018 | 0.9403 | 0.007682 |
-| gjr-garch@1 | BTC | 30 | 781 | 0.03841 | 0.122 | 0.4547 | 0.2288 | 0.9349 | 0.007682 |
-| har@1 | BTC | 30 | 781 | 0.03841 | 0.122 | 0.1305 | 0.09641 | 0.9316 | 0.01024 |
-| harq@1 | BTC | 29 | 781 | 0.03713 | 0.08441 | 0.1088 | 0.06235 | 0.9338 | 0.01024 |
-| log-har@1 | BTC | 34 | 781 | 0.04353 | 0.397 | 0.06859 | 0.1331 | 0.973 | 0.0128 |
+| ewma@1 | BTC | 27 | 394 | 0.06853 | 0.1092 | 0.4014 | 0.195 | 1.059 | 0.01523 |
+| garch@1 | BTC | 19 | 394 | 0.04822 | 0.8707 | 0.06328 | 0.1759 | 0.9597 | 0.007614 |
+| gjr-garch@1 | BTC | 18 | 394 | 0.04569 | 0.6902 | 0.2431 | 0.4674 | 0.9407 | 0.005076 |
+| har@1 | BTC | 18 | 394 | 0.04569 | 0.6902 | 0.04582 | 0.1257 | 0.9381 | 0.01015 |
+| harq@1 | BTC | 18 | 394 | 0.04569 | 0.6902 | 0.04582 | 0.1257 | 0.9365 | 0.01015 |
+| log-har@1 | BTC | 21 | 394 | 0.0533 | 0.7661 | 0.02117 | 0.06716 | 0.9758 | 0.01015 |
 | moirai-2@1 | BTC | 23 | 389 | 0.05913 | 0.4216 | 0.1687 | 0.2808 | 1.048 | 0.02057 |
-| rw@1 | BTC | 55 | 781 | 0.07042 | 0.01337 | 0.9472 | 0.0468 | 1.217 | 0.03585 |
+| rw@1 | BTC | 34 | 394 | 0.08629 | 0.002607 | 0.5177 | 0.008729 | 1.199 | 0.03299 |
 | timesfm-2.5@1 | BTC | 23 | 423 | 0.05437 | 0.6838 | 0.1533 | 0.332 | 1.062 | 0.01418 |
 | tirex@1 | BTC | 29 | 551 | 0.05263 | 0.7786 | 0.07266 | 0.192 | 1.012 | 0.01452 |
 | ttm@1 | BTC | 31 | 781 | 0.03969 | 0.171 | 0.155 | 0.1425 | 0.9294 | 0.0128 |
 | chronos-2@1 | ETH | 18 | 394 | 0.04569 | 0.6902 | 0.2431 | 0.4674 | 1.11 | 0.01269 |
-| ewma@1 | ETH | 44 | 781 | 0.05634 | 0.4253 | 0.3435 | 0.4646 | 1.185 | 0.02305 |
-| garch@1 | ETH | 34 | 781 | 0.04353 | 0.397 | 0.2466 | 0.357 | 1.012 | 0.01793 |
-| gjr-garch@1 | ETH | 33 | 781 | 0.04225 | 0.308 | 0.213 | 0.2739 | 1.033 | 0.01793 |
-| har@1 | ETH | 39 | 781 | 0.04994 | 0.9934 | 0.04987 | 0.1462 | 1.028 | 0.0128 |
-| harq@1 | ETH | 37 | 781 | 0.04738 | 0.7343 | 0.8492 | 0.9271 | 1.04 | 0.01152 |
-| log-har@1 | ETH | 38 | 781 | 0.04866 | 0.8625 | 0.9096 | 0.9788 | 1.091 | 0.0128 |
+| ewma@1 | ETH | 24 | 394 | 0.06091 | 0.3358 | 0.2286 | 0.3048 | 1.194 | 0.01777 |
+| garch@1 | ETH | 14 | 394 | 0.03553 | 0.1656 | 0.08825 | 0.08943 | 0.8777 | 0.007614 |
+| gjr-garch@1 | ETH | 13 | 394 | 0.03299 | 0.09961 | 0.06423 | 0.0465 | 0.873 | 0.007614 |
+| har@1 | ETH | 18 | 394 | 0.04569 | 0.6902 | 0.2431 | 0.4674 | 0.9395 | 0.005076 |
+| harq@1 | ETH | 18 | 394 | 0.04569 | 0.6902 | 0.8441 | 0.906 | 0.9581 | 0.002538 |
+| log-har@1 | ETH | 19 | 394 | 0.04822 | 0.8707 | 0.9298 | 0.983 | 1.055 | 0.005076 |
 | moirai-2@1 | ETH | 20 | 389 | 0.05141 | 0.8986 | 0.9826 | 0.9917 | 1.146 | 0.02057 |
-| rw@1 | ETH | 51 | 781 | 0.0653 | 0.06042 | 0.7043 | 0.1596 | 1.311 | 0.03713 |
+| rw@1 | ETH | 29 | 394 | 0.0736 | 0.0439 | 0.5459 | 0.1094 | 1.317 | 0.03046 |
 | timesfm-2.5@1 | ETH | 23 | 423 | 0.05437 | 0.6838 | 0.5124 | 0.7427 | 1.147 | 0.01418 |
 | tirex@1 | ETH | 28 | 551 | 0.05082 | 0.9301 | 0.6306 | 0.8874 | 1.109 | 0.01089 |
 | ttm@1 | ETH | 36 | 781 | 0.04609 | 0.6121 | 0.7891 | 0.8484 | 1.018 | 0.01024 |
 | chronos-2@1 | SOL | 15 | 394 | 0.03807 | 0.2576 | 0.2752 | 0.2905 | 0.9805 | 0.01523 |
-| ewma@1 | SOL | 40 | 781 | 0.05122 | 0.8765 | 0.5107 | 0.7958 | 1.057 | 0.01408 |
-| garch@1 | SOL | 29 | 781 | 0.03713 | 0.08441 | 0.1345 | 0.07361 | 0.928 | 0.0128 |
-| gjr-garch@1 | SOL | 29 | 781 | 0.03713 | 0.08441 | 0.1345 | 0.07361 | 0.93 | 0.01152 |
-| har@1 | SOL | 25 | 781 | 0.03201 | 0.01378 | 0.1982 | 0.02105 | 0.8965 | 0.008963 |
-| harq@1 | SOL | 28 | 781 | 0.03585 | 0.05654 | 0.1487 | 0.05722 | 0.9217 | 0.01024 |
-| log-har@1 | SOL | 35 | 781 | 0.04481 | 0.4988 | 0.06971 | 0.1536 | 0.9852 | 0.0128 |
+| ewma@1 | SOL | 20 | 394 | 0.05076 | 0.9448 | 0.08526 | 0.2269 | 1.029 | 0.01015 |
+| garch@1 | SOL | 12 | 394 | 0.03046 | 0.05573 | 0.3846 | 0.1099 | 0.8514 | 0.01269 |
+| gjr-garch@1 | SOL | 12 | 394 | 0.03046 | 0.05573 | 0.3846 | 0.1099 | 0.8534 | 0.01015 |
+| har@1 | SOL | 13 | 394 | 0.03299 | 0.09961 | 0.3456 | 0.1652 | 0.8407 | 0.007614 |
+| harq@1 | SOL | 15 | 394 | 0.03807 | 0.2576 | 0.2752 | 0.2905 | 0.8623 | 0.007614 |
+| log-har@1 | SOL | 17 | 394 | 0.04315 | 0.5232 | 0.215 | 0.3781 | 0.9396 | 0.01015 |
 | moirai-2@1 | SOL | 17 | 389 | 0.0437 | 0.5606 | 0.2119 | 0.3873 | 1.029 | 0.01542 |
-| rw@1 | SOL | 49 | 781 | 0.06274 | 0.1155 | 0.9619 | 0.2894 | 1.186 | 0.01921 |
+| rw@1 | SOL | 25 | 394 | 0.06345 | 0.2387 | 0.2799 | 0.2786 | 1.148 | 0.01523 |
 | timesfm-2.5@1 | SOL | 18 | 423 | 0.04255 | 0.4713 | 0.2053 | 0.3459 | 1.019 | 0.01891 |
 | tirex@1 | SOL | 24 | 551 | 0.04356 | 0.4784 | 0.1388 | 0.2601 | 1.014 | 0.01452 |
 | ttm@1 | SOL | 24 | 781 | 0.03073 | 0.007983 | 0.217 | 0.01383 | 0.8995 | 0.01024 |
@@ -981,38 +979,38 @@ _no data_
 | model | asset | violations | n | viol_rate | kupiec_p | p_ind | p_cc | vt_vol | share_gt3 |
 |---|---|---|---|---|---|---|---|---|---|
 | chronos-2@1 | BTC | 22 | 394 | 0.05584 | 0.6015 | 0.4968 | 0.6926 | 0.995 | 0.01269 |
-| ewma@1 | BTC | 47 | 781 | 0.06018 | 0.2053 | 0.21 | 0.2044 | 1.054 | 0.01793 |
-| garch@1 | BTC | 36 | 781 | 0.04609 | 0.6121 | 0.1013 | 0.2297 | 0.9403 | 0.007682 |
-| gjr-garch@1 | BTC | 35 | 781 | 0.04481 | 0.4988 | 0.2833 | 0.4474 | 0.9349 | 0.007682 |
-| har@1 | BTC | 34 | 781 | 0.04353 | 0.397 | 0.01487 | 0.03599 | 0.9316 | 0.01024 |
-| harq@1 | BTC | 38 | 781 | 0.04866 | 0.8625 | 0.1442 | 0.3391 | 0.9338 | 0.01024 |
-| log-har@1 | BTC | 39 | 781 | 0.04994 | 0.9934 | 0.1698 | 0.3897 | 0.973 | 0.0128 |
+| ewma@1 | BTC | 30 | 394 | 0.07614 | 0.02654 | 0.08541 | 0.01945 | 1.059 | 0.01523 |
+| garch@1 | BTC | 22 | 394 | 0.05584 | 0.6015 | 0.03047 | 0.08395 | 0.9597 | 0.007614 |
+| gjr-garch@1 | BTC | 21 | 394 | 0.0533 | 0.7661 | 0.1123 | 0.2712 | 0.9407 | 0.005076 |
+| har@1 | BTC | 22 | 394 | 0.05584 | 0.6015 | 0.004746 | 0.01619 | 0.9381 | 0.01015 |
+| harq@1 | BTC | 23 | 394 | 0.05838 | 0.4569 | 0.04278 | 0.09742 | 0.9365 | 0.01015 |
+| log-har@1 | BTC | 25 | 394 | 0.06345 | 0.2387 | 0.07876 | 0.1065 | 0.9758 | 0.01015 |
 | moirai-2@1 | BTC | 25 | 389 | 0.06427 | 0.2153 | 0.261 | 0.2468 | 1.048 | 0.02057 |
-| rw@1 | BTC | 61 | 781 | 0.0781 | 0.0008306 | 0.5546 | 0.00315 | 1.217 | 0.03585 |
+| rw@1 | BTC | 36 | 394 | 0.09137 | 0.0006851 | 0.1328 | 0.001013 | 1.199 | 0.03299 |
 | timesfm-2.5@1 | BTC | 26 | 423 | 0.06147 | 0.2955 | 0.08185 | 0.1273 | 1.062 | 0.01418 |
 | tirex@1 | BTC | 31 | 551 | 0.05626 | 0.5082 | 0.1148 | 0.2317 | 1.012 | 0.01452 |
 | ttm@1 | BTC | 35 | 781 | 0.04481 | 0.4988 | 0.08376 | 0.1784 | 0.9294 | 0.0128 |
 | chronos-2@1 | ETH | 19 | 394 | 0.04822 | 0.8707 | 0.2976 | 0.5737 | 1.11 | 0.01269 |
-| ewma@1 | ETH | 48 | 781 | 0.06146 | 0.1554 | 0.5356 | 0.3008 | 1.185 | 0.02305 |
-| garch@1 | ETH | 36 | 781 | 0.04609 | 0.6121 | 0.1013 | 0.2297 | 1.012 | 0.01793 |
-| gjr-garch@1 | ETH | 37 | 781 | 0.04738 | 0.7343 | 0.3658 | 0.6272 | 1.033 | 0.01793 |
-| har@1 | ETH | 42 | 781 | 0.05378 | 0.6321 | 0.09114 | 0.214 | 1.028 | 0.0128 |
-| harq@1 | ETH | 40 | 781 | 0.05122 | 0.8765 | 0.5107 | 0.7958 | 1.04 | 0.01152 |
-| log-har@1 | ETH | 42 | 781 | 0.05378 | 0.6321 | 0.2647 | 0.4788 | 1.091 | 0.0128 |
+| ewma@1 | ETH | 25 | 394 | 0.06345 | 0.2387 | 0.2799 | 0.2786 | 1.194 | 0.01777 |
+| garch@1 | ETH | 14 | 394 | 0.03553 | 0.1656 | 0.08825 | 0.08943 | 0.8777 | 0.007614 |
+| gjr-garch@1 | ETH | 14 | 394 | 0.03553 | 0.1656 | 0.08825 | 0.08943 | 0.873 | 0.007614 |
+| har@1 | ETH | 20 | 394 | 0.05076 | 0.9448 | 0.3583 | 0.6542 | 0.9395 | 0.005076 |
+| harq@1 | ETH | 20 | 394 | 0.05076 | 0.9448 | 0.9851 | 0.9974 | 0.9581 | 0.002538 |
+| log-har@1 | ETH | 22 | 394 | 0.05584 | 0.6015 | 0.4968 | 0.6926 | 1.055 | 0.005076 |
 | moirai-2@1 | ETH | 22 | 389 | 0.05656 | 0.5609 | 0.8495 | 0.8293 | 1.146 | 0.02057 |
-| rw@1 | ETH | 54 | 781 | 0.06914 | 0.02002 | 0.8856 | 0.06616 | 1.311 | 0.03713 |
+| rw@1 | ETH | 31 | 394 | 0.07868 | 0.01555 | 0.7084 | 0.04995 | 1.317 | 0.03046 |
 | timesfm-2.5@1 | ETH | 24 | 423 | 0.05674 | 0.5333 | 0.587 | 0.7106 | 1.147 | 0.01418 |
 | tirex@1 | ETH | 32 | 551 | 0.05808 | 0.3959 | 0.1415 | 0.2366 | 1.109 | 0.01089 |
 | ttm@1 | ETH | 38 | 781 | 0.04866 | 0.8625 | 0.9096 | 0.9788 | 1.018 | 0.01024 |
 | chronos-2@1 | SOL | 18 | 394 | 0.04569 | 0.6902 | 0.1886 | 0.3892 | 0.9805 | 0.01523 |
-| ewma@1 | SOL | 45 | 781 | 0.05762 | 0.3397 | 0.7946 | 0.6128 | 1.057 | 0.01408 |
-| garch@1 | SOL | 29 | 781 | 0.03713 | 0.08441 | 0.1345 | 0.07361 | 0.928 | 0.0128 |
-| gjr-garch@1 | SOL | 29 | 781 | 0.03713 | 0.08441 | 0.1345 | 0.07361 | 0.93 | 0.01152 |
-| har@1 | SOL | 33 | 781 | 0.04225 | 0.308 | 0.08767 | 0.1384 | 0.8965 | 0.008963 |
-| harq@1 | SOL | 33 | 781 | 0.04225 | 0.308 | 0.08767 | 0.1384 | 0.9217 | 0.01024 |
-| log-har@1 | SOL | 39 | 781 | 0.04994 | 0.9934 | 0.0427 | 0.1283 | 0.9852 | 0.0128 |
+| ewma@1 | SOL | 22 | 394 | 0.05584 | 0.6015 | 0.145 | 0.3017 | 1.029 | 0.01015 |
+| garch@1 | SOL | 12 | 394 | 0.03046 | 0.05573 | 0.3846 | 0.1099 | 0.8514 | 0.01269 |
+| gjr-garch@1 | SOL | 12 | 394 | 0.03046 | 0.05573 | 0.3846 | 0.1099 | 0.8534 | 0.01015 |
+| har@1 | SOL | 16 | 394 | 0.04061 | 0.3773 | 0.2438 | 0.3434 | 0.8407 | 0.007614 |
+| harq@1 | SOL | 16 | 394 | 0.04061 | 0.3773 | 0.2438 | 0.3434 | 0.8623 | 0.007614 |
+| log-har@1 | SOL | 20 | 394 | 0.05076 | 0.9448 | 0.143 | 0.3412 | 0.9396 | 0.01015 |
 | moirai-2@1 | SOL | 22 | 389 | 0.05656 | 0.5609 | 0.1038 | 0.2249 | 1.029 | 0.01542 |
-| rw@1 | SOL | 54 | 781 | 0.06914 | 0.02002 | 0.6723 | 0.06113 | 1.186 | 0.01921 |
+| rw@1 | SOL | 29 | 394 | 0.0736 | 0.0439 | 0.5459 | 0.1094 | 1.148 | 0.01523 |
 | timesfm-2.5@1 | SOL | 21 | 423 | 0.04965 | 0.9733 | 0.138 | 0.3326 | 1.019 | 0.01891 |
 | tirex@1 | SOL | 29 | 551 | 0.05263 | 0.7786 | 0.0723 | 0.1912 | 1.014 | 0.01452 |
 | ttm@1 | SOL | 33 | 781 | 0.04225 | 0.308 | 0.08767 | 0.1384 | 0.8995 | 0.01024 |
