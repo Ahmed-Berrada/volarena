@@ -44,10 +44,9 @@ PR main table); "10–20 %" computed from results/v1 CSVs (see Section 7.1).
 
 # Introduction
 
-Time-series foundation models (TSFMs) are pretrained on large corpora of heterogeneous
-series and forecast new series without task-specific training. Volatility is a natural
-target: realized variance is persistent, positive and observed at high frequency. Recent
-studies compare zero-shot TSFMs with HAR-type models [@corsi2009] on daily realized
+Time-series foundation models (TSFMs) forecast new series without task-specific training,
+and realized variance, persistent and observed at high frequency, is a natural target.
+Recent studies compare zero-shot TSFMs with HAR-type models [@corsi2009] on daily realized
 volatility [@brini2026; @goel2025], and pre-registered evaluations have begun to appear for
 index futures [@upadhyay2026]. The results are mixed, and the comparisons are backtests.
 
@@ -55,20 +54,16 @@ This paper asks how much of an apparent TSFM advantage is produced by the way th
 comparison is set up. We identify three shortcuts.
 
 1. **A non-seasonal benchmark at intraday horizons.** Intraday volatility has a strong
-   hour-of-day pattern [@andersen1997]. A HAR model without hour-of-day terms cannot
-   represent it, while a TSFM given a long hourly context can. At 1h, beating plain HAR or
-   Log-HAR says little about forecasting skill.
+   hour-of-day pattern [@andersen1997] that a HAR model without hour-of-day terms cannot
+   represent and a TSFM with a long hourly context can.
 2. **Backtest periods that may overlap pretraining.** A TSFM evaluated on years that may be
-   in its training corpus is not evaluated out of sample. Information can leak through
-   direct overlap or through correlated series covering the same period
-   [@meyer2025leakage].
+   in its training corpus is not evaluated out of sample [@meyer2025leakage].
 3. **The sample period, under heavy-tailed losses.** The QLIKE loss [@patton2011] is the
    standard robust loss for variance forecasts, but its differentials have excess kurtosis
-   in the hundreds. A single crash hour can then decide a ranking, and whether a sample
-   contains that hour depends on a start date that is often set by convention, such as a
-   model's release date. The same tails make the heteroskedasticity- and
-   autocorrelation-consistent (HAC) Diebold–Mariano (DM) test [@diebold1995; @harvey1997]
-   over-reject in short samples, mostly in the direction of a spurious TSFM win.
+   in the hundreds. A single crash hour can decide a ranking, and whether a sample contains
+   it depends on a start date often set by convention, such as a model's release date. The
+   same tails make the Diebold–Mariano (DM) test [@diebold1995; @harvey1997] over-reject in
+   short samples, mostly towards a spurious TSFM win.
 
 VolArena is a benchmark built to avoid all three. Its stated thesis, recorded before go-live,
 is that *on clean data, TSFMs match but do not beat a properly specified HAR*.
@@ -79,10 +74,9 @@ The live ledger is the credibility argument, not the thesis.
 
 - A live, prospective benchmark of realized-variance forecasts for three crypto assets at
   1h, 1d and 1w, with fourteen live models, including five zero-shot TSFMs from five
-  developers and the options market's implied volatility, and a fine-tuned TSFM whose
-  recipe is frozen (Section 5). Every forecast carries third-party proofs of timing
-  (Section 4), and the tests follow a pre-registered group-sequential design with a pre-live
-  power study (Section 6).
+  developers, implied volatility, and a fine-tuned TSFM with a frozen recipe (Section 5).
+  Every forecast carries third-party proofs of timing (Section 4), and the tests follow a
+  pre-registered group-sequential design (Section 6).
 - Evidence on shortcut 1. On a common post-release window, seasonality is worth 10–20 % of
   1h QLIKE. Against non-seasonal Log-HAR, all five TSFMs win on every asset; against the
   seasonal benchmark, every ETH win except Chronos-2's disappears (Section 7.1).
@@ -98,24 +92,17 @@ The live ledger is the credibility argument, not the thesis.
   <!-- source: docs/results-v1.md (H3 table, PR) -->
 
 The confirmatory results do not exist yet; placeholders mark where they will go. Every
-pre-live result is labelled with its status, and every number is traceable to a dated file
-in the project repository.
+number is traceable to a dated file in the project repository.
 
 # Related work
 
-**Realized volatility forecasting.** The HAR model of @corsi2009 regresses future realized
-variance on its daily, weekly and monthly averages and remains a hard benchmark. HARQ
-[@bollerslev2016harq] lets persistence depend on realized quarticity. GARCH [@bollerslev1986]
-and its asymmetric GJR variant [@glosten1993] are the standard return-based alternatives.
-@andersen1997 document the intraday periodicity that any intraday benchmark must model. Our
-realized variance uses the subsampling idea of @zhang2005.
-
-**Forecast comparison.** @patton2011 shows that QLIKE and MSE rank variance forecasts
-consistently when the target is a noisy but unbiased proxy, and that QLIKE is the more
-robust of the two. Pairwise comparisons use the DM test [@diebold1995] with the
-small-sample correction of @harvey1997 and a Newey–West long-run variance [@newey1987].
-Multi-model comparisons use the Model Confidence Set (MCS) of @hansen2011mcs with the
-stationary bootstrap [@politis1994].
+**Volatility forecasting and comparison.** HAR [@corsi2009] remains a hard benchmark; HARQ
+[@bollerslev2016harq] lets persistence depend on realized quarticity, and GARCH
+[@bollerslev1986] and GJR [@glosten1993] are the return-based alternatives. Our realized
+variance uses the subsampling idea of @zhang2005. @patton2011 shows that QLIKE and MSE rank
+variance forecasts consistently under a noisy unbiased proxy, QLIKE more robustly. We use the
+DM test with a Newey–West variance [@newey1987] and the Model Confidence Set (MCS) of
+@hansen2011mcs with the stationary bootstrap [@politis1994].
 
 **TSFMs for volatility and finance.** @brini2026 compares nine zero-shot TSFMs with eight
 econometric models on realized volatility of 50 assets at 1, 5 and 22 days and finds that
@@ -128,7 +115,7 @@ benchmark at that horizon is seasonal.
 
 **Leakage and live evaluation.** @meyer2025leakage describe two leakage channels in TSFM
 evaluation: direct train–test overlap, and temporal overlap between correlated series.
-Live benchmarks close both by scoring only forecasts made before the data exist. TS-Arena
+Live benchmarks close both. TS-Arena
 [@meyer2025tsarena] is a live pre-registration platform, so far mainly for energy series;
 LiveHouse-TS [@wen2026livehouse] evaluates TSFMs on data arriving after their release;
 Bittensor's Synth subnet scores live crypto price distributions. VolArena does not claim to
@@ -137,10 +124,8 @@ benchmarks specified for each horizon, and third-party timestamps on every forec
 
 # Data and target
 
-**Venue and assets.** All series come from Binance spot, pairs BTCUSDT, ETHUSDT and
-SOLUSDT: history from the public archive (`data.binance.vision`), live bars from
-`data-api.binance.vision`. The venue never switches within a run; a migration would require
-a dated amendment.
+**Venue and assets.** All series come from Binance spot (BTCUSDT, ETHUSDT, SOLUSDT):
+history from the public archive, live bars from the public API. The venue never switches.
 <!-- source: docs/PROTOCOL.md §2.1; docs/DECISIONS.md ADR-002 -->
 
 **Hourly realized variance.** Let $p_{h,m}$ be the log price at minute $m \in \{0,\dots,60\}$
@@ -152,9 +137,8 @@ $$
 \sum_{j=0}^{J_k-1}\bigl(p_{h,k+5(j+1)} - p_{h,k+5j}\bigr)^2 .
 $$
 The factor $60/(5J_k)$ rescales offsets whose grid covers fewer than 60 minutes. We also
-store the realized quarticity $\mathrm{RQ}_h = (M/3)\sum r^4$ on the offset-0 grid with
-$M = 12$ (used by HARQ), the hourly log return (used by GARCH and the VaR backtests), and the
-number of 1-minute bars $n_h$. An hour is *valid* iff $n_h \ge 54$ (90 %).
+store the realized quarticity (offset-0 grid, for HARQ) and the hourly log return. An hour
+is *valid* iff at least 54 of its 60 one-minute bars were received.
 <!-- source: docs/PROTOCOL.md §2.2; src/volarena/data/hourly.py; src/volarena/config.py -->
 
 **Window target.** A window is the half-open UTC interval $[S, S+H)$ with $H \in \{1, 24,
@@ -164,11 +148,9 @@ model, so that comparisons stay paired, if any hour is invalid or missing, or if
 below $10^{-12}$.
 <!-- source: docs/PROTOCOL.md §2.3, §3; docs/DECISIONS.md ADR-003 -->
 
-**Late data.** Every run in the 02:00 UTC hour recomputes the last three complete UTC days
-from the archive, which is authoritative, and logs every change to a public reconciliation
-file. Scores are *provisional* until 72 h after the window closes and *final* afterwards.
-Only final scores enter tests. No price data is published, only derived hourly statistics,
-forecasts, timestamps and scores.
+**Late data.** A daily run recomputes the last three UTC days from the archive, which is
+authoritative, and logs every change publicly. Scores are *final* 72 h after the window
+closes, and only final scores enter tests. No price data is published.
 <!-- source: docs/PROTOCOL.md §2.4, §9 -->
 
 # Live protocol
@@ -182,11 +164,10 @@ invalid rows; if more than three trailing hours are invalid, the window is skipp
 model.
 <!-- source: docs/PROTOCOL.md §3; src/volarena/windows.py -->
 
-A run at time $t$ may issue for $S$ only if $S - 1\,\mathrm{h} \le t < S - 15$ min. The
-schedule runs at minutes 8, 23 and 38 of every hour, which gives each window three chances.
-A (model, asset, horizon, window) already in the ledger is never reissued. Immediately
-before the ledger append, and again before `git push`, a clock guard drops any record whose
-window opens within 2 minutes. A forecast that cannot be published in time is not issued.
+A run at time $t$ may issue for $S$ only if $S - 1\,\mathrm{h} \le t < S - 15$ min; runs at
+minutes 8, 23 and 38 give each window three chances, and nothing is reissued. Before the
+ledger append and again before `git push`, a clock guard drops any record whose window opens
+within 2 minutes, so a forecast that cannot be published in time is not issued.
 <!-- source: docs/PROTOCOL.md §3; docs/DECISIONS.md ADR-004 -->
 
 Backtests use the same code path. Econometric models are refitted on one grid of origins,
@@ -204,21 +185,18 @@ e_i = \{\texttt{seq}, \texttt{issued\_at}, \texttt{file}, \texttt{first\_line},
 \texttt{n\_lines}, \texttt{batch\_sha256}, \texttt{prev}, \texttt{hash}\},
 $$
 where `prev` is the previous entry's `hash` and `hash` is the SHA-256 of the canonical
-entry without it. Each record holds the model and version, asset, horizon, window, issue
-time, last information row, the forecast (total variance over the window), the protocol
-version and the code commit; TSFM records also hold native log-quantiles at levels 0.1 to
-0.9. The genesis entry carries the SHA-256 of the protocol, the pre-registration and the
-decision record, and the code is tagged `protocol-v1.0`. Live state lives on an orphan
-branch `live`. Verification commands check the hash chain, batch tiling, schema, single
-source, minimum lead, and that every past ledger in the git history is a prefix of the
-current one; they run before every push and daily in CI.
+entry without it. Records hold the forecast, the window, the issue time, the last
+information row and the code commit; TSFM records also hold log-quantiles at 0.1–0.9. The
+genesis entry carries the SHA-256 of the protocol, the pre-registration and the decision
+record. Live state lives on an orphan branch `live`; verification commands, run before every
+push and daily in CI, check the chain, the schema, the minimum lead, and that every past
+ledger in the git history is a prefix of the current one.
 <!-- source: docs/PROTOCOL.md §5.1–5.3; docs/DECISIONS.md §7 -->
 
-Git commit dates can be forged, so they are not a proof. After each append, the job
-requests an RFC 3161 token [@rfc3161] over the entry `hash` from two independent
-time-stamping authorities (`freetsa.org`, `timestamp.digicert.com`), verified with
-`openssl ts -verify` against pinned CA certificates. Because the chain links every entry to
-all earlier ones, a token on entry $i$ dates every entry before it. Amendment A1 adds a
+Git commit dates can be forged. After each append, the job therefore requests an RFC 3161
+token [@rfc3161] over the entry `hash` from two independent time-stamping authorities
+(`freetsa.org`, `timestamp.digicert.com`); a token on entry $i$ also dates every earlier
+entry. Amendment A1 adds a
 Sigstore attestation [@newman2022sigstore] of the ledger and forecast files in the Rekor
 transparency log on every publishing run, and a daily OpenTimestamps anchor of the ledger
 head in Bitcoin [@opentimestamps].
@@ -228,9 +206,8 @@ head in Bitcoin [@opentimestamps].
 least one verified RFC 3161 timestamp is earlier than $S$; Rekor and OpenTimestamps are
 additional evidence. Each score gets a status: `late` (issued at or after $S$, not scored),
 `void` (not scored), `unproven` (no verified timestamp before $S$; shown, excluded from
-tests) or `ok`. Only final `ok` scores enter tests. All forecasts are published in clear
-before their windows open, and a static leaderboard, descriptive only, is rebuilt on every
-run.
+tests) or `ok`. Only final `ok` scores enter tests. Forecasts are published in clear before
+their windows open.
 <!-- source: docs/PROTOCOL.md §5.5, §6, §7, §8 -->
 
 # Models
@@ -266,17 +243,13 @@ $$
 \qquad
 F_S = H\exp\bigl(\hat y_S + \hat\sigma^2_\varepsilon/2\bigr),
 $$
-estimated by OLS on the last two years of origins whose target window lies inside the
-information set. The lognormal correction was kept deliberately: switching to a smearing
-estimator after seeing results was rejected. Level models (`har`, `harq`) fall back to the
-30-day mean hourly RV times $H$ when a forecast is $\le 0$, outside the range of the training
-targets, or when a fit fails. GARCH is fitted on the last 2,160 hourly returns at 1h (target
-hour = step 2) and on the last 1,000 non-overlapping 24 h returns at 1d and 1w.
+estimated by OLS on the last two years of origins. The lognormal correction was kept
+deliberately; switching to a smearing estimator after seeing results was rejected. Level
+models fall back to the 30-day mean when a forecast is implausible or a fit fails.
 <!-- source: docs/PREREGISTRATION.md §3; docs/DECISIONS.md ADR-008; src/volarena/models/classic.py -->
 
-**Benchmark selection.** At each horizon, the benchmark is the econometric model with the
-lowest pooled mean QLIKE ratio *on the backtest sample only*: `log-har-s` at 1h and
-`log-har` at 1d and 1w.
+**Benchmark selection.** The benchmark is the econometric model with the lowest pooled QLIKE
+*on the backtest sample only*.
 <!-- source: docs/PREREGISTRATION.md §4; docs/DECISIONS.md ADR-008 -->
 
 **Zero-shot TSFMs.** The models are Chronos-2 [@ansari2025chronos2], TimesFM 2.5
@@ -297,13 +270,10 @@ starts each model's post-release sample (Section 6.2).
 : Zero-shot TSFM checkpoints (full revision hashes in the pre-registration).
 
 *Input.* At 1h the context is the log hourly RV of the last 2,048 hours; the model forecasts
-two steps (the gap hour, then the target hour) and step 2 is used. At 1d the context is the
-log of non-overlapping 24 h RV sums ending at $S-1$ h (last 1,024 blocks), one step. At 1w
-the forecast is *direct*: log of non-overlapping 168 h sums (at most 256 blocks, at least
-52), one step. Blocks with enough valid hours (20/24, 140/168) are rescaled from their
-observed hours; invalid hours and missing blocks are linearly interpolated in log space. The
-1d and 1w block forecasts cover $[S-1\,\mathrm{h}, S+H-1\,\mathrm{h})$, a seasonally neutral
-one-hour shift that is part of the model specification. Inference runs on CPU.
+the gap hour and the target hour, and the second step is used. At 1d and 1w the context is
+the log of non-overlapping 24 h or 168 h RV sums ending at $S-1$ h, and the forecast is one
+direct step, a seasonally neutral one-hour shift of the target. Invalid hours are linearly
+interpolated in log space under one rule for every model.
 <!-- source: docs/PREREGISTRATION.md §3; docs/DECISIONS.md ADR-009, ADR-010 -->
 
 *From quantiles to a mean.* QLIKE is minimised by the conditional mean of the variance, not
@@ -315,29 +285,23 @@ $s = (q_L - q_1)/(\Phi^{-1}(u_L) - \Phi^{-1}(u_1))$ outside $[u_1, u_L]$, and
 $$
 F = \frac{1}{1000}\sum_{i=1}^{1000} \exp\bigl(Q(u_i)\bigr).
 $$
-Interpolation in $z$ is exact when log-RV is normal; linear interpolation in $u$ biased the
-mean by $+1.1$ % at $\sigma = 0.8$ and was replaced before go-live. Chronos-2 is queried at
-levels 0.01, 0.05, 0.1, …, 0.9, 0.95, 0.99, and Moirai-2 at 0.1, …, 0.9. TTM is a point
-forecaster of log-RV: $F = \exp(\mu + S_2/2)$ with fixed per-horizon constants
-$S_2 = 0.8575, 0.7353, 0.5649$ (1h, 1d, 1w) estimated on BTC 2020–2025. Moirai-2 and TTM
-run in isolated environments because their dependencies conflict with the main one.
+Interpolation in $z$ is exact when log-RV is normal. Chronos-2 is queried at levels 0.01,
+0.05, 0.1, …, 0.9, 0.95, 0.99, and the other probabilistic models at 0.1, …, 0.9. TTM is a
+point forecaster of log-RV: $F = \exp(\mu + S_2/2)$ with fixed per-horizon constants
+$S_2 = 0.8575, 0.7353, 0.5649$ (1h, 1d, 1w) estimated on BTC 2020–2025.
 <!-- source: docs/DECISIONS.md ADR-009; docs/PROTOCOL.md §8, amendment A6; src/volarena/models/tsfm.py, legacy.py -->
 
-**Implied volatility.** `dvol` converts Deribit's DVOL index into
-$F = (\mathrm{DVOL}/100)^2 \cdot H/8760$, using the last print at or before $S-1$ h and
-issuing nothing if it is older than 3 h. It exists for BTC and ETH only, is reported in
-every table and in the MCS, and is not part of the H1 family.
+**Implied volatility.** `dvol` sets $F = (\mathrm{DVOL}/100)^2 \cdot H/8760$ from the last
+Deribit DVOL print at or before $S-1$ h (BTC and ETH only). It is not part of the H1 family.
 <!-- source: docs/PROTOCOL.md §8, amendment A2; docs/PREREGISTRATION.md amendment A2 -->
 
 **Fine-tuned TSFM (amendment A5).** H2 asks whether fine-tuning helps at 1h. The recipe was
 fixed before any fine-tuning run and before the 1h backtest ranking of TSFMs was available.
 Only Chronos-2 shipped a documented forecasting fine-tuning API, so H2 tests one model,
-`chronos-2-ft`: `amazon/chronos-2` at `29ec3766`, LoRA [@hu2021lora] with the library
-default configuration, learning rate $10^{-5}$, 1,000 steps, batch 64, context 2,048,
-prediction length 2, seed 20261130, trained on log hourly RV of the three assets from
-2020-01-01 to 2025-12-31 with no validation set. The holdout 2026-01-01 to 2026-11-28 is
-confirmatory-secondary. The checkpoint is pinned by SHA-256 and the model enters the live
-benchmark once it is published. [[RESULTS: chronos-2-ft entry date and SHA-256]]
+`chronos-2-ft`: LoRA [@hu2021lora] with the library defaults, learning rate $10^{-5}$, 1,000
+steps, batch 64, trained on log hourly RV of the three assets for 2020–2025. The holdout
+2026-01-01 to 2026-11-28 is confirmatory-secondary. The checkpoint is pinned by SHA-256, and
+the model enters the live benchmark once it is published. [[RESULTS: chronos-2-ft entry date and SHA-256]]
 <!-- source: docs/PREREGISTRATION.md amendment A5; README.md "Models" -->
 
 # Statistical design
@@ -365,10 +329,9 @@ step-th window is kept, and the plain rule at 1d and 1w.
 The effect size is the log ratio of mean losses, $\theta = \log(\bar L_m/\bar L_b)$, negative
 when the TSFM is better. Equivalence (H1e) is a TOST [@schuirmann1987]: it holds if the 90 %
 stationary-bootstrap confidence interval of $\theta$ (2,000 replications, mean block length
-$n^{1/3}$, seed 20261130) lies inside $[-m, m]$. The MCS [@hansen2011mcs] is computed at
-10 % with the $T_{\max}$ statistic, fixed before go-live because the range statistic
-excluded HAR on the BTC 1d backtest ($p = 0.004$) on the strength of one window, while
-pairwise DM found no difference ($p \approx 0.5$). The robustness set is DM on QLIKE
+$n^{1/3}$) lies inside $[-m, m]$. The MCS [@hansen2011mcs] is computed at 10 % with the
+$T_{\max}$ statistic, chosen before go-live because the range statistic let a single window
+exclude HAR on a backtest. The robustness set is DM on QLIKE
 winsorized at 1 % and 99 %, a block-bootstrap DM, the Patton family with $b \in \{-1, 0\}$,
 the Wilcoxon signed-rank test, and log-RV MSE.
 <!-- source: docs/PREREGISTRATION.md §5; docs/PROTOCOL.md §6 -->
@@ -389,10 +352,9 @@ cover different periods.
 
 The pre-registration first made 1d the primary horizon. A pre-live power study, run on the
 go-live date before any live outcome was analysed, changed that (amendment A4). It imposes
-a true $\theta$ on the real paired PR and BT loss series by multiplying every TSFM loss by
-$c = e^{\theta}\bar L_b/\bar L_m$, which keeps tails, dependence and positivity, resamples
-2,000 stationary-bootstrap paths per series, and applies the pre-registered tests at the
-worst-case Holm level $\alpha/9 = 0.0056$. One live 1h day carries the information of
+a true $\theta$ on the real paired loss series by rescaling every TSFM loss, which keeps
+tails and dependence, resamples them with a stationary bootstrap, and applies the
+pre-registered tests at the worst-case Holm level $\alpha/9 = 0.0056$. One live 1h day carries the information of
 $f = 18.8$ PR windows (the PR 1h sample keeps every 7th hour; minimum over pairs 12.2).
 <!-- source: docs/POWER.md §1 -->
 
@@ -428,10 +390,10 @@ with a Lan–DeMets O'Brien–Fleming-type function [@lan1983; @obrien1979] and 
 $k$ when $|t_k| \ge \kappa\,c_k$ with $\kappa = 1.15$. The equivalence arm uses repeated
 confidence intervals $\hat\theta_k \pm \kappa_e\,e_k\,\widehat{\mathrm{SE}}_k$, with $e_k$ the
 O'Brien–Fleming-type constants for level $2\alpha_i$ over 730 days and $\kappa_e = 1.20$.
-Both factors were calibrated by simulation ($\kappa$: null rejection at most $\alpha_i$ on
-every series, 1.127 at $f = 18.8$ and 1.33 at $f = 12.2$; $\kappa_e$:
-$P(\text{equivalence} \mid \theta = \pm m) \le \alpha_i$) and are never re-estimated. At
-$\alpha/9$ the uninflated boundary $c_k$ falls from 5.58 at day 90 to 2.87 at day 365.
+Both factors were calibrated by simulation, so that the null rejection rate and
+$P(\text{equivalence} \mid \theta = \pm m)$ stay at most $\alpha_i$, and are never
+re-estimated. At $\alpha/9$ the uninflated $c_k$ falls from 5.58 at day 90 to 2.87 at day
+365.
 <!-- source: docs/POWER.md §4; docs/PREREGISTRATION.md amendment A4 -->
 
 **Margins and futility.** The margins form a fixed sequence: $m = 0.10$ is confirmatory,
@@ -440,11 +402,9 @@ on, an arm closes when its conditional power falls below 10 %; if both close, th
 "inconclusive".
 <!-- source: docs/PREREGISTRATION.md amendment A4; docs/POWER.md §4 -->
 
-**Operating characteristics.** Pooled, at $\alpha/9$ with $m = 0.10$: if $\theta = -0.20$,
-DM rejects with probability 1.00 at a median of 120 days; if $\theta = \pm 0.10$, with
-probability 0.80 ($-$) and 0.64 ($+$); if $\theta = 0$, DM rejects with probability 0.004
-and equivalence is declared with probability 0.98 at a median of 480 days. In the
-$f = 12.2$ worst case, power at $\theta = -0.10$ falls to 0.43.
+**Operating characteristics.** Pooled, at $\alpha/9$: DM rejects with probability 1.00 if
+$\theta = -0.20$, 0.80 if $\theta = -0.10$ and 0.004 if $\theta = 0$, where equivalence at
+$m = 0.10$ is declared with probability 0.98 (median 480 days).
 <!-- source: docs/POWER.md §4 -->
 
 ## Secondary hypotheses
@@ -527,12 +487,10 @@ TSFMs beat Log-HAR-S on average (0.759–0.918), their median loss difference is
 ($-0.013$ to $-0.022$), and they lose less in 56–60 % of hours, so they are better both on
 average and on a typical hour. TTM is the exception: its median difference is positive
 ($+0.014$ to $+0.026$) and it loses less in only 37–43 % of hours, while its mean ratio is
-below 1 on BTC and SOL. TTM is the only point forecaster; its mean is
-$\exp(\mu + S_2/2)$ with a fixed variance correction. The other four derive the mean from a
-predictive distribution that adapts to the current state. Because QLIKE is minimised by
-the conditional mean, a fixed correction is wrong in most hours, and this is consistent with
-TTM's pattern, although our design cannot separate the output type from the rest of the
-architecture.
+below 1 on BTC and SOL. TTM is the only point forecaster, with a fixed variance correction;
+the other four derive the mean from a predictive distribution that adapts to the current
+state. Since QLIKE is minimised by the conditional mean, this is consistent with the
+distribution mattering, although our design cannot separate output type from architecture.
 <!-- source: docs/results-v1.md (common-window table); docs/PROTOCOL.md §8 amendment A6 -->
 This window contains no event comparable to the crash of 2025-10-10 (Section 7.2), so
 whether the advantage survives a tail event is a question for the live sample.
@@ -569,10 +527,9 @@ the only model in the 90 % set on every asset at 1h, while on the TimesFM 2.5, T
 TTM samples, Log-HAR-S has MCS $p = 1$ on every asset.
 <!-- source: docs/results-v1.md (tail sensitivity table; MCS table, 1h rows) -->
 
-The mechanism is the shape of QLIKE, $\mathrm{RV}/F - \log(\mathrm{RV}/F) - 1$, which grows
-linearly in $\mathrm{RV}/F$ when a forecast is far too low. The loss differential has excess
-kurtosis of 180–200 at 1h and 80–90 at 1d on PR, and the top 1 % of windows carry 20–40 % of
-its absolute deviation, while its autocorrelation is negligible. The same tails bias the DM
+The mechanism is that QLIKE grows linearly in $\mathrm{RV}/F$ when a forecast is far too
+low. The loss differential has excess kurtosis of 180–200 at 1h and 80–90 at 1d on PR, and
+the top 1 % of windows carry 20–40 % of its absolute deviation. The same tails bias the DM
 test. Under an imposed null, the simulated rejection rate at a nominal $\alpha/9 = 0.0056$
 is 0.074 after one week and 0.011 after a year at 1h, and 0.140 after 90 days at 1d (Table
 6). The distortion goes almost entirely towards a spurious TSFM win, because samples that
@@ -588,9 +545,8 @@ sample that excludes a tail event and testing too early are two forms of the sam
 : Simulated null rejection rate of the DM test at nominal 0.0056 (pooled across assets).
 <!-- source: docs/POWER.md §2 -->
 
-This is why the calibrated factor $\kappa$ exists and why no confirmatory statement is made
-before day 90: an early leaderboard that shows a TSFM ahead with a nominally significant DM
-test is what this mechanism produces under the null.
+Hence the calibrated factor $\kappa$ and the rule that no confirmatory statement is made
+before day 90.
 
 ## Pre-registered post-release tests
 
@@ -609,12 +565,10 @@ per-asset hypotheses of the primary family and the six of the secondary family; 
 series are adjusted within their family. Each model on its own PR sample.
 <!-- source: docs/results-v1.md (PR main table, 1h rows, columns qlike_ratio and dm_p_holm) -->
 
-After Holm, the TSFM beats the benchmark for Chronos-2 on BTC, SOL and pooled, and for
-Moirai-2 on BTC. Chronos-2 is exploratory, because its PR results were seen before the
-freeze. The Moirai-2 BTC result is confirmatory-secondary but uses the same windows as the
-common window. Every other 1h test is inconclusive, and no PR series at any horizon
-establishes equivalence: no TOST interval lies inside $\pm 0.05$, nor even inside
-$\pm 0.10$.
+After Holm, the TSFM beats the benchmark for Chronos-2 (exploratory) on BTC, SOL and
+pooled, and for Moirai-2 (confirmatory-secondary) on BTC. Every other 1h test is
+inconclusive, and no PR series at any horizon establishes equivalence: no TOST interval lies
+inside $\pm 0.05$, nor even inside $\pm 0.10$.
 <!-- source: docs/results-v1.md (PR main table, verdict and tost columns) -->
 
 At 1d, against Log-HAR, no TSFM win survives Holm. The smallest adjusted $p$ is TiRex on BTC
@@ -633,8 +587,7 @@ rank-based rejections point their way, and only the tail hour turns the mean aga
 For TTM at 1h the disagreement goes the other way: DM is not significant, but Wilcoxon
 rejects with $p < 10^{-19}$, and TTM loses in most hours. At 1d, Wilcoxon rejects for
 TimesFM 2.5 ($p \le 1.1 \times 10^{-5}$) and Moirai-2 ($p \le 7.2 \times 10^{-4}$) on every
-asset while DM gives $p \ge 0.35$. "Better on average" and "better on most days" are
-different claims, and the data separate them.
+asset while DM gives $p \ge 0.35$.
 <!-- source: docs/results-v1.md (PR main table; PR robustness table; common-window table) -->
 
 [[RESULTS: dvol against log-har at 1d and 1w on PR, and VRP-sign hit rate (not in docs/results-v1.md; in the 1h MCS, dvol is outside the 90 % set on every sample)]]
@@ -662,11 +615,10 @@ The pre-registered placebo, which compares two periods inside BT, should be near
 1d its 95 % interval excludes zero on 7 of 15 series: all three assets for Chronos-2, and
 BTC and ETH for TimesFM 2.5 and TiRex, with estimates from $-0.160$ to $-0.259$. At 1h every
 placebo interval covers zero, but the MDE is 0.17–0.57, larger than most effects of
-interest. The relative performance of TSFMs against HAR drifts over time for reasons other
-than pretraining overlap, so a backtest-to-clean DiD cannot isolate contamination. We find
-an effect of shortcut 2 on *significance* (BT wins that PR does not confirm) but not a
-measurable effect on *accuracy*, and we report this as a limit of the design, not as
-evidence that contamination is absent.
+interest. Relative performance drifts for reasons other than pretraining overlap, so a
+backtest-to-clean DiD cannot isolate contamination. Shortcut 2 shows up in *significance*,
+not measurably in *accuracy*; this is a limit of the design, not evidence that
+contamination is absent.
 <!-- source: docs/results-v1.md (H3 table, PR; columns placebo_*, mde) -->
 
 ## Stress and risk translation
@@ -683,9 +635,9 @@ under the normal quantile: `rw` violates in 2.7–3.3 % of days and `ewma` in 2.
 Kupiec $p \le 0.01$ on every asset. ETH is miscalibrated for almost every model: 11 of 12
 are rejected at 5 % (violation rates 1.9–3.5 %), GARCH being the exception ($p = 0.088$).
 With Student-$t_5$ quantiles most rejections disappear: `rw` is still rejected on BTC, and
-`rw`, `ewma`, TimesFM 2.5 and TiRex on ETH ($p \le 0.043$); nothing is rejected on SOL. Christoffersen's independence test never
-rejects ($p \ge 0.25$), so violations do not cluster. For VaR, the tail of the return
-distribution matters more than the variance forecast.
+`rw`, `ewma`, TimesFM 2.5 and TiRex on ETH ($p \le 0.043$); nothing is rejected on SOL.
+Christoffersen's independence test never rejects ($p \ge 0.25$). For VaR, the tail of the
+return distribution matters more than the choice of variance forecast.
 <!-- source: docs/results-v1.md (Risk translation, VaR 99 % normal and t5 tables) -->
 
 ## Live results
@@ -707,8 +659,8 @@ distribution matters more than the variance forecast.
 # Discussion
 
 **The sample period is a modelling choice.** The largest effect in the pre-live data is not
-a property of any model. One hour moves TimesFM 2.5's 1h ratio on BTC by 0.37 and reverses its
-ranking against the benchmark on two of three assets. Studies that evaluate each model from
+a property of any model. One hour moves TimesFM 2.5's 1h ratio on BTC by 0.37 and reverses
+its ranking against the benchmark on two of three assets. Studies that evaluate each model from
 its own release date, or that end a sample just before a crash, can therefore report a
 "win" or a "loss" that depends on the calendar. We draw three practical rules. Compare
 models on common windows. Report the ratio without the worst window and the share of
@@ -716,11 +668,10 @@ windows won alongside the mean. And do not read a significant DM test from a sam
 has not yet contained a tail event; pre-register how long to wait.
 <!-- source: docs/results-v1.md (tail sensitivity table: TimesFM 2.5 BTC 1.215 → 0.842) -->
 
-**What a "win" means.** QLIKE penalises under-prediction heavily, so a model can be better on
-most hours and worse on average, as TimesFM 2.5 and TiRex are on their PR samples, or the
-reverse, as TTM is. The pre-registered estimand is the mean, because that is what QLIKE
-ranks and what a risk manager pays for in a crash; the rank-based tests describe the typical
-hour. A claim of superiority should say which one it means.
+**What a "win" means.** A model can be better on most hours and worse on average, as TimesFM
+2.5 and TiRex are on their PR samples, or the reverse, as TTM is. The pre-registered
+estimand is the mean, which is what QLIKE ranks and what a risk manager pays for in a crash.
+A claim of superiority should say which one it means.
 
 **The thesis.** The recorded thesis is that TSFMs match but do not beat a properly specified
 HAR. The pre-live evidence is mixed. Against the seasonal benchmark, the probabilistic TSFMs
@@ -731,14 +682,10 @@ forecasters suggests that, under QLIKE, the value of a TSFM lies in its predicti
 distribution, not in its point path. The live test, with its pre-registered waiting rule,
 decides.
 
-**What the design does not establish.** A live sample removes both leakage channels for the
-forecasts it contains, but it does not make the models comparable in other respects. The
-TSFMs run zero-shot with one input specification fixed in advance, so a TSFM that would do
-better with another context or transform is not given that chance; this is deliberate,
-because a fixed specification cannot be tuned on test data.
-
 **Limitations.**
 
+- *Fixed specification.* Each TSFM runs zero-shot with one input specification fixed in
+  advance; a TSFM that would do better with another context is not given that chance.
 - *One venue and three correlated assets.* All data come from Binance spot, and BTC, ETH and
   SOL are highly correlated, so the hypotheses of each family are far from independent. Holm
   is valid under dependence but conservative.
@@ -746,27 +693,23 @@ because a fixed specification cannot be tuned on test data.
 - *CPU inference.* TSFMs run on CPU within a 45-minute issuance slot, which favours small
   checkpoints (Moirai-2 is run in its small version) and rules out ensembles.
   <!-- source: docs/PREREGISTRATION.md §3; docs/PROTOCOL.md §8 -->
-- *DVOL* includes a variance risk premium, covers BTC and ETH only, and is annualised over 30
-  days; it measures what the options market prices, not its best forecast.
 - *Power and design inputs.* The 0.05 equivalence margin needs about four years at any
   horizon. The power study used the pre-freeze Chronos-2 series ($\hat\theta = +0.031$ at
   1h), while the frozen-code pooled 1h ratio of 0.830 corresponds to
   $\hat\theta \approx -0.19$, and live tails may be heavier than those of one PR year.
   <!-- source: docs/POWER.md §2, §3, §5; docs/results-v1.md (PR main table, chronos-2 1h pooled 0.8301; log computed) -->
-- *Amendment on the go-live date.* A4 was adopted after three 1h windows had closed; the
-  provisional score of the first was displayed once. The design used backtest and
-  post-release data only, and the amendment records this.
+- *Amendment on the go-live date.* A4 was adopted after three 1h windows had closed and the
+  provisional score of the first had been displayed once; the design used pre-live data only.
   <!-- source: docs/PREREGISTRATION.md, amendment A4 full text -->
-- *Placebo.* The H3 placebo shows that the DiD does not isolate contamination. A staggered
-  event study across release dates is planned but not pre-registered.
+- *Placebo.* Since the DiD does not isolate contamination, a staggered event study across
+  release dates is planned, but it is not pre-registered.
   <!-- source: docs/DECISIONS.md §5 -->
 
 # Reproducibility
 
-The code is MIT-licensed and the forecasts and scores are CC BY 4.0. The repository is
-`github.com/Ahmed-Berrada/volarena`: code on `main` (tag `protocol-v1.0`), live state on the
-orphan branch `live`, served as static files (scores with `status` and `final`, ledger,
-forecasts, TSA tokens, proofs and reconciliation log).
+Code (MIT) is on `main` of `github.com/Ahmed-Berrada/volarena` at tag `protocol-v1.0`;
+forecasts, scores, ledger and proofs (CC BY 4.0) are served as static files from the branch
+`live`.
 <!-- source: README.md; docs/DATA_API.md -->
 
 ```bash
@@ -779,9 +722,8 @@ uv run volarena look                     # group-sequential decision; refuses be
 uv run volarena verify && uv run volarena verify-timing && uv run volarena verify-tsa
 ```
 
-A single RFC 3161 token can be checked without the package with `openssl ts -verify`
-against the CA files in `docs/tsa/`, the Sigstore attestations with `gh attestation verify`,
-and the daily anchors with `ots verify`.
+Tokens, attestations and anchors can also be checked without the package (`openssl ts
+-verify`, `gh attestation verify`, `ots verify`).
 <!-- source: README.md "How conclusions are reached"; docs/DATA_API.md "Examples"; docs/PROTOCOL.md §8 amendment A1 -->
 
 **Transparency note: an analysis bug.** While generating the frozen-code results we found
@@ -823,10 +765,4 @@ All amendments are dated and non-retroactive. A1–A6 were adopted on the go-liv
 | A5 | H2 recipe frozen: `chronos-2-ft`, LoRA, learning rate $10^{-5}$, 1,000 steps, batch 64, trained on 2020–2025; holdout 2026-01-01 to 2026-11-28 | Makes H2 testable without hyperparameter search on test data |
 | A6 | Moirai-2 and TTM r2 enter as a secondary family, isolated environments, separate Holm correction | More TSFM families; the frozen primary boundaries are unchanged |
 | A7 | The keeper no longer stops itself; an hourly native cron restarts the chain if it breaks. No forecast window was lost | One success does not prove an irregular scheduler is reliable |
-
-**Amendment A4, disclosure (summary).** At the date of A4, three 1h windows had closed, and
-the provisional scores of the first one (17:00–18:00 UTC) had been displayed once on the
-operator's terminal and on the public leaderboard. The design was derived from backtest and
-post-release data only and does not use them. A4 replaces both the earlier descriptive
-interim look (2027-02-14) and the fixed confirmatory date (2027-12-01).
-<!-- source: docs/PREREGISTRATION.md "Amendment A4, full text"; docs/PROTOCOL.md §8 amendment A7 -->
+<!-- source: docs/PROTOCOL.md §8 amendment A7 -->

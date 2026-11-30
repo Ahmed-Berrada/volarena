@@ -39,10 +39,20 @@ Or use `--natbib` to keep BibTeX:
 pandoc paper.md --natbib -s -o paper.tex   # then upload paper.tex and refs.bib
 ```
 
+## Status (2026-11-30)
+
+The pre-live results are filled from `docs/results-v1.md` (frozen code, regenerated after
+the pandas 3 window-spacing fix). One row is computed rather than copied: the `log-har`
+row of the common-window table (and the ratios against `log-har` quoted beside it), i.e.
+mean QLIKE of `log-har` / `log-har-s` and TSFM / `log-har` on the windows selected by
+`scripts/common_windows.py`. The remaining placeholders need the live looks (first look
+2027-02-27), the `chronos-2-ft` checkpoint, or a dvol analysis that `results-v1.md` does not
+contain.
+
 ## Before submission
 
-1. Fill every `[[RESULTS: ...]]` from `docs/results-v1.md` and from the live looks
-   (`volarena look`). Add a source comment to each new number.
+1. Fill every remaining `[[RESULTS: ...]]` from the live looks (`volarena look`). Add a
+   source comment to each new number.
 2. Check that `grep -n "\[\[RESULTS" paper.md` returns nothing.
 3. Check the length: 8–12 pages in the PDF build above.
 4. Read the full text of every cited arXiv paper. Only abstracts were checked.

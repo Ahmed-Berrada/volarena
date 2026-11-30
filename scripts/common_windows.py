@@ -60,6 +60,21 @@ def main(root: str) -> None:
                 continue
             start = max(RELEASE[c.split("@")[0]] for c in tsfms)
             sub = q.loc[(q.index >= start) & (q.index < LIVE_START), tsfms + [BENCH[h]]].dropna()
+            if h == "1h" and "log-har@1" in q:
+                # The non-seasonal benchmark on the same windows (shortcut 1 of the paper).
+                ns = q.loc[sub.index, "log-har@1"]
+                diff = ns - sub[BENCH[h]]
+                print(
+                    f"| {h} | {a} | {start} | {len(sub)} | log-har@1 (no seasonality) | "
+                    f"{ns.mean() / sub[BENCH[h]].mean():.3f} | {diff.median():+.4f} | "
+                    f"{(diff < 0).mean():.2f} |"
+                )
+                for m in sorted(tsfms):
+                    print(
+                        f"| {h} | {a} | {start} | {len(sub)} | {m} vs log-har@1 | "
+                        f"{sub[m].mean() / ns.mean():.3f} | {(sub[m] - ns).median():+.4f} | "
+                        f"{(sub[m] < ns).mean():.2f} |"
+                    )
             for m in sorted(tsfms):
                 diff = sub[m] - sub[BENCH[h]]
                 print(
