@@ -120,3 +120,53 @@ def test_results_link(tmp_path, monkeypatch):
     assert "results-v1.md" not in site._results_html()
     doc.write_text("# results")
     assert "blob/main/docs/results-v1.md" in site._results_html()
+
+
+# --- backtest findings (docs/findings.json, derived from docs/results-v1.md) ----------------
+
+
+def _findings_module():
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "scripts" / "findings.py"
+    spec = importlib.util.spec_from_file_location("findings_script", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_findings_json_matches_results_doc():
+    """The committed findings.json must be exactly what results-v1.md yields today."""
+    if not site.RESULTS_V1.exists() or not site.FINDINGS.exists():
+        pytest.skip("results not published")
+    fresh = _findings_module().extract(site.RESULTS_V1.read_text())
+    assert json.loads(site.FINDINGS.read_text()) == fresh
+    assert {r["horizon"] for r in fresh["ratios"]} == {"1h", "1d", "1w"}
+    assert fresh["placebo_1d"]["series"] == 15
+    assert fresh["crash"]["ratio_with"] > 1 > fresh["crash"]["ratio_without"]
+
+
+def test_findings_section_renders_and_degrades():
+    assert site._findings_html(None) == ""
+    f = site.load_findings()
+    if f is None:
+        pytest.skip("findings.json not published")
+    out = site._findings_html(f)
+    assert "id='findings'" in out and "Shortcut 3" in out
+    assert "style=" not in out  # the CSP allows the hashed stylesheet only
+    assert out.count("<tr><td class='l'>") == len(site.FINDING_MODELS)
+    assert [site._ratio_class(x) for x in (0.8, 0.9, 1.0, 1.1, 1.3)] == [
+        "g2",
+        "g1",
+        "n",
+        "b1",
+        "b2",
+    ]
+
+
+def test_load_findings_tolerates_bad_file(tmp_path):
+    bad = tmp_path / "f.json"
+    bad.write_text("{not json")
+    assert site.load_findings(bad) is None
+    assert site.load_findings(tmp_path / "missing.json") is None

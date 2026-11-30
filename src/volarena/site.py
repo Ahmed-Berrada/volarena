@@ -37,6 +37,7 @@ API_SCHEMA_VERSION = "1"
 DOCS_DIR = Path(__file__).resolve().parents[2] / "docs"
 RESULTS_V1 = DOCS_DIR / "results-v1.md"
 PAPER_HTML = DOCS_DIR / "paper" / "paper.html"
+FINDINGS = DOCS_DIR / "findings.json"  # headline backtest figures (scripts/findings.py)
 CHART_MIN_WINDOWS = 10
 CHART_MODELS = 4  # best-ranked models drawn next to the benchmark
 CHART_POINTS = 240  # each line is downsampled to at most this many points
@@ -387,6 +388,26 @@ overflow-x:auto;font:.84rem/1.6 var(--mono);margin:.6rem 0}
 ol.verify{padding-left:1.25rem;max-width:46rem}ol.verify li{margin:.4rem 0}
 .links{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.4rem 2rem;
 list-style:none;padding:0;margin:.75rem 0}
+.find-lede{font-family:var(--serif);font-size:1.2rem;line-height:1.45;max-width:46rem;
+margin:.6rem 0 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem;
+margin:1.25rem 0 0}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:1rem 1.1rem}
+.card .k{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.card h3{margin:.25rem 0 .5rem}.card .big{font:600 2rem/1.1 var(--serif);margin:.2rem 0 .4rem;
+font-variant-numeric:tabular-nums}.card p{font-size:.93rem;margin:.3rem 0 0}
+.mx th.grp{text-align:center;border-bottom:1px solid var(--rule)}
+.mx td.c{text-align:center;font-variant-numeric:tabular-nums}
+.mx .g2,.key .g2{background:color-mix(in srgb,var(--ok) 30%,transparent)}
+.mx .g1,.key .g1{background:color-mix(in srgb,var(--ok) 13%,transparent)}
+.mx .b1,.key .b1{background:color-mix(in srgb,var(--bench) 13%,transparent)}
+.mx .b2,.key .b2{background:color-mix(in srgb,var(--bench) 30%,transparent)}
+.mx td.sep,.mx th.sep{border-left:1px solid var(--rule)}
+.mx td.l,.mx th.l{position:sticky;left:0;background:var(--surface);z-index:1}
+.key{display:flex;flex-wrap:wrap;gap:.3rem 1rem;font-size:.82rem;color:var(--mute);
+margin:.5rem 0 0;padding:0;list-style:none}.key span{display:inline-block;width:.9rem;
+height:.9rem;border-radius:2px;vertical-align:-.15rem;margin-right:.35rem;
+border:1px solid var(--rule)}
 footer{margin-top:4rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;
 color:var(--mute)}
 @media (max-width:40rem){main{padding-top:1.75rem}th,td{padding:.4rem .45rem}
@@ -753,6 +774,122 @@ def _results_html(scores: pd.DataFrame | None = None, now: pd.Timestamp | None =
     return "<h2 id='results'>Pre-registered results</h2>" + body
 
 
+# --- backtest findings -------------------------------------------------------------------
+
+FINDING_MODELS = ("chronos-2", "timesfm-2.5", "tirex", "moirai-2", "ttm")
+
+
+def _ratio_class(r: float) -> str:
+    """Five-step scale of a QLIKE ratio (TSFM / benchmark): below 1 the TSFM loses less."""
+    if r < 0.85:
+        return "g2"
+    if r < 0.97:
+        return "g1"
+    if r <= 1.03:
+        return "n"
+    return "b1" if r <= 1.15 else "b2"
+
+
+def load_findings(path: Path | None = None) -> dict | None:
+    path = path or FINDINGS
+    if not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def _findings_html(f: dict | None) -> str:
+    """Headline of the frozen-code backtest: the common-window ratio matrix and the three
+    shortcuts. Static (the backtest is frozen); the live leaderboard stays separate."""
+    if not f:
+        return ""
+    by = {(r["horizon"], r["asset"], r["model"]): r for r in f["ratios"]}
+    assets = [a for a in ASSET_NAMES if any(k[1] == a for k in by)]
+    hz = [h for h in HORIZONS if any(k[0] == h for k in by)]
+    head1 = "".join(
+        f"<th class='grp sep' colspan='{len(assets)}'>{HORIZON_NAME[h]}</th>" for h in hz
+    )
+    head2 = "".join(
+        f"<th class='c{' sep' if i == 0 else ''}'>{a}</th>"
+        for _h in hz
+        for i, a in enumerate(assets)
+    )
+    body = []
+    for m in FINDING_MODELS:
+        cells = []
+        for h in hz:
+            for i, a in enumerate(assets):
+                r = by.get((h, a, m))
+                sep = " sep" if i == 0 else ""
+                if r is None:
+                    cells.append(f"<td class='c{sep}'>–</td>")
+                    continue
+                tip = (
+                    f"{m}, {HORIZON_NAME[h]} {a}: mean QLIKE {r['ratio']:.3f}× the benchmark; "
+                    f"lower loss in {r['share_better']:.0%} of {r['n']} windows"
+                )
+                cells.append(
+                    f"<td class='c {_ratio_class(r['ratio'])}{sep}' title='{esc(tip)}'>"
+                    f"{r['ratio']:.2f}</td>"
+                )
+        body.append(f"<tr><td class='l'>{esc(m)}</td>{''.join(cells)}</tr>")
+    w = f["window"]
+    ns = [x["ratio"] for x in f["seasonality"]["no_season_vs_seasonal"]]
+    cr = f["crash"]
+    pl = f["placebo_1d"]
+    mk = f.get("market_1d", [])
+    pct = f"{round((min(ns) - 1) * 100)}–{round((max(ns) - 1) * 100)} %"
+    market = ""
+    if mk:
+        b1 = sorted(x["b1"] for x in mk)
+        vrp = sorted(x["vrp_share"] for x in mk)
+        market = (
+            "<p class='note'>Market check: Deribit implied volatility exceeds the realized one "
+            f"in {vrp[0]:.0%}–{vrp[-1]:.0%} of daily windows (a volatility risk premium) yet "
+            f"adds information to the benchmark at 1 day (encompassing coefficient "
+            f"{b1[0]:.2f}–{b1[-1]:.2f}, p &lt; 10<sup>−6</sup>).</p>"
+        )
+    return (
+        "<h2 id='findings'>What the backtest found</h2>"
+        "<p class='find-lede'>On "
+        f"{f['n_1h']:,} hourly windows that no model could have seen in pretraining "
+        f"({esc(w['from'])} to {esc(w['to'])}), the four probabilistic foundation models "
+        "beat a seasonal econometric benchmark at 1 hour on BTC and SOL but not on "
+        "average at 1 week, "
+        "and three common shortcuts can manufacture a much larger win.</p>"
+        "<div class='panel'><h3>Mean QLIKE, foundation model ÷ benchmark, same windows</h3>"
+        "<p class='note'>Below 1 the foundation model loses less. Benchmark: log-HAR with "
+        "hour-of-day terms at 1 hour, log-HAR at 1 day and 1 week. Hover a cell (desktop) "
+        "for the share of windows won. Descriptive: the confirmatory test is the live one.</p>"
+        "<div class='wrap' tabindex='0' role='region' aria-label='Backtest ratio matrix'>"
+        "<table class='mx'><thead>"
+        f"<tr><th class='l' rowspan='2'>Model</th>{head1}</tr><tr>{head2}</tr></thead>"
+        f"<tbody>{''.join(body)}</tbody></table></div>"
+        "<ul class='key'><li><span class='g2'></span>&lt; 0.85</li>"
+        "<li><span class='g1'></span>0.85–0.97</li><li><span></span>0.97–1.03</li>"
+        "<li><span class='b1'></span>1.03–1.15</li><li><span class='b2'></span>&gt; 1.15</li>"
+        "</ul></div>"
+        "<div class='cards'>"
+        "<div class='card'><div class='k'>Shortcut 1</div><h3>A benchmark without seasonality"
+        f"</h3><div class='big'>+{pct}</div><p>Dropping hour-of-day terms from log-HAR raises "
+        f"its 1-hour loss by {pct}. Against that weakened model, every foundation model wins "
+        f"on every asset (ratios ≤ {f['seasonality']['tsfm_vs_no_season_max']:.2f}).</p></div>"
+        "<div class='card'><div class='k'>Shortcut 2</div><h3>One hour picks the winner</h3>"
+        f"<div class='big'>{cr['ratio_without']:.2f} → {cr['ratio_with']:.2f}</div>"
+        f"<p>The crash hour of {esc(cr['hour'])} UTC alone moves {esc(cr['model'])}'s "
+        f"{esc(cr['asset'])} ratio across 1. Samples starting just before or after it "
+        "give opposite rankings, so models are compared on common windows only.</p></div>"
+        "<div class='card'><div class='k'>Shortcut 3</div><h3>Backtesting on training years"
+        f"</h3><div class='big'>{pl['fails']} of {pl['series']}</div><p>A "
+        "difference-in-differences between pre- and post-release periods cannot isolate "
+        f"contamination: its placebo fails on {pl['fails']} of {pl['series']} daily series. "
+        "Only a live, timestamped test removes the doubt, which is why this one exists.</p>"
+        "</div></div>" + market
+    )
+
+
 def render(scores: pd.DataFrame, ledger: Ledger, now: pd.Timestamp) -> str:
     now = pd.Timestamp(now)
     now = now.tz_localize("UTC") if now.tzinfo is None else now.tz_convert("UTC")
@@ -771,10 +908,12 @@ def render(scores: pd.DataFrame, ledger: Ledger, now: pd.Timestamp) -> str:
         "with QLIKE once the window closes. It is a methodological audit, not a trading "
         "signal: one venue (Binance spot), three highly correlated assets.</p></header>",
         _facts(entries, proofs, scores, now, ledger),
-        "<nav aria-label='Sections'><a href='#upcoming'>Committed</a>"
+        "<nav aria-label='Sections'><a href='#findings'>Findings</a>"
+        "<a href='#upcoming'>Committed</a>"
         "<a href='#h-1h'>1 hour</a><a href='#h-1d'>1 day</a><a href='#h-1w'>1 week</a>"
         "<a href='#verify'>Verify</a><a href='#results'>Results</a>"
         "<a href='#data'>Data</a></nav>",
+        _findings_html(load_findings()),
         _upcoming_html(upcoming(ledger, proofs, now), now),
         _boards_html(scores, lb, records),
         _verify_html(entries),

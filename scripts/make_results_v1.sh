@@ -64,3 +64,4 @@ EOF
 } > "$out"
 rm -rf "$tmp"
 echo "wrote $out"
+uv run python scripts/findings.py   # headline figures for the site, derived from $out

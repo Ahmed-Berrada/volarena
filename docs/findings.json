@@ -1,0 +1,413 @@
+{
+ "source": "docs/results-v1.md",
+ "window": {
+  "from": "2025-11-04",
+  "to": "2026-11-28"
+ },
+ "n_1h": 1331,
+ "ratios": [
+  {
+   "horizon": "1h",
+   "asset": "BTC",
+   "model": "chronos-2",
+   "n": 1331,
+   "ratio": 0.759,
+   "share_better": 0.58
+  },
+  {
+   "horizon": "1h",
+   "asset": "BTC",
+   "model": "moirai-2",
+   "n": 1331,
+   "ratio": 0.848,
+   "share_better": 0.57
+  },
+  {
+   "horizon": "1h",
+   "asset": "BTC",
+   "model": "timesfm-2.5",
+   "n": 1331,
+   "ratio": 0.842,
+   "share_better": 0.6
+  },
+  {
+   "horizon": "1h",
+   "asset": "BTC",
+   "model": "tirex",
+   "n": 1331,
+   "ratio": 0.831,
+   "share_better": 0.58
+  },
+  {
+   "horizon": "1h",
+   "asset": "BTC",
+   "model": "ttm",
+   "n": 1331,
+   "ratio": 0.94,
+   "share_better": 0.4
+  },
+  {
+   "horizon": "1h",
+   "asset": "ETH",
+   "model": "chronos-2",
+   "n": 1331,
+   "ratio": 0.89,
+   "share_better": 0.56
+  },
+  {
+   "horizon": "1h",
+   "asset": "ETH",
+   "model": "moirai-2",
+   "n": 1331,
+   "ratio": 1.028,
+   "share_better": 0.57
+  },
+  {
+   "horizon": "1h",
+   "asset": "ETH",
+   "model": "timesfm-2.5",
+   "n": 1331,
+   "ratio": 1.036,
+   "share_better": 0.58
+  },
+  {
+   "horizon": "1h",
+   "asset": "ETH",
+   "model": "tirex",
+   "n": 1331,
+   "ratio": 1.02,
+   "share_better": 0.56
+  },
+  {
+   "horizon": "1h",
+   "asset": "ETH",
+   "model": "ttm",
+   "n": 1331,
+   "ratio": 1.037,
+   "share_better": 0.43
+  },
+  {
+   "horizon": "1h",
+   "asset": "SOL",
+   "model": "chronos-2",
+   "n": 1331,
+   "ratio": 0.835,
+   "share_better": 0.57
+  },
+  {
+   "horizon": "1h",
+   "asset": "SOL",
+   "model": "moirai-2",
+   "n": 1331,
+   "ratio": 0.915,
+   "share_better": 0.56
+  },
+  {
+   "horizon": "1h",
+   "asset": "SOL",
+   "model": "timesfm-2.5",
+   "n": 1331,
+   "ratio": 0.918,
+   "share_better": 0.6
+  },
+  {
+   "horizon": "1h",
+   "asset": "SOL",
+   "model": "tirex",
+   "n": 1331,
+   "ratio": 0.908,
+   "share_better": 0.57
+  },
+  {
+   "horizon": "1h",
+   "asset": "SOL",
+   "model": "ttm",
+   "n": 1331,
+   "ratio": 0.973,
+   "share_better": 0.37
+  },
+  {
+   "horizon": "1d",
+   "asset": "BTC",
+   "model": "chronos-2",
+   "n": 389,
+   "ratio": 0.773,
+   "share_better": 0.51
+  },
+  {
+   "horizon": "1d",
+   "asset": "BTC",
+   "model": "moirai-2",
+   "n": 389,
+   "ratio": 0.873,
+   "share_better": 0.57
+  },
+  {
+   "horizon": "1d",
+   "asset": "BTC",
+   "model": "timesfm-2.5",
+   "n": 389,
+   "ratio": 0.83,
+   "share_better": 0.58
+  },
+  {
+   "horizon": "1d",
+   "asset": "BTC",
+   "model": "tirex",
+   "n": 389,
+   "ratio": 0.794,
+   "share_better": 0.52
+  },
+  {
+   "horizon": "1d",
+   "asset": "BTC",
+   "model": "ttm",
+   "n": 389,
+   "ratio": 1.112,
+   "share_better": 0.35
+  },
+  {
+   "horizon": "1d",
+   "asset": "ETH",
+   "model": "chronos-2",
+   "n": 389,
+   "ratio": 0.957,
+   "share_better": 0.55
+  },
+  {
+   "horizon": "1d",
+   "asset": "ETH",
+   "model": "moirai-2",
+   "n": 389,
+   "ratio": 0.999,
+   "share_better": 0.59
+  },
+  {
+   "horizon": "1d",
+   "asset": "ETH",
+   "model": "timesfm-2.5",
+   "n": 389,
+   "ratio": 0.933,
+   "share_better": 0.61
+  },
+  {
+   "horizon": "1d",
+   "asset": "ETH",
+   "model": "tirex",
+   "n": 389,
+   "ratio": 0.902,
+   "share_better": 0.56
+  },
+  {
+   "horizon": "1d",
+   "asset": "ETH",
+   "model": "ttm",
+   "n": 389,
+   "ratio": 1.09,
+   "share_better": 0.31
+  },
+  {
+   "horizon": "1d",
+   "asset": "SOL",
+   "model": "chronos-2",
+   "n": 389,
+   "ratio": 0.95,
+   "share_better": 0.54
+  },
+  {
+   "horizon": "1d",
+   "asset": "SOL",
+   "model": "moirai-2",
+   "n": 389,
+   "ratio": 0.984,
+   "share_better": 0.61
+  },
+  {
+   "horizon": "1d",
+   "asset": "SOL",
+   "model": "timesfm-2.5",
+   "n": 389,
+   "ratio": 0.908,
+   "share_better": 0.62
+  },
+  {
+   "horizon": "1d",
+   "asset": "SOL",
+   "model": "tirex",
+   "n": 389,
+   "ratio": 0.92,
+   "share_better": 0.58
+  },
+  {
+   "horizon": "1d",
+   "asset": "SOL",
+   "model": "ttm",
+   "n": 389,
+   "ratio": 1.184,
+   "share_better": 0.28
+  },
+  {
+   "horizon": "1w",
+   "asset": "BTC",
+   "model": "chronos-2",
+   "n": 54,
+   "ratio": 1.07,
+   "share_better": 0.35
+  },
+  {
+   "horizon": "1w",
+   "asset": "BTC",
+   "model": "moirai-2",
+   "n": 54,
+   "ratio": 1.077,
+   "share_better": 0.35
+  },
+  {
+   "horizon": "1w",
+   "asset": "BTC",
+   "model": "timesfm-2.5",
+   "n": 54,
+   "ratio": 1.071,
+   "share_better": 0.41
+  },
+  {
+   "horizon": "1w",
+   "asset": "BTC",
+   "model": "tirex",
+   "n": 54,
+   "ratio": 1.093,
+   "share_better": 0.41
+  },
+  {
+   "horizon": "1w",
+   "asset": "BTC",
+   "model": "ttm",
+   "n": 54,
+   "ratio": 1.029,
+   "share_better": 0.35
+  },
+  {
+   "horizon": "1w",
+   "asset": "ETH",
+   "model": "chronos-2",
+   "n": 54,
+   "ratio": 1.158,
+   "share_better": 0.33
+  },
+  {
+   "horizon": "1w",
+   "asset": "ETH",
+   "model": "moirai-2",
+   "n": 54,
+   "ratio": 1.079,
+   "share_better": 0.54
+  },
+  {
+   "horizon": "1w",
+   "asset": "ETH",
+   "model": "timesfm-2.5",
+   "n": 54,
+   "ratio": 1.045,
+   "share_better": 0.54
+  },
+  {
+   "horizon": "1w",
+   "asset": "ETH",
+   "model": "tirex",
+   "n": 54,
+   "ratio": 1.135,
+   "share_better": 0.56
+  },
+  {
+   "horizon": "1w",
+   "asset": "ETH",
+   "model": "ttm",
+   "n": 54,
+   "ratio": 1.088,
+   "share_better": 0.44
+  },
+  {
+   "horizon": "1w",
+   "asset": "SOL",
+   "model": "chronos-2",
+   "n": 54,
+   "ratio": 1.157,
+   "share_better": 0.39
+  },
+  {
+   "horizon": "1w",
+   "asset": "SOL",
+   "model": "moirai-2",
+   "n": 54,
+   "ratio": 1.204,
+   "share_better": 0.41
+  },
+  {
+   "horizon": "1w",
+   "asset": "SOL",
+   "model": "timesfm-2.5",
+   "n": 54,
+   "ratio": 1.052,
+   "share_better": 0.43
+  },
+  {
+   "horizon": "1w",
+   "asset": "SOL",
+   "model": "tirex",
+   "n": 54,
+   "ratio": 1.151,
+   "share_better": 0.39
+  },
+  {
+   "horizon": "1w",
+   "asset": "SOL",
+   "model": "ttm",
+   "n": 54,
+   "ratio": 1.131,
+   "share_better": 0.37
+  }
+ ],
+ "seasonality": {
+  "no_season_vs_seasonal": [
+   {
+    "asset": "BTC",
+    "ratio": 1.198
+   },
+   {
+    "asset": "ETH",
+    "ratio": 1.127
+   },
+   {
+    "asset": "SOL",
+    "ratio": 1.102
+   }
+  ],
+  "tsfm_vs_no_season_max": 0.92
+ },
+ "crash": {
+  "model": "timesfm-2.5",
+  "asset": "BTC",
+  "hour": "2025-10-10 21:00",
+  "ratio_with": 1.215,
+  "ratio_without": 0.842,
+  "loss_diff": 271.0
+ },
+ "placebo_1d": {
+  "fails": 7,
+  "series": 15
+ },
+ "market_1d": [
+  {
+   "asset": "BTC",
+   "vrp_share": 0.76,
+   "b1": 0.27,
+   "p_b1": 1.98e-08
+  },
+  {
+   "asset": "ETH",
+   "vrp_share": 0.74,
+   "b1": 0.24,
+   "p_b1": 1.4e-07
+  }
+ ]
+}
