@@ -248,3 +248,21 @@ frozen protocol**. PROTOCOL.md and PREREGISTRATION.md describe the implementatio
 2. Swarm defaults accepted: publish only derived DVOL forecasts. The documentation agent's
    choices stand: TOST bootstrap 2,000 replications, placebo split 2024-01-01, MDE scaling.
 3. The project iterates towards a product. There is no end date.
+
+## 9. Status (2026-11-30)
+
+| Item | Status |
+|---|---|
+| P0 backlog (items 1–10) | Done. Live since 2026-11-29 16:26 UTC |
+| Sigstore attestations, OpenTimestamps, monthly re-enable | Done (A1). The keeper replaces cron-job.org (A3, A7) |
+| healthchecks.io dead-man switch | Code done. Needs the owner's `HEALTHCHECK_URL` secret |
+| TimesFM 2.5 / TiRex confirmatory-secondary PR runs | Done: [results-v1.md](results-v1.md) |
+| dvol market benchmark | Live (A2). Backtests 2021–2026 and the model-vs-market regressions are in results-v1 |
+| VaR and calibration (ADR-013) | Done: `volarena risk`. Quantile calibration needs live records (`q`) |
+| Analysis code (TOST, Holm, pooled DM, placebo, H4, robustness) | Done: `volarena analyze`. The sequential look is `volarena look` (A4) |
+| Static data API docs | Done: [DATA_API.md](DATA_API.md) |
+| Moirai-2, TTM (legacy envs) | Live as the secondary family (A6). TTM PR is exploratory (A8) |
+| Fine-tuned TSFM (H2) | Recipe frozen (A5), Kaggle script ready. Needs one GPU run by the owner |
+| Operations report, pin check | Done: `volarena live-report`, `volarena check-pins` |
+| Paper | Draft in [paper/](paper/), with a published HTML version |
+| Not done (P2) | Realized kernel and 1-min RV robustness target, staggered event study, ATM IV, vol-targeting value, contribution to TS-Arena or LiveHouse-TS, external submissions |
