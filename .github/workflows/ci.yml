@@ -49,6 +49,9 @@ jobs:
       - name: Every entry has an RFC 3161 token dated before its first window
         working-directory: code
         run: uv run volarena verify-tsa
+      - name: Pinned model revisions still resolve on Hugging Face
+        working-directory: code
+        run: uv run volarena check-pins
       - name: Watchdog - a forecast batch was issued in the last 3 hours
         if: github.event_name == 'schedule'
         working-directory: code

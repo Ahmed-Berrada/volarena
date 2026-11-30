@@ -239,6 +239,7 @@ DELEGATED = {
     "look": "volarena.sequential",
     "risk": "volarena.risk",
     "live-report": "volarena.operations",
+    "check-pins": "volarena.pins",
 }
 
 
