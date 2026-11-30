@@ -14,6 +14,7 @@ uv run volarena analyze --dir results/v1 --sample BT --horizons 1h 1d 1w --no-mc
 uv run volarena risk --dir results/v1 --sample PR --horizon 1d --out "$tmp/risk.md"
 uv run python scripts/common_windows.py results/v1 > "$tmp/common.md"
 uv run python scripts/market.py results/v1/bt_market > "$tmp/market.md"
+uv run python scripts/rv1_robustness.py > "$tmp/rv1.md"   # needs VOLARENA_RAW_DIR archives
 
 {
   cat <<'EOF'
@@ -55,6 +56,7 @@ Key caveats, stated up front:
 
 EOF
   cat "$tmp/common.md"; echo
+  cat "$tmp/rv1.md"; echo
   echo "## Post-release sample (PR)"; sed '1,/^## /{/^## /!d}' "$tmp/pr.md" | sed 's/^## /### /'
   echo; echo "## Before-release sample (BT, descriptive)"; sed '1,/^## /{/^## /!d}' "$tmp/bt.md" | sed 's/^## /### /'
   echo; cat "$tmp/market.md"

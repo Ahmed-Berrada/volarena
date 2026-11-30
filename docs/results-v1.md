@@ -104,6 +104,43 @@ Every zero-shot TSFM present, from the latest of their release dates to the live
 | 1w | SOL | 2025-11-04 | 54 | tirex@1 | 1.151 | +0.0059 | 0.39 |
 | 1w | SOL | 2025-11-04 | 54 | ttm@1 | 1.131 | +0.0136 | 0.37 |
 
+## Robustness to the RV estimator: 1-minute RV target (descriptive)
+
+Same frozen forecasts, re-scored against RV from 1-minute returns. Common window 2025-11-04 to 2026-11-29. `ratio` = mean QLIKE TSFM / benchmark; `ratio rv1` = the same against the 1-minute target. `share better` is against the 1-minute target.
+
+| horizon | asset | model | n | ratio (5-min target) | ratio (1-min target) | share better (1-min) |
+|---|---|---|---:|---:|---:|---:|
+| 1h | BTC | chronos-2@1 | 1331 | 0.759 | 0.726 | 0.59 |
+| 1h | BTC | timesfm-2.5@1 | 1331 | 0.842 | 0.830 | 0.60 |
+| 1h | BTC | tirex@1 | 1331 | 0.831 | 0.818 | 0.57 |
+| 1h | BTC | moirai-2@1 | 1331 | 0.848 | 0.846 | 0.57 |
+| 1h | BTC | ttm@1 | 1331 | 0.940 | 0.923 | 0.42 |
+| 1d | BTC | chronos-2@1 | 389 | 0.773 | 0.820 | 0.49 |
+| 1d | BTC | timesfm-2.5@1 | 389 | 0.830 | 0.894 | 0.58 |
+| 1d | BTC | tirex@1 | 389 | 0.794 | 0.840 | 0.53 |
+| 1d | BTC | moirai-2@1 | 389 | 0.873 | 0.949 | 0.56 |
+| 1d | BTC | ttm@1 | 389 | 1.112 | 1.117 | 0.34 |
+| 1h | ETH | chronos-2@1 | 1331 | 0.890 | 0.864 | 0.57 |
+| 1h | ETH | timesfm-2.5@1 | 1331 | 1.036 | 1.026 | 0.58 |
+| 1h | ETH | tirex@1 | 1331 | 1.020 | 0.995 | 0.57 |
+| 1h | ETH | moirai-2@1 | 1331 | 1.028 | 1.052 | 0.57 |
+| 1h | ETH | ttm@1 | 1331 | 1.037 | 1.016 | 0.45 |
+| 1d | ETH | chronos-2@1 | 389 | 0.957 | 0.999 | 0.54 |
+| 1d | ETH | timesfm-2.5@1 | 389 | 0.933 | 0.986 | 0.60 |
+| 1d | ETH | tirex@1 | 389 | 0.902 | 0.928 | 0.57 |
+| 1d | ETH | moirai-2@1 | 389 | 0.999 | 1.068 | 0.58 |
+| 1d | ETH | ttm@1 | 389 | 1.090 | 1.105 | 0.31 |
+| 1h | SOL | chronos-2@1 | 1331 | 0.835 | 0.797 | 0.56 |
+| 1h | SOL | timesfm-2.5@1 | 1331 | 0.918 | 0.914 | 0.58 |
+| 1h | SOL | tirex@1 | 1331 | 0.908 | 0.891 | 0.56 |
+| 1h | SOL | moirai-2@1 | 1331 | 0.915 | 0.932 | 0.56 |
+| 1h | SOL | ttm@1 | 1331 | 0.973 | 0.972 | 0.40 |
+| 1d | SOL | chronos-2@1 | 389 | 0.950 | 0.974 | 0.52 |
+| 1d | SOL | timesfm-2.5@1 | 389 | 0.908 | 0.924 | 0.61 |
+| 1d | SOL | tirex@1 | 389 | 0.920 | 0.940 | 0.56 |
+| 1d | SOL | moirai-2@1 | 389 | 0.984 | 1.029 | 0.59 |
+| 1d | SOL | ttm@1 | 389 | 1.184 | 1.200 | 0.28 |
+
 ## Tail sensitivity of the pre-registered PR ratios (descriptive)
 
 Mean QLIKE ratio on each model's own PR sample, then without its single most extreme window and without the top 1 % (by |loss difference|). QLIKE = RV/F − log(RV/F) − 1 explodes when RV is many times F, so one crash hour can decide a ranking.
