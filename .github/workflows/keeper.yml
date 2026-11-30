@@ -7,6 +7,8 @@ name: keeper
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "41 * * * *" # restarts the chain if it ever breaks (queued behind a running keeper)
 
 permissions:
   actions: write
@@ -14,7 +16,7 @@ permissions:
 
 concurrency:
   group: keeper
-  cancel-in-progress: true
+  cancel-in-progress: false # a new keeper waits for the running one; at most one is pending
 
 jobs:
   keep:
