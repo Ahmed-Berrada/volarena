@@ -25,10 +25,12 @@ uv run --no-project --with pypandoc_binary python build_html.py   # writes paper
 ```
 
 The output is a standalone HTML5 file with citations rendered by `--citeproc`, a table of
-contents, numbered sections, MathJax 3.2.2 from jsDelivr, and the stylesheet of `paper.css`
-inlined (system fonts, 760 px column, light and dark via `prefers-color-scheme`, tables
-that scroll horizontally on phones). The `<!-- source -->` comments are not copied to the
-HTML. Math needs a network connection to render.
+contents, numbered sections, math as native MathML, a navigation bar back to the leaderboard
+(`paper-nav.html`) and the stylesheet of `paper.css` inlined (the site's palette, headings in
+the self-hosted Source Serif 4, 760 px column, light and dark via `prefers-color-scheme`,
+tables that scroll horizontally on phones). The page loads no script and nothing from a
+third party; a Content-Security-Policy without `script-src` enforces it, and the build fails
+if a `<script>` appears. The `<!-- source -->` comments are not copied to the HTML.
 
 ### PDF and LaTeX
 
