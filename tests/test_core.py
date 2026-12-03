@@ -296,7 +296,7 @@ def test_site_builds_empty_and_with_scores(tmp_path, monkeypatch):
     live.score(full.index[-1] + pd.Timedelta(hours=1), live_dir, data_dir)
     site.build(T0, live_dir, site_dir)
     page = (site_dir / "index.html").read_text()
-    assert "BTC · 1h" in page and "har@1" in page
+    assert "BTC · 1h" in page and "<td class='l'>har" in page
 
 
 def test_gap_did_is_zero_when_nothing_changes_and_detects_a_gap():

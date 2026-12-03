@@ -39,6 +39,10 @@ RESULTS_V1 = DOCS_DIR / "results-v1.md"
 PAPER_HTML = DOCS_DIR / "paper" / "paper.html"
 OG_IMAGE = DOCS_DIR / "og.png"  # social preview, 1200x630 (scripts/og_image.py)
 FINDINGS = DOCS_DIR / "findings.json"  # headline backtest figures (scripts/findings.py)
+SITE_ASSETS = DOCS_DIR / "site-assets"  # self-hosted font (OFL), copied next to index.html
+AUTHOR = "Ahmed BERRADA"
+AUTHOR_URL = "https://github.com/Ahmed-Berrada"
+FIRST_LOOK = "2027-02-27"  # day 90 of the live test (amendment A4)
 CHART_MIN_WINDOWS = 10
 CHART_MODELS = 4  # best-ranked models drawn next to the benchmark
 CHART_POINTS = 240  # each line is downsampled to at most this many points
@@ -177,6 +181,12 @@ def _family(f: str) -> str:
     return f"<span class='fam fam-{esc(key)}'>{esc(label)}</span>"
 
 
+def _name(model: str) -> str:
+    """Display name: the protocol version suffix ``@1`` is dropped (ids are unchanged in the
+    data and the API); any other version is shown."""
+    return model.removesuffix("@1")
+
+
 def _fmt(x: float, spec: str, empty: str = "–") -> str:
     return empty if x is None or not np.isfinite(x) else format(x, spec)
 
@@ -241,7 +251,7 @@ def chart(scores: pd.DataFrame, rows: pd.DataFrame, asset: str, horizon: str) ->
         )
         tag = " <span class='mute'>benchmark</span>" if m == bench else ""
         legend.append(
-            f"<li><span class='sw {cls}'></span>{esc(m)}{tag}"
+            f"<li><span class='sw {cls}'></span>{esc(_name(m))}{tag}"
             f"<span class='num'>{float(common[m].mean()):.4f}</span></li>"
         )
     ticks = "".join(
@@ -253,7 +263,7 @@ def chart(scores: pd.DataFrame, rows: pd.DataFrame, asset: str, horizon: str) ->
     label = (
         f"Cumulative mean QLIKE, {asset} {horizon}, {n} common windows from "
         f"{first:%Y-%m-%d} to {last:%Y-%m-%d}. Final values: "
-        + "; ".join(f"{m} {float(common[m].mean()):.4f}" for m in drawn)
+        + "; ".join(f"{_name(m)} {float(common[m].mean()):.4f}" for m in drawn)
     )
     return (
         "<figure class='chart'>"
@@ -302,16 +312,18 @@ def timeline(g: dict, now: pd.Timestamp) -> str:
 # --- page --------------------------------------------------------------------------------
 
 CSS = """
+@font-face{font-family:"Source Serif 4";src:url(fonts/source-serif-4.woff2) format("woff2");
+font-weight:200 900;font-style:normal;font-display:swap}
 :root{--bg:#f3f5f7;--surface:#fff;--ink:#132030;--mute:#5b6878;--rule:#d8dee5;
 --soft:#e9edf1;--acc:#0b57a4;--bench:#b35309;--c1:#0b57a4;--c2:#7a3fd1;--c3:#0f7a6d;
---c4:#8a96a3;--naive:#6b7785;--econ:#0b57a4;--tsfm:#7a3fd1;--implied:#0f7a6d;--ok:#1d7a46;
---serif:Charter,"Bitstream Charter","Iowan Old Style","Sitka Text",Cambria,Georgia,serif;
+--c4:#8a96a3;--ok:#1d7a46;
+--serif:"Source Serif 4",Charter,"Bitstream Charter","Iowan Old Style","Sitka Text",Cambria,
+Georgia,serif;
 --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#0e151d;--surface:#151e28;--ink:#e3e9ef;
 --mute:#94a2b1;--rule:#283544;--soft:#1c2733;--acc:#7db3ec;--bench:#f2a65e;--c1:#7db3ec;
---c2:#b99af2;--c3:#5cc6b6;--c4:#7d8a98;--naive:#9aa6b3;--econ:#7db3ec;--tsfm:#b99af2;
---implied:#5cc6b6;--ok:#62c48d;color-scheme:dark}}
+--c2:#b99af2;--c3:#5cc6b6;--c4:#7d8a98;--ok:#62c48d;color-scheme:dark}}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
 main{max-width:68rem;margin:0 auto;padding:2.5rem 1rem 4rem}
@@ -319,10 +331,24 @@ a{color:var(--acc);text-underline-offset:.15em}
 a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acc);
 outline-offset:2px;border-radius:2px}
 h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.2;margin:0}
-h1{font-size:clamp(2.25rem,6vw,3.5rem);letter-spacing:-.01em}
+h1{font-size:clamp(2.5rem,7vw,4rem);letter-spacing:-.02em;font-weight:650}
+h2,h3,.tag,.find-lede{text-wrap:balance}p,li{text-wrap:pretty}
 .tag{font-family:var(--serif);font-size:clamp(1.25rem,3vw,1.6rem);margin:.35rem 0 1rem;
 line-height:1.3}
-.lede{max-width:44rem;color:var(--mute);margin:0}
+.lede{max-width:42rem;margin:0;font-size:1.06rem}
+.lede-note{max-width:42rem;margin:.6rem 0 0;color:var(--mute);font-size:.92rem}
+.how{list-style:none;padding:0;margin:1.75rem 0 0;display:grid;gap:1rem 1.5rem;
+grid-template-columns:repeat(auto-fit,minmax(13.5rem,1fr));counter-reset:how}
+.how li{counter-increment:how;border-top:2px solid var(--ink);padding-top:.55rem;font-size:.92rem}
+.how li::before{content:counter(how,decimal-leading-zero);font:600 .8rem var(--mono);
+color:var(--bench);display:block;margin-bottom:.15rem}
+.how b{display:block;font:600 1.12rem/1.25 var(--serif);margin-bottom:.2rem}
+.how span{color:var(--mute)}
+.skip{position:absolute;left:-999px;top:.5rem;z-index:3;background:var(--surface);
+padding:.5rem .8rem;border:1px solid var(--rule);border-radius:4px}.skip:focus{left:.5rem}
+.caution{border-left:3px solid var(--bench);
+background:color-mix(in srgb,var(--bench) 7%,transparent);padding:.5rem .75rem;
+margin:.6rem 0 .2rem;font-size:.88rem;max-width:none}
 h2{font-size:1.6rem;margin:3.5rem 0 .5rem;scroll-margin-top:3.5rem}
 h3{font-size:1.2rem;margin:0}
 p{margin:.5rem 0;max-width:46rem}.mute{color:var(--mute)}
@@ -332,7 +358,7 @@ nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid
 margin:2rem -1rem 0;padding:.6rem 1rem;overflow-x:auto;white-space:nowrap}
 nav a{display:inline-block;margin-right:1.25rem;color:var(--ink);text-decoration:none;
 font-size:.95rem}nav a:hover{color:var(--acc);text-decoration:underline}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr));gap:0;
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;
 margin:2rem 0 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
 .facts div{padding:.75rem 1rem .75rem 0}
 .facts dt{font-size:.82rem;color:var(--mute)}.facts dd{margin:0;font-size:1.02rem}
@@ -359,10 +385,10 @@ border-bottom-color:var(--rule);vertical-align:bottom}
 th.l,td.l{text-align:left}tbody tr:last-child td{border-bottom:0}
 tr.is-bench td{background:color-mix(in srgb,var(--bench) 9%,transparent)}
 tr.is-bench td:first-child{box-shadow:inset 3px 0 0 var(--bench)}
-.fam{display:inline-block;font-size:.78rem;padding:.05rem .45rem;border-radius:999px;
-border:1px solid currentColor;line-height:1.4}
-.fam-naive{color:var(--naive)}.fam-econometric{color:var(--econ)}.fam-tsfm{color:var(--tsfm)}
-.fam-implied{color:var(--implied)}.fam-ml{color:var(--mute)}
+.fam{display:inline-block;font-size:.78rem;padding:.02rem .4rem;border-radius:3px;
+border:1px solid var(--rule);color:var(--mute);line-height:1.4}
+.fam-tsfm{border-color:color-mix(in srgb,var(--ink) 45%,transparent);color:var(--ink)}
+tbody tr:hover td{background:color-mix(in srgb,var(--soft) 60%,transparent)}
 .btag{font-size:.75rem;color:var(--bench);margin-left:.4rem}
 .board{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem;margin-top:1rem}
 .counts{display:flex;flex-wrap:wrap;gap:.2rem 1rem;font-size:.85rem;color:var(--mute);
@@ -411,6 +437,9 @@ font-variant-numeric:tabular-nums}.card p{font-size:.93rem;margin:.3rem 0 0}
 margin:.5rem 0 0;padding:0;list-style:none}.key span{display:inline-block;width:.9rem;
 height:.9rem;border-radius:2px;vertical-align:-.15rem;margin-right:.35rem;
 border:1px solid var(--rule)}
+@media (min-width:48rem){.facts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+footer p{max-width:none;margin:.2rem 0}
 footer{margin-top:4rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;
 color:var(--mute)}
 @media (max-width:40rem){main{padding-top:1.75rem}th,td{padding:.4rem .45rem}
@@ -432,10 +461,10 @@ DESCRIPTION = (
 )
 
 
-def _head(css: str) -> str:
+def _head(css: str, title: str = "VolArena: live volatility-forecast benchmark") -> str:
     digest = base64.b64encode(hashlib.sha256(css.encode()).digest()).decode()
     csp = (
-        f"default-src 'none'; style-src 'sha256-{digest}'; img-src data:; "
+        f"default-src 'none'; style-src 'sha256-{digest}'; img-src data:; font-src 'self'; "
         "base-uri 'none'; form-action 'none'"
     )
     icon = "data:image/svg+xml," + quote(FAVICON)
@@ -443,7 +472,12 @@ def _head(css: str) -> str:
         "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width,initial-scale=1'>"
         f"<meta http-equiv='Content-Security-Policy' content=\"{csp}\">"
-        "<title>VolArena</title>"
+        f"<title>{esc(title)}</title>"
+        f"<link rel='canonical' href='{SITE_URL}'>"
+        "<meta name='theme-color' content='#f3f5f7' media='(prefers-color-scheme: light)'>"
+        "<meta name='theme-color' content='#0e151d' media='(prefers-color-scheme: dark)'>"
+        "<link rel='preload' href='fonts/source-serif-4.woff2' as='font' type='font/woff2' "
+        "crossorigin>"
         f"<meta name='description' content='{esc(DESCRIPTION)}'>"
         "<meta property='og:type' content='website'>"
         "<meta property='og:title' content='VolArena'>"
@@ -542,7 +576,8 @@ def _upcoming_html(groups: list[dict], now: pd.Timestamp) -> str:
         models = sorted(g["family"], key=lambda m: (_FAM_ORDER.get(g["family"][m], 9), m))
         assets = [a for a in ASSET_NAMES if any((m, a) in g["values"] for m in models)]
         rows = "".join(
-            f"<tr><td class='l'>{esc(m)}</td><td class='l sm-hide'>{_family(g['family'][m])}</td>"
+            f"<tr><td class='l'>{esc(_name(m))}</td>"
+            f"<td class='l sm-hide'>{_family(g['family'][m])}</td>"
             + "".join(f"<td>{_fmt(g['values'].get((m, a)), '.1f')}</td>" for a in assets)
             + "</tr>"
             for m in models
@@ -587,6 +622,9 @@ _FAM_ORDER = {
 # Below this many common windows a ranking is noise: ranks, ratios and p-values are hidden
 # and the table is labelled "too early" (one window can give a ratio of 30,000).
 MIN_RANK_N = {"1h": 24, "1d": 7, "1w": 4}
+# Below this many windows a visible "early sample" note sits on the table: 90 days of hourly
+# windows (the first sequential look), one year of daily ones, two years of weekly ones.
+STABLE_N = {"1h": 90 * 24, "1d": 365, "1w": 104}
 
 
 def _board_table(rows: pd.DataFrame, asset: str, horizon: str) -> str:
@@ -600,11 +638,12 @@ def _board_table(rows: pd.DataFrame, asset: str, horizon: str) -> str:
         ratio = "–" if early else _fmt(r["ratio"], ".3f")
         body.append(
             f"<tr{' class=is-bench' if is_b else ''}><td>{rank}</td>"
-            f"<td class='l'>{esc(r['model'])}"
+            f"<td class='l'>{esc(_name(r['model']))}"
             f"{'<span class=btag>benchmark</span>' if is_b else ''}</td>"
-            f"<td class='l sm-hide'>{_family(r['family'])}</td><td>{int(r['n'])}</td>"
+            f"<td class='l sm-hide'>{_family(r['family'])}</td>"
+            f"<td class='sm-hide'>{int(r['n'])}</td>"
             f"<td>{r['qlike']:.4f}</td><td>{ratio}</td><td>{p}</td>"
-            f"<td>{_fmt(r['provisional'] * 100, '.0f')}%</td></tr>"
+            f"<td class='sm-hide'>{_fmt(r['provisional'] * 100, '.0f')}%</td></tr>"
         )
     warn = (
         f"<p class='counts'><strong>Too early to rank:</strong> {int(rows['n'].iloc[0])} "
@@ -613,14 +652,28 @@ def _board_table(rows: pd.DataFrame, asset: str, horizon: str) -> str:
         if early
         else ""
     )
+    n = int(rows["n"].iloc[0])
+    if not early and n < STABLE_N.get(horizon, 0):
+        warn = (
+            f"<p class='caution'><strong>Early sample: {n} windows.</strong> At this size the "
+            "order changes from one day to the next, and the p-values are not corrected for "
+            + (
+                f"{len(rows) - 1} comparisons. The pre-registered 1-hour test first looks on "
+                f"{FIRST_LOOK}.</p>"
+                if horizon == "1h"
+                else f"{len(rows) - 1} comparisons. The {HORIZON_NAME[horizon]} ranking stays "
+                "descriptive: the power study shows a 10 % difference would take decades of "
+                "windows to detect at this horizon.</p>"
+            )
+        )
     return warn + (
         "<div class='wrap' tabindex='0' role='region' "
         f"aria-label='{esc(asset)} · {esc(horizon)} leaderboard'><table>"
         "<thead><tr><th scope='col'>#</th><th class='l' scope='col'>Model</th>"
-        "<th class='l sm-hide' scope='col'>Family</th><th scope='col'>n</th>"
+        "<th class='l sm-hide' scope='col'>Family</th><th class='sm-hide' scope='col'>n</th>"
         "<th scope='col'>QLIKE</th>"
         "<th scope='col'>vs bench</th><th scope='col'>DM p</th>"
-        "<th scope='col'>Provisional</th></tr></thead>"
+        "<th class='sm-hide' scope='col'>Provisional</th></tr></thead>"
         f"<tbody>{''.join(body)}</tbody></table></div>"
     )
 
@@ -675,7 +728,7 @@ def _boards_html(scores: pd.DataFrame, lb: pd.DataFrame, records: list[dict]) ->
             )
             note = (
                 f"<p class='counts'>Not ranked yet (under 80 % of windows): "
-                f"{esc(', '.join(unranked))}</p>"
+                f"{esc(', '.join(_name(m) for m in unranked))}</p>"
                 if unranked
                 else ""
             )
@@ -914,6 +967,62 @@ def _findings_html(f: dict | None) -> str:
     )
 
 
+def _how_html() -> str:
+    """The protocol in four steps, so a first-time reader sees the mechanism before data."""
+    steps = [
+        (
+            "Forecast",
+            "Each model forecasts the window's realized variance from data up to one hour "
+            "before it opens.",
+        ),
+        (
+            "Seal",
+            "The batch is hash-chained into a public ledger at least 15 minutes before the "
+            "open and timestamped by two independent RFC 3161 authorities.",
+        ),
+        (
+            "Score",
+            "When the window closes, every forecast is scored with QLIKE against the realized "
+            "variance of 5-minute returns.",
+        ),
+        (
+            "Finalise",
+            "After 72 hours, late exchange data is reconciled and scores become final. Only "
+            "final, proven scores enter the pre-registered test.",
+        ),
+    ]
+    items = "".join(f"<li><b>{k}</b><span>{v}</span></li>" for k, v in steps)
+    return f"<ol class='how' aria-label='How a forecast is evaluated'>{items}</ol>"
+
+
+def _footer(now: pd.Timestamp) -> str:
+    paper = "<a href='paper.html'>Paper</a> · " if PAPER_HTML.exists() else ""
+    return (
+        "<footer>"
+        f"<p>VolArena, by <a href='{AUTHOR_URL}'>{esc(AUTHOR)}</a>. Protocol "
+        f"{config.PROTOCOL_VERSION}, built {_t(now)} UTC.</p>"
+        f"<p>{paper}<a href='{REPO}'>Source</a> · "
+        f"<a href='{BLOB}/docs/PROTOCOL.md'>Protocol</a> · "
+        f"<a href='{BLOB}/docs/PREREGISTRATION.md'>Pre-registration</a> · "
+        f"<a href='{BLOB}/docs/DATA_API.md'>Data API</a></p>"
+        "<p>Code under the MIT licence; forecasts and scores under CC BY 4.0. Headings set in "
+        "Source Serif 4 (SIL Open Font License). TiRex is built with technology from NXAI. "
+        "This site sets no cookies and loads nothing from third parties.</p></footer>"
+    )
+
+
+def not_found_html() -> str:
+    """GitHub Pages serves 404.html for any unknown path."""
+    return (
+        _head(CSS, "Page not found · VolArena") + "<main id='content'><header><h1>VolArena</h1>"
+        "<p class='tag'>This page does not exist.</p></header>"
+        "<p>The leaderboard, the committed forecasts and the paper are all on the "
+        f"<a href='{SITE_URL}'>home page</a>. Raw data lives on the "
+        f"<a href='{REPO}/tree/live'><code>live</code> branch</a>.</p>"
+        "</main></body></html>"
+    )
+
+
 def render(scores: pd.DataFrame, ledger: Ledger, now: pd.Timestamp) -> str:
     now = pd.Timestamp(now)
     now = now.tz_localize("UTC") if now.tzinfo is None else now.tz_convert("UTC")
@@ -923,20 +1032,25 @@ def render(scores: pd.DataFrame, ledger: Ledger, now: pd.Timestamp) -> str:
     records = ledger.records()
     parts = [
         _head(CSS),
-        "<main><header><h1>VolArena</h1>",
+        "<a class='skip' href='#content'>Skip to content</a>",
+        "<main id='content'><header><h1>VolArena</h1>",
         "<p class='tag'>Volatility forecasts, committed before the market moves.</p>",
         "<p class='lede'>A live benchmark of realized-volatility forecasts for BTC, ETH and "
-        "SOL at 1-hour, 1-day and 1-week horizons, pitting econometric models (HAR, GARCH) "
-        "against time-series foundation models. Every forecast is hash-chained and "
-        "timestamped by two independent authorities before its window opens, then scored "
-        "with QLIKE once the window closes. It is a methodological audit, not a trading "
-        "signal: one venue (Binance spot), three highly correlated assets.</p></header>",
+        "SOL over the next hour, day and week: econometric models against five time-series "
+        "foundation models and the options market. Every forecast is sealed before its "
+        "window opens, so nothing on this page can be fitted after the fact.</p>",
+        "<p class='lede-note'>A methodological audit, not a trading signal: one venue "
+        "(Binance spot), three highly correlated assets.</p>",
+        _how_html(),
+        "</header>",
         _facts(entries, proofs, scores, now, ledger),
         "<nav aria-label='Sections'><a href='#findings'>Findings</a>"
         "<a href='#upcoming'>Committed</a>"
         "<a href='#h-1h'>1 hour</a><a href='#h-1d'>1 day</a><a href='#h-1w'>1 week</a>"
         "<a href='#verify'>Verify</a><a href='#results'>Results</a>"
-        "<a href='#data'>Data</a></nav>",
+        "<a href='#data'>Data</a>"
+        + ("<a href='paper.html'>Paper</a>" if PAPER_HTML.exists() else "")
+        + "</nav>",
         _findings_html(load_findings()),
         _upcoming_html(upcoming(ledger, proofs, now), now),
         _boards_html(scores, lb, records),
@@ -948,9 +1062,7 @@ def render(scores: pd.DataFrame, ledger: Ledger, now: pd.Timestamp) -> str:
         "field and unit; <a href='api.json'>api.json</a> indexes the raw URLs and "
         "<a href='leaderboard.json'>leaderboard.json</a> holds the table above. No exchange "
         "price is published, only derived statistics.</p>",
-        f"<footer>Protocol {config.PROTOCOL_VERSION}. Built {_t(now)} from "
-        f"<a href='{REPO}'>{REPO.removeprefix('https://')}</a>. "
-        "TiRex is built with technology from NXAI.</footer>",
+        _footer(now),
         "</main></body></html>",
     ]
     return "\n".join(parts)
@@ -1021,4 +1133,9 @@ def build(
         import shutil
 
         shutil.copyfile(OG_IMAGE, site_dir / "og.png")
+    if SITE_ASSETS.exists():
+        import shutil
+
+        shutil.copytree(SITE_ASSETS, site_dir, dirs_exist_ok=True)
+    (site_dir / "404.html").write_text(not_found_html())
     return site_dir / "index.html"

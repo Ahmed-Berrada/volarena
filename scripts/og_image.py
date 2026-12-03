@@ -8,6 +8,7 @@ build copies it next to index.html. Needs Playwright with a Chromium build:
 
 from __future__ import annotations
 
+import base64
 import json
 import sys
 from pathlib import Path
@@ -46,12 +47,17 @@ def page(f: dict) -> str:
     )
     ns = [x["ratio"] for x in f["seasonality"]["no_season_vs_seasonal"]]
     cr, pl = f["crash"], f["placebo_1d"]
+    font = base64.b64encode(
+        (ROOT / "docs" / "site-assets" / "fonts" / "source-serif-4.woff2").read_bytes()
+    ).decode()
     return f"""<!doctype html><html><head><meta charset=utf-8><style>
+@font-face{{font-family:"Source Serif 4";font-weight:200 900;
+src:url(data:font/woff2;base64,{font}) format("woff2")}}
 *{{box-sizing:border-box;margin:0}}
 body{{width:1200px;height:630px;background:#0e151d;color:#e3e9ef;padding:52px 64px;
 font:20px/1.4 system-ui,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}}
-h1{{font:600 64px/1 Charter,Georgia,serif;letter-spacing:-.01em}}
-.tag{{font:28px/1.3 Charter,Georgia,serif;color:#f2a65e;margin-top:10px}}
+h1{{font:600 64px/1 "Source Serif 4",Georgia,serif;letter-spacing:-.01em}}
+.tag{{font:28px/1.3 "Source Serif 4",Georgia,serif;color:#f2a65e;margin-top:10px}}
 .row{{display:flex;gap:44px;margin-top:38px;align-items:flex-start}}
 table{{border-collapse:collapse;font-size:19px;font-variant-numeric:tabular-nums}}
 th{{color:#94a2b1;font-weight:600;font-size:15px;padding:4px 9px}}
@@ -61,7 +67,7 @@ td{{padding:7px 9px;text-align:center}}td.m{{text-align:left;color:#94a2b1;paddi
 .cap{{color:#94a2b1;font-size:15px;margin-top:10px}}
 .k{{display:flex;flex-direction:column;gap:18px;flex:1}}
 .k div{{border-left:3px solid #f2a65e;padding-left:14px}}
-.k b{{display:block;font:600 30px/1.1 Charter,Georgia,serif}}
+.k b{{display:block;font:600 30px/1.1 "Source Serif 4",Georgia,serif}}
 .k span{{color:#94a2b1;font-size:17px}}
 .foot{{margin-top:auto;color:#94a2b1;font-size:17px;display:flex;justify-content:space-between}}
 </style></head><body>
@@ -90,6 +96,7 @@ def main(chrome: str | None = None) -> None:
         b = p.chromium.launch(executable_path=chrome) if chrome else p.chromium.launch()
         pg = b.new_page(viewport={"width": 1200, "height": 630})
         pg.set_content(page(f))
+        pg.evaluate("document.fonts.ready")
         pg.screenshot(path=str(ROOT / "docs" / "og.png"))
         b.close()
     print("wrote docs/og.png", file=sys.stderr)

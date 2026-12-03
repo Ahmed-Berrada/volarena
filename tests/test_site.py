@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 
+import numpy as np
 import pandas as pd
 import pytest
 from test_core import synthetic_hourly
@@ -18,7 +19,9 @@ from volarena.windows import Horizon
 
 def _no_external_loads(page: str) -> None:
     assert "<script" not in page
-    assert not re.search(r"<link[^>]+href=['\"]?https?:", page)
+    for tag in re.findall(r"<link[^>]+>", page):  # rel=canonical names a URL, loads nothing
+        if "rel='canonical'" not in tag:
+            assert not re.search(r"href=['\"]?https?:", tag), tag
     assert not re.search(r"<img[^>]+src=['\"]?https?:", page)
     assert not re.search(r"url\(\s*['\"]?https?:", page)
     assert "@import" not in page
@@ -28,7 +31,7 @@ def test_empty_state(tmp_path):
     live_dir, site_dir = tmp_path / "live", tmp_path / "site"
     site.build(pd.Timestamp("2026-11-29 12:00", tz="UTC"), live_dir, site_dir)
     page = (site_dir / "index.html").read_text()
-    assert "<title>VolArena</title>" in page
+    assert "<title>VolArena: live volatility-forecast benchmark</title>" in page
     assert "No scored windows yet" in page
     assert "Committed, not yet scored" in page
     assert "How to verify" in page and "openssl ts -verify" in page
@@ -78,7 +81,8 @@ def test_populated_state(populated, tmp_path):
     page = (site_dir / "index.html").read_text()
     _no_external_loads(page)
     # Leaderboard table with ranks and families.
-    assert "BTC · 1h" in page and "har@1" in page and "<table>" in page
+    assert "BTC · 1h" in page and "<td class='l'>har" in page and "<table>" in page
+    assert "har@1" not in page  # display names drop the version; the API keeps the ids
     assert "fam-econometric" in page and "fam-naive" in page
     # Chart once there are at least 10 common windows.
     assert "<svg" in page and "Cumulative mean QLIKE" in page
@@ -181,3 +185,42 @@ def test_social_preview_served(tmp_path):
     assert "summary_large_image" in page
     assert (tmp_path / "site" / "og.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
     _no_external_loads(page)
+
+
+def test_publication_assets(tmp_path):
+    site.build(pd.Timestamp("2026-11-29 12:00", tz="UTC"), tmp_path / "live", tmp_path / "site")
+    out = tmp_path / "site"
+    page = (out / "index.html").read_text()
+    assert "font-src 'self'" in page and "script-src" not in page  # still no scripts at all
+    assert (out / "fonts" / "source-serif-4.woff2").read_bytes()[:4] == b"wOF2"
+    assert (out / "fonts" / "OFL.txt").exists()  # the font licence travels with the font
+    nf = (out / "404.html").read_text()
+    assert "does not exist" in nf and f"href='{site.SITE_URL}'" in nf
+    assert "class='skip'" in page and "id='content'" in page
+    _no_external_loads(nf)
+
+
+def test_display_names():
+    assert site._name("har@1") == "har"
+    assert site._name("chronos-2@2") == "chronos-2@2"  # another version stays visible
+
+
+def test_early_sample_note():
+    def rows(n: int) -> pd.DataFrame:
+        return pd.DataFrame(
+            {
+                "model": ["har@1", "log-har-s@1"],
+                "family": ["econometric"] * 2,
+                "n": [n, n],
+                "qlike": [0.4, 0.5],
+                "ratio": [0.8, 1.0],
+                "vs_har_p": [0.3, np.nan],
+                "rank": [1, 2],
+                "provisional": [0.0, 0.0],
+            }
+        )
+
+    assert "Early sample" in site._board_table(rows(100), "BTC", "1h")
+    assert "Early sample" not in site._board_table(rows(site.STABLE_N["1h"]), "BTC", "1h")
+    assert "Too early to rank" in site._board_table(rows(5), "BTC", "1h")
+    assert "decades" in site._board_table(rows(30), "BTC", "1d")

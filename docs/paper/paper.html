@@ -2,6 +2,14 @@
 <html lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'" />
+  <link rel="canonical" href="https://ahmed-berrada.github.io/volarena/paper.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Three Shortcuts That Manufacture a Foundation-Model Win" />
+  <meta property="og:description" content="A live, pre-registered benchmark of realized-volatility forecasts: econometric models against time-series foundation models." />
+  <meta property="og:url" content="https://ahmed-berrada.github.io/volarena/paper.html" />
+  <meta property="og:image" content="https://ahmed-berrada.github.io/volarena/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Ahmed BERRADA" />
@@ -11,25 +19,32 @@ evaluation, pre-registration, QLIKE, Diebold–Mariano, group-sequential
 tests, cryptocurrency" />
   <title>Three Shortcuts That Manufacture a Foundation-Model Win: A Live, Pre-Registered Benchmark of Realized-Volatility Forecasts</title>
   <style>
+  @font-face {
+    font-family: "Source Serif 4";
+    src: url(fonts/source-serif-4.woff2) format("woff2");
+    font-weight: 200 900;
+    font-display: swap;
+  }
   :root {
     --bg: #fdfdfc;
-    --fg: #1c1d1f;
-    --muted: #5d6168;
+    --fg: #132030;
+    --muted: #5b6878;
+    --serif: "Source Serif 4", Charter, "Iowan Old Style", Cambria, Georgia, serif;
     --rule: #d9dbde;
     --rule-strong: #8a8f96;
-    --accent: #1f5fa8;
+    --accent: #0b57a4;
     --code-bg: #f1f2f4;
     --caption: #44484e;
     color-scheme: light dark;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #16171a;
-      --fg: #e4e5e7;
+      --bg: #0e151d;
+      --fg: #e3e9ef;
       --muted: #a0a4ab;
       --rule: #34373c;
       --rule-strong: #6b7078;
-      --accent: #7fb2ec;
+      --accent: #7db3ec;
       --code-bg: #222429;
       --caption: #b9bcc2;
     }
@@ -87,7 +102,14 @@ tests, cryptocurrency" />
   nav#TOC .toc-section-number { display: inline-block; min-width: 2.2em; color: var(--muted); }
 
   /* Headings */
-  h1, h2, h3 { line-height: 1.25; }
+  h1, h2, h3, h1.title { line-height: 1.25; font-family: var(--serif); font-weight: 600; text-wrap: balance; }
+  h1.title { font-size: 2.1em; letter-spacing: -0.015em; }
+  .topbar { display: flex; flex-wrap: wrap; gap: 0.4em 1.4em; justify-content: space-between; font-size: 0.9em;
+    padding-bottom: 0.8em; margin-bottom: 2.2em; border-bottom: 1px solid var(--rule); }
+  .topbar a { color: var(--fg); }
+  .topbar .home { font-family: var(--serif); font-weight: 600; font-size: 1.1em; }
+  .skip { position: absolute; left: -999px; } .skip:focus { left: 0.5rem; top: 0.5rem; background: var(--bg); padding: 0.3em 0.6em; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   h1 { font-size: 1.4em; margin: 2.2em 0 0.6em; padding-bottom: 0.25em; border-bottom: 1px solid var(--rule); }
   h2 { font-size: 1.15em; margin: 1.8em 0 0.5em; }
   h3 { font-size: 1em; margin: 1.5em 0 0.4em; }
@@ -150,18 +172,20 @@ tests, cryptocurrency" />
   td code, th code { white-space: nowrap; }
 
   /* Math */
-  mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 0.2em 0; }
-  @media (max-width: 600px) { mjx-container[display="true"] { font-size: 92% !important; } }
+  math { font-size: 1.05em; font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math; }
+  math[display="block"] { display: block math; overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 0.3em 0; }
 
   /* References */
   #refs { font-size: 0.92em; }
   .csl-entry { margin: 0 0 0.7em; padding-left: 1.5em; text-indent: -1.5em; }
   </style>
-  <script defer=""
-  src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
-  type="text/javascript"></script>
 </head>
 <body>
+<a class="skip" href="#title-block-header">Skip to content</a>
+<nav class="topbar" aria-label="Site">
+<a class="home" href="./">VolArena</a>
+<span><a href="./#findings">Findings</a> · <a href="./#leaderboard">Leaderboard</a> · <a href="https://github.com/Ahmed-Berrada/volarena">Source</a></span>
+</nav>
 <header id="title-block-header">
 <h1 class="title">Three Shortcuts That Manufacture a Foundation-Model
 Win: A Live, Pre-Registered Benchmark of Realized-Volatility
@@ -432,33 +456,43 @@ and target</h1>
 (BTCUSDT, ETHUSDT, SOLUSDT): history from the public archive, live bars
 from the public API. The venue never switches.
 </p>
-<p><strong>Hourly realized variance.</strong> Let <span
-class="math inline">\(p_{h,m}\)</span> be the log price at minute <span
-class="math inline">\(m \in \{0,\dots,60\}\)</span> of UTC hour <span
-class="math inline">\(h\)</span>, where the price at instant <span
-class="math inline">\(t\)</span> is the close of the 1-minute bar that
-opened at <span class="math inline">\(t-1\)</span> min. Missing minutes
-are forward-filled (zero return). For each grid offset <span
-class="math inline">\(k \in \{0,\dots,4\}\)</span> with <span
-class="math inline">\(J_k\)</span> complete 5-minute steps inside the
-hour, <span class="math display">\[
+<p><strong>Hourly realized variance.</strong> Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi>h</mi><mo>,</mo><mi>m</mi></mrow></msub><annotation encoding="application/x-tex">p_{h,m}</annotation></semantics></math>
+be the log price at minute
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>60</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">m \in \{0,\dots,60\}</annotation></semantics></math>
+of UTC hour
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>,
+where the price at instant
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+is the close of the 1-minute bar that opened at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+min. Missing minutes are forward-filled (zero return). For each grid
+offset
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>4</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">k \in \{0,\dots,4\}</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>J</mi><mi>k</mi></msub><annotation encoding="application/x-tex">J_k</annotation></semantics></math>
+complete 5-minute steps inside the hour,
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">V</mi></mrow><mi>h</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>5</mn></mfrac><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mn>4</mn></munderover><mfrac><mn>60</mn><mrow><mn>5</mn><msub><mi>J</mi><mi>k</mi></msub></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mrow><msub><mi>J</mi><mi>k</mi></msub><mo>−</mo><mn>1</mn></mrow></munderover><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mrow><mi>h</mi><mo>,</mo><mi>k</mi><mo>+</mo><mn>5</mn><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo>−</mo><msub><mi>p</mi><mrow><mi>h</mi><mo>,</mo><mi>k</mi><mo>+</mo><mn>5</mn><mi>j</mi></mrow></msub><msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
 \mathrm{RV}_h = \frac{1}{5}\sum_{k=0}^{4} \frac{60}{5J_k}
 \sum_{j=0}^{J_k-1}\bigl(p_{h,k+5(j+1)} - p_{h,k+5j}\bigr)^2 .
-\]</span> The factor <span class="math inline">\(60/(5J_k)\)</span>
+</annotation></semantics></math> The factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>60</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>5</mn><msub><mi>J</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">60/(5J_k)</annotation></semantics></math>
 rescales offsets whose grid covers fewer than 60 minutes. We also store
 the realized quarticity (offset-0 grid, for HARQ) and the hourly log
 return. An hour is <em>valid</em> iff at least 54 of its 60 one-minute
 bars were received.
 </p>
 <p><strong>Window target.</strong> A window is the half-open UTC
-interval <span class="math inline">\([S, S+H)\)</span> with <span
-class="math inline">\(H \in \{1, 24,
-168\}\)</span> hours; 1d windows start at 00:00 and 1w windows on Monday
-00:00. The target is <span class="math inline">\(\mathrm{RV}_{[S,S+H)} =
-\sum_{h\in[S,S+H)} \mathrm{RV}_h\)</span>. A window is <em>void</em> for
-every model, so that comparisons stay paired, if any hour is invalid or
-missing, or if its RV is below <span
-class="math inline">\(10^{-12}\)</span>.
+interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>S</mi><mo>,</mo><mi>S</mi><mo>+</mo><mi>H</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[S, S+H)</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>24</mn><mo>,</mo><mn>168</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">H \in \{1, 24,
+168\}</annotation></semantics></math> hours; 1d windows start at 00:00
+and 1w windows on Monday 00:00. The target is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">V</mi></mrow><mrow><mo stretchy="false" form="prefix">[</mo><mi>S</mi><mo>,</mo><mi>S</mi><mo>+</mo><mi>H</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo>=</mo><msub><mo>∑</mo><mrow><mi>h</mi><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mi>S</mi><mo>,</mo><mi>S</mi><mo>+</mo><mi>H</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><msub><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">V</mi></mrow><mi>h</mi></msub></mrow><annotation encoding="application/x-tex">\mathrm{RV}_{[S,S+H)} = \sum_{h\in[S,S+H)} \mathrm{RV}_h</annotation></semantics></math>.
+A window is <em>void</em> for every model, so that comparisons stay
+paired, if any hour is invalid or missing, or if its RV is below
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>12</mn></mrow></msup><annotation encoding="application/x-tex">10^{-12}</annotation></semantics></math>.
 </p>
 <p><strong>Late data.</strong> A daily run recomputes the last three UTC
 days from the archive, which is authoritative, and logs every change
@@ -473,31 +507,40 @@ protocol</h1>
 data-number="4.1">
 <h2 data-number="4.1"><span class="header-section-number">4.1</span>
 Windows, information rule and issuance</h2>
-<p>A forecast for window <span class="math inline">\(S\)</span> may use
-hourly rows that <em>ended</em> at or before <span
-class="math inline">\(S - 1\)</span> h. The hour <span
-class="math inline">\([S-1\,\mathrm{h}, S)\)</span> leaves time to
-compute, publish and timestamp the forecast. The information set is
-reindexed to end exactly at <span class="math inline">\(S - 2\)</span>
+<p>A forecast for window
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+may use hourly rows that <em>ended</em> at or before
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">S - 1</annotation></semantics></math>
+h. The hour
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>S</mi><mo>−</mo><mn>1</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">h</mi><mo>,</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[S-1\,\mathrm{h}, S)</annotation></semantics></math>
+leaves time to compute, publish and timestamp the forecast. The
+information set is reindexed to end exactly at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">S - 2</annotation></semantics></math>
 h, with missing hours appended as invalid rows; if more than three
 trailing hours are invalid, the window is skipped for every model.
 </p>
-<p>A run at time <span class="math inline">\(t\)</span> may issue for
-<span class="math inline">\(S\)</span> only if <span
-class="math inline">\(S - 1\,\mathrm{h} \le t &lt; S - 15\)</span> min;
-runs at minutes 8, 23 and 38 give each window three chances, and nothing
-is reissued. Before the ledger append and again before
+<p>A run at time
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+may issue for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+only if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>−</mo><mn>1</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">h</mi><mo>≤</mo><mi>t</mi><mo>&lt;</mo><mi>S</mi><mo>−</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">S - 1\,\mathrm{h} \le t &lt; S - 15</annotation></semantics></math>
+min; runs at minutes 8, 23 and 38 give each window three chances, and
+nothing is reissued. Before the ledger append and again before
 <code>git push</code>, a clock guard drops any record whose window opens
 within 2 minutes, so a forecast that cannot be published in time is not
 issued.
 </p>
 <p>Backtests use the same code path. Econometric models are refitted on
 one grid of origins, anchored at 2021-01-01 00:00 UTC every 168 h: for
-window <span class="math inline">\(S\)</span>, a model is fitted on the
-information set of the latest grid origin <span
-class="math inline">\(\le S\)</span> and predicts on that of <span
-class="math inline">\(S\)</span>. Live and backtest therefore produce
-identical forecasts for the same <span class="math inline">\(S\)</span>.
+window
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>,
+a model is fitted on the information set of the latest grid origin
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">\le S</annotation></semantics></math>
+and predicts on that of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>.
+Live and backtest therefore produce identical forecasts for the same
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>.
 </p>
 </section>
 <section id="ledger-and-proofs-of-timing" class="level2"
@@ -505,8 +548,9 @@ data-number="4.2">
 <h2 data-number="4.2"><span class="header-section-number">4.2</span>
 Ledger and proofs of timing</h2>
 <p>Each issuing run appends its forecasts as canonical JSON lines to a
-daily file and one entry <span class="math inline">\(e_i\)</span> to
-<code>live/ledger.jsonl</code>, with fields <code>seq</code>,
+daily file and one entry
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mi>i</mi></msub><annotation encoding="application/x-tex">e_i</annotation></semantics></math>
+to <code>live/ledger.jsonl</code>, with fields <code>seq</code>,
 <code>issued_at</code>, <code>file</code>, <code>first_line</code>,
 <code>n_lines</code>, <code>batch_sha256</code>, <code>prev</code> and
 <code>hash</code>, where <code>prev</code> is the previous entry’s
@@ -525,26 +569,30 @@ requests an RFC 3161 token <span class="citation"
 data-cites="rfc3161">(<a href="#ref-rfc3161" role="doc-biblioref">Adams
 et al. 2001</a>)</span> over the entry <code>hash</code> from two
 independent time-stamping authorities (<code>freetsa.org</code>,
-<code>timestamp.digicert.com</code>); a token on entry <span
-class="math inline">\(i\)</span> also dates every earlier entry.
-Amendment A1 adds a Sigstore attestation <span class="citation"
-data-cites="newman2022sigstore">(<a href="#ref-newman2022sigstore"
-role="doc-biblioref">Newman et al. 2022</a>)</span> of the ledger and
-forecast files in the Rekor transparency log on every publishing run,
-and a daily OpenTimestamps anchor of the ledger head in Bitcoin <span
-class="citation" data-cites="opentimestamps">(<a
-href="#ref-opentimestamps" role="doc-biblioref">Todd 2016</a>)</span>.
+<code>timestamp.digicert.com</code>); a token on entry
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+also dates every earlier entry. Amendment A1 adds a Sigstore attestation
+<span class="citation" data-cites="newman2022sigstore">(<a
+href="#ref-newman2022sigstore" role="doc-biblioref">Newman et al.
+2022</a>)</span> of the ledger and forecast files in the Rekor
+transparency log on every publishing run, and a daily OpenTimestamps
+anchor of the ledger head in Bitcoin <span class="citation"
+data-cites="opentimestamps">(<a href="#ref-opentimestamps"
+role="doc-biblioref">Todd 2016</a>)</span>.
 </p>
 <p><strong>Validity rule.</strong> A forecast is <em>valid</em> iff its
 entry is in the append-only chain and at least one verified RFC 3161
-timestamp is earlier than <span class="math inline">\(S\)</span>; Rekor
-and OpenTimestamps are additional evidence. Each score gets a status:
-<code>late</code> (issued at or after <span
-class="math inline">\(S\)</span>, not scored), <code>void</code> (not
-scored), <code>unproven</code> (no verified timestamp before <span
-class="math inline">\(S\)</span>; shown, excluded from tests) or
-<code>ok</code>. Only final <code>ok</code> scores enter tests.
-Forecasts are published in clear before their windows open.
+timestamp is earlier than
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>;
+Rekor and OpenTimestamps are additional evidence. Each score gets a
+status: <code>late</code> (issued at or after
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>,
+not scored), <code>void</code> (not scored), <code>unproven</code> (no
+verified timestamp before
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>;
+shown, excluded from tests) or <code>ok</code>. Only final
+<code>ok</code> scores enter tests. Forecasts are published in clear
+before their windows open.
 </p>
 <p><strong>Operations report.</strong> Missing forecasts bias a live
 comparison if they line up with the outcome, and exchange APIs tend to
@@ -564,21 +612,24 @@ minutes (median 49). Section 7.7 describes the live sample.
 <section id="models" class="level1" data-number="5">
 <h1 data-number="5"><span class="header-section-number">5</span>
 Models</h1>
-<p>Every model forecasts the total variance over <span
-class="math inline">\([S, S+H)\)</span> from the information set of
-<span class="math inline">\(S\)</span>. Fourteen models run live, and a
-fine-tuned model enters once its checkpoint is published:</p>
+<p>Every model forecasts the total variance over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>S</mi><mo>,</mo><mi>S</mi><mo>+</mo><mi>H</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[S, S+H)</annotation></semantics></math>
+from the information set of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>.
+Fourteen models run live, and a fine-tuned model enters once its
+checkpoint is published:</p>
 <ul>
-<li><em>Naive:</em> <code>rw</code> (mean hourly RV over the last <span
-class="math inline">\(H\)</span> hours, times <span
-class="math inline">\(H\)</span>) and <code>ewma</code> (half-life 24 h
-at 1h and 1d, 168 h at 1w).</li>
+<li><em>Naive:</em> <code>rw</code> (mean hourly RV over the last
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
+hours, times
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>)
+and <code>ewma</code> (half-life 24 h at 1h and 1d, 168 h at 1w).</li>
 <li><em>Econometric:</em> <code>har</code> (direct HAR on the per-hour
 mean RV of the target window), <code>log-har</code> (HAR in logs;
 benchmark at 1d and 1w), <code>log-har-s</code> (Log-HAR plus 23
 hour-of-day dummies of the target hour; benchmark at 1h),
-<code>harq</code> (HAR plus <span
-class="math inline">\(\mathrm{RV}^{(1)}\sqrt{\mathrm{RQ}^{(1)}}\)</span>),
+<code>harq</code> (HAR plus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">V</mi></mrow><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><msqrt><msup><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">Q</mi></mrow><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></msqrt></mrow><annotation encoding="application/x-tex">\mathrm{RV}^{(1)}\sqrt{\mathrm{RQ}^{(1)}}</annotation></semantics></math>),
 and <code>garch</code>, <code>gjr-garch</code> (zero mean, Gaussian
 QMLE).</li>
 <li><em>Zero-shot TSFMs:</em> <code>chronos-2</code>,
@@ -591,26 +642,30 @@ BTC and ETH only (A2).</li>
 in A5, 1h only.
 </li>
 </ul>
-<p><strong>HAR family.</strong> Let <span
-class="math inline">\(\overline{\mathrm{RV}}^{(k)}_S\)</span> be the
-mean hourly RV over the last <span class="math inline">\(k\)</span>
-hours of the information set of <span class="math inline">\(S\)</span>,
-with <span class="math inline">\(k \in \{1, 24, 168, 720\}\)</span> at
-1h and <span class="math inline">\(\{24, 168, 720\}\)</span> at 1d and
-1w, and <span class="math inline">\(y_S =
-\mathrm{RV}_{[S,S+H)}/H\)</span>. The seasonal benchmark at 1h is <span
-class="math display">\[
+<p><strong>HAR family.</strong> Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mover><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">V</mi></mrow><mo accent="true">¯</mo></mover><mi>S</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><annotation encoding="application/x-tex">\overline{\mathrm{RV}}^{(k)}_S</annotation></semantics></math>
+be the mean hourly RV over the last
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+hours of the information set of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>,
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>24</mn><mo>,</mo><mn>168</mn><mo>,</mo><mn>720</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">k \in \{1, 24, 168, 720\}</annotation></semantics></math>
+at 1h and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>24</mn><mo>,</mo><mn>168</mn><mo>,</mo><mn>720</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{24, 168, 720\}</annotation></semantics></math>
+at 1d and 1w, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>S</mi></msub><mo>=</mo><msub><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">V</mi></mrow><mrow><mo stretchy="false" form="prefix">[</mo><mi>S</mi><mo>,</mo><mi>S</mi><mo>+</mo><mi>H</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mi>/</mi><mi>H</mi></mrow><annotation encoding="application/x-tex">y_S = \mathrm{RV}_{[S,S+H)}/H</annotation></semantics></math>.
+The seasonal benchmark at 1h is
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>y</mi><mi>S</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>β</mi><mi>k</mi></msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msubsup><mover><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">V</mi></mrow><mo accent="true">¯</mo></mover><mi>S</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo>+</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mn>23</mn></munderover><msub><mi>γ</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><mn mathvariant="double-struck">𝟙</mn><mo stretchy="false" form="prefix">{</mo><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>j</mi><mo stretchy="false" form="postfix">}</mo><mo>+</mo><msub><mi>ε</mi><mi>S</mi></msub><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>F</mi><mi>S</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>H</mi><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>S</mi></msub><mo>+</mo><msubsup><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mi>ε</mi><mn>2</mn></msubsup><mi>/</mi><mn>2</mn><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">
 \begin{aligned}
-\log y_S &amp;= \beta_0 + \sum_{k} \beta_k \log
-\overline{\mathrm{RV}}^{(k)}_S
-+ \sum_{j=1}^{23}\gamma_j\,\mathbb{1}\{\mathrm{hour}(S) = j\} +
-\varepsilon_S,\\
+\log y_S &amp;= \beta_0 + \sum_{k} \beta_k \log \overline{\mathrm{RV}}^{(k)}_S
++ \sum_{j=1}^{23}\gamma_j\,\mathbb{1}\{\mathrm{hour}(S) = j\} + \varepsilon_S,\\
 F_S &amp;= H\exp\bigl(\hat y_S + \hat\sigma^2_\varepsilon/2\bigr),
 \end{aligned}
-\]</span> estimated by OLS on the last two years of origins. The
-lognormal correction was kept deliberately; switching to a smearing
-estimator after seeing results was rejected. Level models fall back to
-the 30-day mean when a forecast is implausible or a fit fails.
+</annotation></semantics></math> estimated by OLS on the last two years
+of origins. The lognormal correction was kept deliberately; switching to
+a smearing estimator after seeing results was rejected. Level models
+fall back to the 30-day mean when a forecast is implausible or a fit
+fails.
 </p>
 <p><strong>Benchmark selection.</strong> The benchmark is the
 econometric model with the lowest pooled QLIKE <em>on the backtest
@@ -689,38 +744,49 @@ pinned)</td>
 <p><em>Input.</em> At 1h the context is the log hourly RV of the last
 2,048 hours; the model forecasts the gap hour and the target hour, and
 the second step is used. At 1d and 1w the context is the log of
-non-overlapping 24 h or 168 h RV sums ending at <span
-class="math inline">\(S-1\)</span> h, and the forecast is one direct
-step, a seasonally neutral one-hour shift of the target. Invalid hours
-are linearly interpolated in log space under one rule for every model.
+non-overlapping 24 h or 168 h RV sums ending at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">S-1</annotation></semantics></math>
+h, and the forecast is one direct step, a seasonally neutral one-hour
+shift of the target. Invalid hours are linearly interpolated in log
+space under one rule for every model.
 </p>
 <p><em>From quantiles to a mean.</em> QLIKE is minimised by the
 conditional mean of the variance, not by its median, so a mean must be
-derived from the log-RV quantiles <span class="math inline">\(q_1 \le
-\dots \le q_L\)</span> (crossings repaired by a running maximum) at
-levels <span class="math inline">\(u_1 &lt; \dots &lt; u_L\)</span>.
-With <span class="math inline">\(z = \Phi^{-1}(u)\)</span> and the grid
-<span class="math inline">\(u_i = (i - 0.5)/1000\)</span>, <span
-class="math inline">\(Q(u_i)\)</span> interpolates the <span
-class="math inline">\(q_\ell\)</span> linearly in <span
-class="math inline">\(z\)</span>, with a normal tail of slope <span
-class="math inline">\(s = (q_L - q_1)/(\Phi^{-1}(u_L) -
-\Phi^{-1}(u_1))\)</span> outside <span class="math inline">\([u_1,
-u_L]\)</span>, and <span class="math display">\[
+derived from the log-RV quantiles
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mn>1</mn></msub><mo>≤</mo><mi>…</mi><mo>≤</mo><msub><mi>q</mi><mi>L</mi></msub></mrow><annotation encoding="application/x-tex">q_1 \le \dots \le q_L</annotation></semantics></math>
+(crossings repaired by a running maximum) at levels
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mn>1</mn></msub><mo>&lt;</mo><mi>…</mi><mo>&lt;</mo><msub><mi>u</mi><mi>L</mi></msub></mrow><annotation encoding="application/x-tex">u_1 &lt; \dots &lt; u_L</annotation></semantics></math>.
+With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><msup><mi mathvariant="normal">Φ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">z = \Phi^{-1}(u)</annotation></semantics></math>
+and the grid
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>i</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>−</mo><mn>0.5</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>1000</mn></mrow><annotation encoding="application/x-tex">u_i = (i - 0.5)/1000</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>u</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Q(u_i)</annotation></semantics></math>
+interpolates the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>ℓ</mi></msub><annotation encoding="application/x-tex">q_\ell</annotation></semantics></math>
+linearly in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>,
+with a normal tail of slope
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>q</mi><mi>L</mi></msub><mo>−</mo><msub><mi>q</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msup><mi mathvariant="normal">Φ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>u</mi><mi>L</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msup><mi mathvariant="normal">Φ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>u</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">s = (q_L - q_1)/(\Phi^{-1}(u_L) - \Phi^{-1}(u_1))</annotation></semantics></math>
+outside
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><msub><mi>u</mi><mn>1</mn></msub><mo>,</mo><msub><mi>u</mi><mi>L</mi></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[u_1, u_L]</annotation></semantics></math>,
+and
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mfrac><mn>1</mn><mn>1000</mn></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>1000</mn></munderover><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>u</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
 F = \frac{1}{1000}\sum_{i=1}^{1000} \exp\bigl(Q(u_i)\bigr).
-\]</span> Interpolation in <span class="math inline">\(z\)</span> is
-exact when log-RV is normal. Chronos-2 is queried at levels 0.01, 0.05,
-0.1, …, 0.9, 0.95, 0.99, and the other probabilistic models at 0.1, …,
-0.9. TTM is a point forecaster of log-RV: <span class="math inline">\(F
-= \exp(\mu + S_2/2)\)</span> with fixed per-horizon constants <span
-class="math inline">\(S_2 = 0.8575, 0.7353, 0.5649\)</span> (1h, 1d, 1w)
-estimated on BTC 2020–2025.
+</annotation></semantics></math> Interpolation in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+is exact when log-RV is normal. Chronos-2 is queried at levels 0.01,
+0.05, 0.1, …, 0.9, 0.95, 0.99, and the other probabilistic models at
+0.1, …, 0.9. TTM is a point forecaster of log-RV:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo>+</mo><msub><mi>S</mi><mn>2</mn></msub><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F = \exp(\mu + S_2/2)</annotation></semantics></math>
+with fixed per-horizon constants
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>2</mn></msub><mo>=</mo><mn>0.8575</mn><mo>,</mo><mn>0.7353</mn><mo>,</mo><mn>0.5649</mn></mrow><annotation encoding="application/x-tex">S_2 = 0.8575, 0.7353, 0.5649</annotation></semantics></math>
+(1h, 1d, 1w) estimated on BTC 2020–2025.
 </p>
-<p><strong>Implied volatility.</strong> <code>dvol</code> sets <span
-class="math inline">\(F = (\mathrm{DVOL}/100)^2 \cdot H/8760\)</span>
-from the last Deribit DVOL print at or before <span
-class="math inline">\(S-1\)</span> h (BTC and ETH only). It is not part
-of the H1 family.
+<p><strong>Implied volatility.</strong> <code>dvol</code> sets
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">D</mi><mi mathvariant="normal">V</mi><mi mathvariant="normal">O</mi><mi mathvariant="normal">L</mi></mrow><mi>/</mi><mn>100</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>⋅</mo><mi>H</mi><mi>/</mi><mn>8760</mn></mrow><annotation encoding="application/x-tex">F = (\mathrm{DVOL}/100)^2 \cdot H/8760</annotation></semantics></math>
+from the last Deribit DVOL print at or before
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">S-1</annotation></semantics></math>
+h (BTC and ETH only). It is not part of the H1 family.
 </p>
 <p><strong>Fine-tuned TSFM (amendment A5).</strong> H2 asks whether
 fine-tuning helps at 1h. The recipe was fixed before any fine-tuning run
@@ -729,7 +795,8 @@ Chronos-2 shipped a documented forecasting fine-tuning API, so H2 tests
 one model, <code>chronos-2-ft</code>: LoRA <span class="citation"
 data-cites="hu2021lora">(<a href="#ref-hu2021lora"
 role="doc-biblioref">Hu et al. 2021</a>)</span> with the library
-defaults, learning rate <span class="math inline">\(10^{-5}\)</span>,
+defaults, learning rate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup><annotation encoding="application/x-tex">10^{-5}</annotation></semantics></math>,
 1,000 steps, batch 64, trained on log hourly RV of the three assets for
 2020–2025. The holdout 2026-01-01 to 2026-11-28 is
 confirmatory-secondary. The checkpoint is pinned by SHA-256, and the
@@ -744,71 +811,84 @@ Statistical design</h1>
 data-number="6.1">
 <h2 data-number="6.1"><span class="header-section-number">6.1</span>
 Losses and pairwise tests</h2>
-<p>For a forecast <span class="math inline">\(F\)</span> of a realized
-variance <span class="math inline">\(\mathrm{RV}\)</span>, <span
-class="math display">\[
+<p>For a forecast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>
+of a realized variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">\mathrm{RV}</annotation></semantics></math>,
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msup><mi>L</mi><mrow><mi mathvariant="normal">Q</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">K</mi><mi mathvariant="normal">E</mi></mrow></msup><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">V</mi></mrow><mo>,</mo><mi>F</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">V</mi></mrow><mi>F</mi></mfrac><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mfrac><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">V</mi></mrow><mi>F</mi></mfrac><mo>−</mo><mn>1</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msup><mi>L</mi><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow></msup><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">V</mi></mrow><mo>,</mo><mi>F</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">V</mi></mrow><mo>−</mo><mi>F</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
 \begin{aligned}
-L^{\mathrm{QLIKE}}(\mathrm{RV}, F) &amp;= \frac{\mathrm{RV}}{F} -
-\log\frac{\mathrm{RV}}{F} - 1,\\
+L^{\mathrm{QLIKE}}(\mathrm{RV}, F) &amp;= \frac{\mathrm{RV}}{F} - \log\frac{\mathrm{RV}}{F} - 1,\\
 L^{\mathrm{MSE}}(\mathrm{RV}, F) &amp;= (\mathrm{RV}-F)^2 .
 \end{aligned}
-\]</span> QLIKE is the primary loss and MSE is descriptive <span
-class="citation" data-cites="patton2011">(<a href="#ref-patton2011"
-role="doc-biblioref">Patton 2011</a>)</span>. For a TSFM <span
-class="math inline">\(m\)</span> and the benchmark <span
-class="math inline">\(b\)</span>, let <span class="math inline">\(d_t =
-L_{m,t} - L_{b,t}\)</span> over the paired windows. The DM statistic is
-<span class="math display">\[
+</annotation></semantics></math> QLIKE is the primary loss and MSE is
+descriptive <span class="citation" data-cites="patton2011">(<a
+href="#ref-patton2011" role="doc-biblioref">Patton 2011</a>)</span>. For
+a TSFM
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+and the benchmark
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>,
+let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>t</mi></msub><mo>=</mo><msub><mi>L</mi><mrow><mi>m</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>−</mo><msub><mi>L</mi><mrow><mi>b</mi><mo>,</mo><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">d_t = L_{m,t} - L_{b,t}</annotation></semantics></math>
+over the paired windows. The DM statistic is
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">D</mi><mi mathvariant="normal">M</mi></mrow><mo>=</mo><mfrac><mover><mi>d</mi><mo accent="true">‾</mo></mover><msqrt><mrow><mover><mi mathvariant="normal">Ω</mi><mo accent="true">̂</mo></mover><mi>/</mi><mi>n</mi></mrow></msqrt></mfrac><mo>⋅</mo><msqrt><mfrac><mrow><mi>n</mi><mo>+</mo><mn>1</mn><mo>−</mo><mn>2</mn><mi>h</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>h</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>n</mi></mrow><mi>n</mi></mfrac></msqrt><mo>,</mo></mrow><annotation encoding="application/x-tex">
 \mathrm{DM} = \frac{\bar d}{\sqrt{\hat\Omega/n}}\cdot
 \sqrt{\frac{n + 1 - 2h + h(h-1)/n}{n}},
-\]</span> compared with a Student <span
-class="math inline">\(t(n-1)\)</span>, with the correction of <span
-class="citation" data-cites="harvey1997">Harvey et al. (<a
-href="#ref-harvey1997" role="doc-biblioref">1997</a>)</span> and a
-Bartlett-kernel Newey–West <span
-class="math inline">\(\hat\Omega\)</span>. The lag is <span
-class="math inline">\(\max(\lfloor 4(n/100)^{2/9}\rfloor, h-1,
-24)\)</span> for contiguous 1h series, with <span
-class="math inline">\(\lceil 24/\mathrm{step}\rceil\)</span> in place of
-24 when only every step-th window is kept, and the plain rule at 1d and
-1w.
+</annotation></semantics></math> compared with a Student
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">t(n-1)</annotation></semantics></math>,
+with the correction of <span class="citation"
+data-cites="harvey1997">Harvey et al. (<a href="#ref-harvey1997"
+role="doc-biblioref">1997</a>)</span> and a Bartlett-kernel Newey–West
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi mathvariant="normal">Ω</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat\Omega</annotation></semantics></math>.
+The lag is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">⌊</mo><mn>4</mn><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mi>/</mi><mn>100</mn><msup><mo stretchy="false" form="postfix">)</mo><mrow><mn>2</mn><mi>/</mi><mn>9</mn></mrow></msup><mo stretchy="false" form="postfix">⌋</mo><mo>,</mo><mi>h</mi><mo>−</mo><mn>1</mn><mo>,</mo><mn>24</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\max(\lfloor 4(n/100)^{2/9}\rfloor, h-1, 24)</annotation></semantics></math>
+for contiguous 1h series, with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌈</mo><mn>24</mn><mi>/</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow><mo stretchy="false" form="postfix">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil 24/\mathrm{step}\rceil</annotation></semantics></math>
+in place of 24 when only every step-th window is kept, and the plain
+rule at 1d and 1w.
 </p>
-<p>The effect size is the log ratio of mean losses, <span
-class="math inline">\(\theta = \log(\bar L_m/\bar L_b)\)</span>,
+<p>The effect size is the log ratio of mean losses,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>L</mi><mo accent="true">‾</mo></mover><mi>m</mi></msub><mi>/</mi><msub><mover><mi>L</mi><mo accent="true">‾</mo></mover><mi>b</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\theta = \log(\bar L_m/\bar L_b)</annotation></semantics></math>,
 negative when the TSFM is better. Equivalence (H1e) is a TOST <span
 class="citation" data-cites="schuirmann1987">(<a
 href="#ref-schuirmann1987" role="doc-biblioref">Schuirmann
 1987</a>)</span>: it holds if the 90 % stationary-bootstrap confidence
-interval of <span class="math inline">\(\theta\)</span> (2,000
-replications, mean block length <span
-class="math inline">\(n^{1/3}\)</span>) lies inside <span
-class="math inline">\([-m, m]\)</span>. The MCS <span class="citation"
-data-cites="hansen2011mcs">(<a href="#ref-hansen2011mcs"
-role="doc-biblioref">Hansen et al. 2011</a>)</span> is computed at 10 %
-with the <span class="math inline">\(T_{\max}\)</span> statistic, chosen
-before go-live because the range statistic let a single window exclude
-HAR on a backtest. The robustness set is DM on QLIKE winsorized at 1 %
-and 99 %, a block-bootstrap DM, the Patton family with <span
-class="math inline">\(b \in \{-1, 0\}\)</span>, the Wilcoxon signed-rank
-test, and log-RV MSE.
+interval of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+(2,000 replications, mean block length
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>n</mi><mrow><mn>1</mn><mi>/</mi><mn>3</mn></mrow></msup><annotation encoding="application/x-tex">n^{1/3}</annotation></semantics></math>)
+lies inside
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mi>m</mi><mo>,</mo><mi>m</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-m, m]</annotation></semantics></math>.
+The MCS <span class="citation" data-cites="hansen2011mcs">(<a
+href="#ref-hansen2011mcs" role="doc-biblioref">Hansen et al.
+2011</a>)</span> is computed at 10 % with the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi mathvariant="normal">max</mi></msub><annotation encoding="application/x-tex">T_{\max}</annotation></semantics></math>
+statistic, chosen before go-live because the range statistic let a
+single window exclude HAR on a backtest. The robustness set is DM on
+QLIKE winsorized at 1 % and 99 %, a block-bootstrap DM, the Patton
+family with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">b \in \{-1, 0\}</annotation></semantics></math>,
+the Wilcoxon signed-rank test, and log-RV MSE.
 </p>
 </section>
 <section id="samples" class="level2" data-number="6.2">
 <h2 data-number="6.2"><span class="header-section-number">6.2</span>
 Samples</h2>
-<p>For each TSFM <span class="math inline">\(m\)</span> with release
-date <span class="math inline">\(r_m\)</span>, three non-overlapping
-samples are defined. The backtest sample <span
-class="math inline">\(\mathrm{BT}_m = [2021\text{-}01\text{-}01,
-r_m)\)</span> may overlap pretraining. The post-release sample <span
-class="math inline">\(\mathrm{PR}_m = [r_m, \text{live start})\)</span>
+<p>For each TSFM
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+with release date
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>m</mi></msub><annotation encoding="application/x-tex">r_m</annotation></semantics></math>,
+three non-overlapping samples are defined. The backtest sample
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">T</mi></mrow><mi>m</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>2021</mn><mtext mathvariant="normal">-</mtext><mn>01</mn><mtext mathvariant="normal">-</mtext><mn>01</mn><mo>,</mo><msub><mi>r</mi><mi>m</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{BT}_m = [2021\text{-}01\text{-}01, r_m)</annotation></semantics></math>
+may overlap pretraining. The post-release sample
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">R</mi></mrow><mi>m</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>r</mi><mi>m</mi></msub><mo>,</mo><mtext mathvariant="normal">live start</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{PR}_m = [r_m, \text{live start})</annotation></semantics></math>
 is pseudo-out-of-sample. The live sample LV starts at the model’s first
 live forecast and is confirmatory. Chronos-2 on PR was looked at before
 the <code>protocol-v1.0</code> tag and is exploratory. TimesFM 2.5 and
 TiRex PR, first evaluated with frozen code after the tag, are
 confirmatory-secondary, as are the PR samples of Moirai-2 and TTM.
-Because <span class="math inline">\(r_m\)</span> differs, the PR samples
-of different models cover different periods.
+Because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>m</mi></msub><annotation encoding="application/x-tex">r_m</annotation></semantics></math>
+differs, the PR samples of different models cover different periods.
 </p>
 </section>
 <section id="power-study-and-the-choice-of-1h" class="level2"
@@ -817,23 +897,24 @@ data-number="6.3">
 Power study and the choice of 1h</h2>
 <p>The pre-registration first made 1d the primary horizon. A pre-live
 power study, run on the go-live date before any live outcome was
-analysed, changed that (amendment A4). It imposes a true <span
-class="math inline">\(\theta\)</span> on the real paired loss series by
-rescaling every TSFM loss, which keeps tails and dependence, resamples
-them with a stationary bootstrap, and applies the pre-registered tests
-at the worst-case Holm level <span class="math inline">\(\alpha/9 =
-0.0056\)</span>. One live 1h day carries the information of <span
-class="math inline">\(f = 18.8\)</span> PR windows (the PR 1h sample
-keeps every 7th hour; minimum over pairs 12.2).
- At 1d, detecting <span
-class="math inline">\(|\theta| = 0.10\)</span> with 80 % power would
-take roughly 17 to 34 years (6,254–12,425 days; Appendix B). At 1h, H1
-is answered within about a year for <span class="math inline">\(|\theta|
-\ge 0.10\)</span> (380 days), and H1e at a 0.10 margin within one to two
-years; the 0.05 margin needs about four years at any horizon. The
-primary family therefore moved to 1h. The 1d tests are secondary, with a
-single analysis at day 365 reported as underpowered, and 1w is
-descriptive.
+analysed, changed that (amendment A4). It imposes a true
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+on the real paired loss series by rescaling every TSFM loss, which keeps
+tails and dependence, resamples them with a stationary bootstrap, and
+applies the pre-registered tests at the worst-case Holm level
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mi>/</mi><mn>9</mn><mo>=</mo><mn>0.0056</mn></mrow><annotation encoding="application/x-tex">\alpha/9 = 0.0056</annotation></semantics></math>.
+One live 1h day carries the information of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>=</mo><mn>18.8</mn></mrow><annotation encoding="application/x-tex">f = 18.8</annotation></semantics></math>
+PR windows (the PR 1h sample keeps every 7th hour; minimum over pairs
+12.2).  At 1d, detecting
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>θ</mi><mo stretchy="false" form="prefix">|</mo><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">|\theta| = 0.10</annotation></semantics></math>
+with 80 % power would take roughly 17 to 34 years (6,254–12,425 days;
+Appendix B). At 1h, H1 is answered within about a year for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>θ</mi><mo stretchy="false" form="prefix">|</mo><mo>≥</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">|\theta| \ge 0.10</annotation></semantics></math>
+(380 days), and H1e at a 0.10 margin within one to two years; the 0.05
+margin needs about four years at any horizon. The primary family
+therefore moved to 1h. The 1d tests are secondary, with a single
+analysis at day 365 reported as underpowered, and 1w is descriptive.
 </p>
 </section>
 <section id="primary-family-and-group-sequential-design" class="level2"
@@ -855,61 +936,82 @@ correction.
 <p><strong>Looks and boundaries.</strong> The DM arm looks at days 90,
 120, …, 330 and 365 after 2026-11-29; the equivalence arm continues
 monthly to day 730. No confirmatory statement is made before day 90
-(2027-02-27). The DM arm spends the Holm level <span
-class="math inline">\(\alpha_i\)</span> over 365 days with a Lan–DeMets
-O’Brien–Fleming-type function <span class="citation"
-data-cites="lan1983 obrien1979">(<a href="#ref-lan1983"
+(2027-02-27). The DM arm spends the Holm level
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\alpha_i</annotation></semantics></math>
+over 365 days with a Lan–DeMets O’Brien–Fleming-type function <span
+class="citation" data-cites="lan1983 obrien1979">(<a href="#ref-lan1983"
 role="doc-biblioref">Lan and DeMets 1983</a>; <a href="#ref-obrien1979"
 role="doc-biblioref">O’Brien and Fleming 1979</a>)</span> and rejects at
-look <span class="math inline">\(k\)</span> when <span
-class="math inline">\(|t_k| \ge \kappa\,c_k\)</span> with <span
-class="math inline">\(\kappa = 1.15\)</span>. The equivalence arm uses
-repeated confidence intervals <span class="math inline">\(\hat\theta_k
-\pm \kappa_e\,e_k\,\widehat{\mathrm{SE}}_k\)</span>, with <span
-class="math inline">\(e_k\)</span> the O’Brien–Fleming-type constants
-for level <span class="math inline">\(2\alpha_i\)</span> over 730 days
-and <span class="math inline">\(\kappa_e = 1.20\)</span>. Both factors
-were calibrated by simulation, so that the null rejection rate and <span
-class="math inline">\(P(\text{equivalence} \mid \theta = \pm m)\)</span>
-stay at most <span class="math inline">\(\alpha_i\)</span>, and are
-never re-estimated. At <span class="math inline">\(\alpha/9\)</span> the
-uninflated <span class="math inline">\(c_k\)</span> falls from 5.58 at
-day 90 to 2.87 at day 365.
+look
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>t</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">|</mo><mo>≥</mo><mi>κ</mi><mspace width="0.167em"></mspace><msub><mi>c</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">|t_k| \ge \kappa\,c_k</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>=</mo><mn>1.15</mn></mrow><annotation encoding="application/x-tex">\kappa = 1.15</annotation></semantics></math>.
+The equivalence arm uses repeated confidence intervals
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>θ</mi><mo accent="true">̂</mo></mover><mi>k</mi></msub><mo>±</mo><msub><mi>κ</mi><mi>e</mi></msub><mspace width="0.167em"></mspace><msub><mi>e</mi><mi>k</mi></msub><mspace width="0.167em"></mspace><msub><mover><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo accent="true">̂</mo></mover><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\hat\theta_k \pm \kappa_e\,e_k\,\widehat{\mathrm{SE}}_k</annotation></semantics></math>,
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mi>k</mi></msub><annotation encoding="application/x-tex">e_k</annotation></semantics></math>
+the O’Brien–Fleming-type constants for level
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>α</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">2\alpha_i</annotation></semantics></math>
+over 730 days and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>κ</mi><mi>e</mi></msub><mo>=</mo><mn>1.20</mn></mrow><annotation encoding="application/x-tex">\kappa_e = 1.20</annotation></semantics></math>.
+Both factors were calibrated by simulation, so that the null rejection
+rate and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">equivalence</mtext><mo>∣</mo><mi>θ</mi><mo>=</mo><mi>±</mi><mi>m</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(\text{equivalence} \mid \theta = \pm m)</annotation></semantics></math>
+stay at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\alpha_i</annotation></semantics></math>,
+and are never re-estimated. At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mi>/</mi><mn>9</mn></mrow><annotation encoding="application/x-tex">\alpha/9</annotation></semantics></math>
+the uninflated
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>k</mi></msub><annotation encoding="application/x-tex">c_k</annotation></semantics></math>
+falls from 5.58 at day 90 to 2.87 at day 365.
 </p>
 <p><strong>Margins and futility.</strong> The margins form a fixed
-sequence: <span class="math inline">\(m = 0.10\)</span> is confirmatory,
-then <span class="math inline">\(m = 0.05\)</span> at the same looks.
-Futility is non-binding: from half of each arm’s horizon on, an arm
-closes when its conditional power falls below 10 %; if both close, the
-result is “inconclusive”.
+sequence:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">m = 0.10</annotation></semantics></math>
+is confirmatory, then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">m = 0.05</annotation></semantics></math>
+at the same looks. Futility is non-binding: from half of each arm’s
+horizon on, an arm closes when its conditional power falls below 10 %;
+if both close, the result is “inconclusive”.
 </p>
-<p><strong>Operating characteristics.</strong> Pooled, at <span
-class="math inline">\(\alpha/9\)</span>: DM rejects with probability
-1.00 if <span class="math inline">\(\theta = -0.20\)</span>, 0.80 if
-<span class="math inline">\(\theta = -0.10\)</span> and 0.004 if <span
-class="math inline">\(\theta = 0\)</span>, where equivalence at <span
-class="math inline">\(m = 0.10\)</span> is declared with probability
-0.98 (median 480 days). </p>
+<p><strong>Operating characteristics.</strong> Pooled, at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mi>/</mi><mn>9</mn></mrow><annotation encoding="application/x-tex">\alpha/9</annotation></semantics></math>:
+DM rejects with probability 1.00 if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mi>−</mi><mn>0.20</mn></mrow><annotation encoding="application/x-tex">\theta = -0.20</annotation></semantics></math>,
+0.80 if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mi>−</mi><mn>0.10</mn></mrow><annotation encoding="application/x-tex">\theta = -0.10</annotation></semantics></math>
+and 0.004 if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\theta = 0</annotation></semantics></math>,
+where equivalence at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">m = 0.10</annotation></semantics></math>
+is declared with probability 0.98 (median 480 days).
+</p>
 </section>
 <section id="secondary-hypotheses" class="level2" data-number="6.5">
 <h2 data-number="6.5"><span class="header-section-number">6.5</span>
 Secondary hypotheses</h2>
 <p><strong>H2 (fine-tuning).</strong> At 1h, <code>chronos-2-ft</code>
-beats <code>log-har-s</code>: one-sided DM at <span
-class="math inline">\(\alpha = 0.05\)</span> on the A5 holdout and on
-LV. </p>
+beats <code>log-har-s</code>: one-sided DM at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">\alpha = 0.05</annotation></semantics></math>
+on the A5 holdout and on LV.
+</p>
 <p><strong>H3 (contamination gap).</strong> The gap is a DiD of log
-QLIKE ratios, <span class="math display">\[
+QLIKE ratios,
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Δ</mi><mi>m</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mfrac><msub><mover><mi>L</mi><mo accent="true">‾</mo></mover><mi>m</mi></msub><msub><mover><mi>L</mi><mo accent="true">‾</mo></mover><mi>b</mi></msub></mfrac><msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">|</mo><mtext mathvariant="normal">clean</mtext></msub><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mfrac><msub><mover><mi>L</mi><mo accent="true">‾</mo></mover><mi>m</mi></msub><msub><mover><mi>L</mi><mo accent="true">‾</mo></mover><mi>b</mi></msub></mfrac><msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">|</mo><msub><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">T</mi></mrow><mi>m</mi></msub></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
 \Delta_m = \log\frac{\bar L_m}{\bar L_b}\Big|_{\text{clean}} -
 \log\frac{\bar L_m}{\bar L_b}\Big|_{\mathrm{BT}_m},
-\]</span> with clean = PR<span class="math inline">\(_m\)</span> and LV
-separately, at 1h and 1d. A positive value means the TSFM loses relative
-accuracy on clean data. The 95 % CI comes from a moving-block bootstrap
-of each sample. The placebo is the same DiD inside BT, comparing <span
-class="math inline">\([2021\text{-}01\text{-}01,
-2024\text{-}01\text{-}01)\)</span> with <span
-class="math inline">\([2024\text{-}01\text{-}01, r_m)\)</span>, and is
-expected to be near zero. The minimum detectable effect (MDE) is
+</annotation></semantics></math> with clean =
+PR<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi></mi><mi>m</mi></msub><annotation encoding="application/x-tex">_m</annotation></semantics></math>
+and LV separately, at 1h and 1d. A positive value means the TSFM loses
+relative accuracy on clean data. The 95 % CI comes from a moving-block
+bootstrap of each sample. The placebo is the same DiD inside BT,
+comparing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>2021</mn><mtext mathvariant="normal">-</mtext><mn>01</mn><mtext mathvariant="normal">-</mtext><mn>01</mn><mo>,</mo><mn>2024</mn><mtext mathvariant="normal">-</mtext><mn>01</mn><mtext mathvariant="normal">-</mtext><mn>01</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[2021\text{-}01\text{-}01, 2024\text{-}01\text{-}01)</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>2024</mn><mtext mathvariant="normal">-</mtext><mn>01</mn><mtext mathvariant="normal">-</mtext><mn>01</mn><mo>,</mo><msub><mi>r</mi><mi>m</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[2024\text{-}01\text{-}01, r_m)</annotation></semantics></math>,
+and is expected to be near zero. The minimum detectable effect (MDE) is
 reported. </p>
 <p><strong>H4 (stress).</strong> A window is a stress window <em>ex
 ante</em> if the benchmark’s forecast exceeds the 90th percentile of
@@ -918,11 +1020,13 @@ the DiD, TSFM minus benchmark, of log mean QLIKE in stress over normal
 windows, with the H3 bootstrap. Ex-post stress and weekend windows are
 descriptive.
 </p>
-<p><strong>Risk translation.</strong> The 1d value-at-risk is <span
-class="math inline">\(z\sqrt{F}\)</span> with <span
-class="math inline">\(z\)</span> from the normal and from a standardized
-Student <span class="math inline">\(t_5\)</span>, tested with Kupiec’s
-<span class="citation" data-cites="kupiec1995">(<a
+<p><strong>Risk translation.</strong> The 1d value-at-risk is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><msqrt><mi>F</mi></msqrt></mrow><annotation encoding="application/x-tex">z\sqrt{F}</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+from the normal and from a standardized Student
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mn>5</mn></msub><annotation encoding="application/x-tex">t_5</annotation></semantics></math>,
+tested with Kupiec’s <span class="citation" data-cites="kupiec1995">(<a
 href="#ref-kupiec1995" role="doc-biblioref">Kupiec 1995</a>)</span> and
 Christoffersen’s <span class="citation"
 data-cites="christoffersen1998">(<a href="#ref-christoffersen1998"
@@ -955,8 +1059,9 @@ data-number="7.1">
 seasonal benchmark (shortcut 1)</h2>
 <p>On the full 2021–2025 backtest (43,766 hourly windows per asset),
 dropping the hour-of-day dummies raises 1h QLIKE by 6.2–7.8 %, with DM
-<span class="math inline">\(p &lt; 0.001\)</span> on every asset, and
-seasonal Log-HAR is the best econometric model at 1h.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>0.001</mn></mrow><annotation encoding="application/x-tex">p &lt; 0.001</annotation></semantics></math>
+on every asset, and seasonal Log-HAR is the best econometric model at
+1h.
 To compare all TSFMs on the same hours, Table 2 uses the <em>common
 window</em>: from the latest release date (Moirai-2, 2025-11-04) to the
 live start, on the 1,331 hourly windows per asset where all five TSFMs
@@ -1048,19 +1153,23 @@ and TTM turn into losses (1.020–1.037); only Chronos-2 stays ahead
 </p>
 <p>The seasonal benchmark does not remove every win. On BTC and SOL, the
 four probabilistic TSFMs beat Log-HAR-S on average (0.759–0.918), their
-median loss difference is negative (<span
-class="math inline">\(-0.013\)</span> to <span
-class="math inline">\(-0.022\)</span>), and they lose less in 56–60 % of
-hours, so they are better both on average and on a typical hour. TTM is
-the exception: its median difference is positive (<span
-class="math inline">\(+0.014\)</span> to <span
-class="math inline">\(+0.026\)</span>) and it loses less in only 37–43 %
-of hours, while its mean ratio is below 1 on BTC and SOL. TTM is the
-only point forecaster, with a fixed variance correction; the other four
-derive the mean from a predictive distribution that adapts to the
-current state. Since QLIKE is minimised by the conditional mean, this is
-consistent with the distribution mattering, although our design cannot
-separate output type from architecture.
+median loss difference is negative
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.013</mn></mrow><annotation encoding="application/x-tex">-0.013</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.022</mn></mrow><annotation encoding="application/x-tex">-0.022</annotation></semantics></math>),
+and they lose less in 56–60 % of hours, so they are better both on
+average and on a typical hour. TTM is the exception: its median
+difference is positive
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.014</mn></mrow><annotation encoding="application/x-tex">+0.014</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.026</mn></mrow><annotation encoding="application/x-tex">+0.026</annotation></semantics></math>)
+and it loses less in only 37–43 % of hours, while its mean ratio is
+below 1 on BTC and SOL. TTM is the only point forecaster, with a fixed
+variance correction; the other four derive the mean from a predictive
+distribution that adapts to the current state. Since QLIKE is minimised
+by the conditional mean, this is consistent with the distribution
+mattering, although our design cannot separate output type from
+architecture.
 This window contains no event comparable to the crash of 2025-10-10
 (Section 7.2), so whether the advantage survives a tail event is a
 question for the live sample.</p>
@@ -1078,21 +1187,27 @@ data-number="7.2">
 <h2 data-number="7.2"><span class="header-section-number">7.2</span> One
 hour decides the ranking (shortcut 3)</h2>
 <p>On 2025-10-10, 21:00–22:00 UTC, during a crypto crash, the QLIKE
-difference between TimesFM 2.5 and Log-HAR-S on BTC was <span
-class="math inline">\(+271\)</span>, against about <span
-class="math inline">\(0.1\)</span> on a typical hour. The PR samples of
-TimesFM 2.5 (from 2025-10-01), TiRex (2025-05-26) and TTM (2024-10-08)
-contain this hour; those of Chronos-2 (2025-10-30) and Moirai-2
-(2025-11-04) do not. Table 3 shows what that one hour does.
+difference between TimesFM 2.5 and Log-HAR-S on BTC was
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>271</mn></mrow><annotation encoding="application/x-tex">+271</annotation></semantics></math>,
+against about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.1</mn><annotation encoding="application/x-tex">0.1</annotation></semantics></math>
+on a typical hour. The PR samples of TimesFM 2.5 (from 2025-10-01),
+TiRex (2025-05-26) and TTM (2024-10-08) contain this hour; those of
+Chronos-2 (2025-10-30) and Moirai-2 (2025-11-04) do not. Table 3 shows
+what that one hour does.
 </p>
 <div class="table-caption">
 <strong>Table 3.</strong> 1h QLIKE ratio against <code>log-har-s</code>
 on each model’s own PR sample, with all windows → without the single
-window with the largest <span class="math inline">\(|d_t|\)</span>. For
-the first three models that window is 2025-10-10 21:00 UTC on every
-asset, with <span class="math inline">\(d_t\)</span> between <span
-class="math inline">\(+85\)</span> and <span
-class="math inline">\(+274\)</span>.
+window with the largest
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>d</mi><mi>t</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">|d_t|</annotation></semantics></math>.
+For the first three models that window is 2025-10-10 21:00 UTC on every
+asset, with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>t</mi></msub><annotation encoding="application/x-tex">d_t</annotation></semantics></math>
+between
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>85</mn></mrow><annotation encoding="application/x-tex">+85</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>274</mn></mrow><annotation encoding="application/x-tex">+274</annotation></semantics></math>.
 </div>
 <div class="table-wrap">
 <table>
@@ -1147,22 +1262,24 @@ therefore decided by the choice of start date, and a convention as
 innocent as “start at the release date” picks the winner. The MCS shows
 the same split: on the Chronos-2 sample, Chronos-2 is the only model in
 the 90 % set on every asset at 1h, while on the TimesFM 2.5, TiRex and
-TTM samples, Log-HAR-S has MCS <span class="math inline">\(p =
-1\)</span> on every asset.
+TTM samples, Log-HAR-S has MCS
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p = 1</annotation></semantics></math>
+on every asset.
 </p>
-<p>The mechanism is that QLIKE grows linearly in <span
-class="math inline">\(\mathrm{RV}/F\)</span> when a forecast is far too
-low. The loss differential has excess kurtosis of 180–200 at 1h and
-80–90 at 1d on PR, and the top 1 % of windows carry 20–40 % of its
-absolute deviation. The same tails bias the DM test. Under an imposed
-null, the simulated rejection rate at a nominal <span
-class="math inline">\(\alpha/9 = 0.0056\)</span> is 0.074 after one week
-and 0.011 after a year at 1h, and 0.140 after 90 days at 1d (Table 4).
-The distortion goes almost entirely towards a spurious TSFM win, because
-samples that miss the rare windows in which a TSFM forecast fails badly
-favour the TSFM. Choosing a sample that excludes a tail event and
-testing too early are two forms of the same shortcut.
-</p>
+<p>The mechanism is that QLIKE grows linearly in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">V</mi></mrow><mi>/</mi><mi>F</mi></mrow><annotation encoding="application/x-tex">\mathrm{RV}/F</annotation></semantics></math>
+when a forecast is far too low. The loss differential has excess
+kurtosis of 180–200 at 1h and 80–90 at 1d on PR, and the top 1 % of
+windows carry 20–40 % of its absolute deviation. The same tails bias the
+DM test. Under an imposed null, the simulated rejection rate at a
+nominal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mi>/</mi><mn>9</mn><mo>=</mo><mn>0.0056</mn></mrow><annotation encoding="application/x-tex">\alpha/9 = 0.0056</annotation></semantics></math>
+is 0.074 after one week and 0.011 after a year at 1h, and 0.140 after 90
+days at 1d (Table 4). The distortion goes almost entirely towards a
+spurious TSFM win, because samples that miss the rare windows in which a
+TSFM forecast fails badly favour the TSFM. Choosing a sample that
+excludes a tail event and testing too early are two forms of the same
+shortcut. </p>
 <div class="table-caption">
 <strong>Table 4.</strong> Simulated null rejection rate of the DM test
 at nominal 0.0056 (pooled across assets).
@@ -1196,9 +1313,9 @@ at nominal 0.0056 (pooled across assets).
 </tbody>
 </table>
 </div>
-<p>Hence the calibrated factor <span
-class="math inline">\(\kappa\)</span> and the rule that no confirmatory
-statement is made before day 90.</p>
+<p>Hence the calibrated factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math>
+and the rule that no confirmatory statement is made before day 90.</p>
 </section>
 <section id="pre-registered-post-release-tests" class="level2"
 data-number="7.3">
@@ -1207,9 +1324,10 @@ Pre-registered post-release tests</h2>
 <p>Table 5 reports the pre-registered H1 tests on PR at 1h.</p>
 <div class="table-caption">
 <strong>Table 5.</strong> PR, 1h, against <code>log-har-s</code>: QLIKE
-ratio (Holm-adjusted DM <span class="math inline">\(p\)</span>). Holm
-runs over the nine per-asset hypotheses of the primary family and the
-six of the secondary family; pooled series are adjusted within their
+ratio (Holm-adjusted DM
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>).
+Holm runs over the nine per-asset hypotheses of the primary family and
+the six of the secondary family; pooled series are adjusted within their
 family. Each model on its own PR sample.
 </div>
 <div class="table-wrap">
@@ -1271,37 +1389,48 @@ family. Each model on its own PR sample.
 <p>After Holm, the TSFM beats the benchmark for Chronos-2 (exploratory)
 on BTC, SOL and pooled, and for Moirai-2 (confirmatory-secondary) on
 BTC. Every other 1h test is inconclusive, and no PR series at any
-horizon establishes equivalence: no TOST interval lies inside <span
-class="math inline">\(\pm 0.05\)</span>, nor even inside <span
-class="math inline">\(\pm 0.10\)</span>.
+horizon establishes equivalence: no TOST interval lies inside
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>0.05</mn></mrow><annotation encoding="application/x-tex">\pm 0.05</annotation></semantics></math>,
+nor even inside
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>0.10</mn></mrow><annotation encoding="application/x-tex">\pm 0.10</annotation></semantics></math>.
 </p>
 <p>At 1d, against Log-HAR, no TSFM win survives Holm. The smallest
-adjusted <span class="math inline">\(p\)</span> is TiRex on BTC (ratio
-0.796, <span class="math inline">\(p = 0.089\)</span>), and Chronos-2 on
-BTC has ratio 0.764 with raw <span class="math inline">\(p =
-0.039\)</span> and adjusted <span class="math inline">\(p =
-0.31\)</span>. TTM is significantly <em>worse</em> than Log-HAR at 1d on
-BTC (1.094, adjusted <span class="math inline">\(p &lt; 0.001\)</span>),
-SOL (1.142, <span class="math inline">\(p &lt; 0.001\)</span>) and
-pooled, with all five robustness tests agreeing. At 1w (54–110 windows,
-descriptive), every TSFM ratio is above 1 (1.020–1.204), and no test
-survives Holm.
+adjusted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+is TiRex on BTC (ratio 0.796,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.089</mn></mrow><annotation encoding="application/x-tex">p = 0.089</annotation></semantics></math>),
+and Chronos-2 on BTC has ratio 0.764 with raw
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.039</mn></mrow><annotation encoding="application/x-tex">p = 0.039</annotation></semantics></math>
+and adjusted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.31</mn></mrow><annotation encoding="application/x-tex">p = 0.31</annotation></semantics></math>.
+TTM is significantly <em>worse</em> than Log-HAR at 1d on BTC (1.094,
+adjusted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>0.001</mn></mrow><annotation encoding="application/x-tex">p &lt; 0.001</annotation></semantics></math>),
+SOL (1.142,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>0.001</mn></mrow><annotation encoding="application/x-tex">p &lt; 0.001</annotation></semantics></math>)
+and pooled, with all five robustness tests agreeing. At 1w (54–110
+windows, descriptive), every TSFM ratio is above 1 (1.020–1.204), and no
+test survives Holm.
 </p>
 <p><strong>Mean versus typical hour.</strong> The robustness set
 disagrees with the mean-based DM in a systematic way. For TimesFM 2.5
-and TiRex at 1h, DM is far from significant on every asset (<span
-class="math inline">\(p \ge 0.28\)</span>), while winsorized DM (<span
-class="math inline">\(p \le 0.002\)</span>) and the Wilcoxon test (<span
-class="math inline">\(p &lt; 10^{-9}\)</span>) reject; on the common
-window these models lose less in most hours, so the rank-based
-rejections point their way, and only the tail hour turns the mean
-against them. For TTM at 1h the disagreement goes the other way: DM is
-not significant, but Wilcoxon rejects with <span class="math inline">\(p
-&lt; 10^{-19}\)</span>, and TTM loses in most hours. At 1d, Wilcoxon
-rejects for TimesFM 2.5 (<span class="math inline">\(p \le 1.1 \times
-10^{-5}\)</span>) and Moirai-2 (<span class="math inline">\(p \le 7.2
-\times 10^{-4}\)</span>) on every asset while DM gives <span
-class="math inline">\(p \ge 0.35\)</span>.
+and TiRex at 1h, DM is far from significant on every asset
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≥</mo><mn>0.28</mn></mrow><annotation encoding="application/x-tex">p \ge 0.28</annotation></semantics></math>),
+while winsorized DM
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≤</mo><mn>0.002</mn></mrow><annotation encoding="application/x-tex">p \le 0.002</annotation></semantics></math>)
+and the Wilcoxon test
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>9</mn></mrow></msup></mrow><annotation encoding="application/x-tex">p &lt; 10^{-9}</annotation></semantics></math>)
+reject; on the common window these models lose less in most hours, so
+the rank-based rejections point their way, and only the tail hour turns
+the mean against them. For TTM at 1h the disagreement goes the other
+way: DM is not significant, but Wilcoxon rejects with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>19</mn></mrow></msup></mrow><annotation encoding="application/x-tex">p &lt; 10^{-19}</annotation></semantics></math>,
+and TTM loses in most hours. At 1d, Wilcoxon rejects for TimesFM 2.5
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≤</mo><mn>1.1</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">p \le 1.1 \times 10^{-5}</annotation></semantics></math>)
+and Moirai-2
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≤</mo><mn>7.2</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">p \le 7.2 \times 10^{-4}</annotation></semantics></math>)
+on every asset while DM gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≥</mo><mn>0.35</mn></mrow><annotation encoding="application/x-tex">p \ge 0.35</annotation></semantics></math>.
 </p>
 </section>
 <section id="the-contamination-gap-and-the-failed-placebo-shortcut-2"
@@ -1309,45 +1438,56 @@ class="level2" data-number="7.4">
 <h2 data-number="7.4"><span class="header-section-number">7.4</span> The
 contamination gap and the failed placebo (shortcut 2)</h2>
 <p>On BT, Chronos-2, TimesFM 2.5 and TiRex all significantly beat
-Log-HAR at 1d on BTC and ETH (ratios 0.808–0.866, Holm <span
-class="math inline">\(p \le 3 \times 10^{-4}\)</span>), and none does on
-SOL (0.961–0.977). At 1h, the BT pooled series of TimesFM 2.5, TiRex and
-TTM are even <em>equivalent</em> to the benchmark at <span
-class="math inline">\(m = 0.05\)</span>. A pure backtest study would
-report a TSFM win at 1d and a tie at 1h. On PR, neither survives
-(Section 7.3).
+Log-HAR at 1d on BTC and ETH (ratios 0.808–0.866, Holm
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≤</mo><mn>3</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">p \le 3 \times 10^{-4}</annotation></semantics></math>),
+and none does on SOL (0.961–0.977). At 1h, the BT pooled series of
+TimesFM 2.5, TiRex and TTM are even <em>equivalent</em> to the benchmark
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">m = 0.05</annotation></semantics></math>.
+A pure backtest study would report a TSFM win at 1d and a tie at 1h. On
+PR, neither survives (Section 7.3).
 </p>
 <p>The H3 DiD does not attribute this to contamination. At 1d, it lies
-between <span class="math inline">\(-0.085\)</span> and <span
-class="math inline">\(+0.108\)</span> for all five TSFMs and all three
-assets, and every 95 % interval covers zero. At 1h, no interval excludes
-zero on the positive side; the three that exclude zero are negative,
-i.e. the TSFM did <em>better</em> on clean data: Chronos-2 on BTC (<span
-class="math inline">\(-0.299\)</span>, <span
-class="math inline">\([-0.494, -0.128]\)</span>) and SOL (<span
-class="math inline">\(-0.186\)</span>, <span
-class="math inline">\([-0.347, -0.027]\)</span>), and Moirai-2 on BTC
-(<span class="math inline">\(-0.209\)</span>, <span
-class="math inline">\([-0.370, -0.049]\)</span>). The positive 1h point
-estimates belong to the models whose PR samples contain the crash hour
-(TimesFM 2.5 <span class="math inline">\(+0.152\)</span> to <span
-class="math inline">\(+0.239\)</span>, TiRex <span
-class="math inline">\(+0.066\)</span> to <span
-class="math inline">\(+0.167\)</span>), so shortcut 3 contaminates the
-contamination test itself.
+between
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.085</mn></mrow><annotation encoding="application/x-tex">-0.085</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.108</mn></mrow><annotation encoding="application/x-tex">+0.108</annotation></semantics></math>
+for all five TSFMs and all three assets, and every 95 % interval covers
+zero. At 1h, no interval excludes zero on the positive side; the three
+that exclude zero are negative, i.e. the TSFM did <em>better</em> on
+clean data: Chronos-2 on BTC
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.299</mn></mrow><annotation encoding="application/x-tex">-0.299</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>0.494</mn><mo>,</mo><mi>−</mi><mn>0.128</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-0.494, -0.128]</annotation></semantics></math>)
+and SOL
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.186</mn></mrow><annotation encoding="application/x-tex">-0.186</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>0.347</mn><mo>,</mo><mi>−</mi><mn>0.027</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-0.347, -0.027]</annotation></semantics></math>),
+and Moirai-2 on BTC
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.209</mn></mrow><annotation encoding="application/x-tex">-0.209</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>0.370</mn><mo>,</mo><mi>−</mi><mn>0.049</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-0.370, -0.049]</annotation></semantics></math>).
+The positive 1h point estimates belong to the models whose PR samples
+contain the crash hour (TimesFM 2.5
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.152</mn></mrow><annotation encoding="application/x-tex">+0.152</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.239</mn></mrow><annotation encoding="application/x-tex">+0.239</annotation></semantics></math>,
+TiRex
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.066</mn></mrow><annotation encoding="application/x-tex">+0.066</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.167</mn></mrow><annotation encoding="application/x-tex">+0.167</annotation></semantics></math>),
+so shortcut 3 contaminates the contamination test itself.
 </p>
 <p>The pre-registered placebo, which compares two periods inside BT,
 should be near zero. At 1d its 95 % interval excludes zero on 7 of 15
 series: all three assets for Chronos-2, and BTC and ETH for TimesFM 2.5
-and TiRex, with estimates from <span
-class="math inline">\(-0.160\)</span> to <span
-class="math inline">\(-0.259\)</span>. At 1h every placebo interval
-covers zero, but the MDE is 0.17–0.57, larger than most effects of
-interest. Relative performance drifts for reasons other than pretraining
-overlap, so a backtest-to-clean DiD cannot isolate contamination.
-Shortcut 2 shows up in <em>significance</em>, not measurably in
-<em>accuracy</em>; this is a limit of the design, not evidence that
-contamination is absent.
+and TiRex, with estimates from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.160</mn></mrow><annotation encoding="application/x-tex">-0.160</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.259</mn></mrow><annotation encoding="application/x-tex">-0.259</annotation></semantics></math>.
+At 1h every placebo interval covers zero, but the MDE is 0.17–0.57,
+larger than most effects of interest. Relative performance drifts for
+reasons other than pretraining overlap, so a backtest-to-clean DiD
+cannot isolate contamination. Shortcut 2 shows up in
+<em>significance</em>, not measurably in <em>accuracy</em>; this is a
+limit of the design, not evidence that contamination is absent.
 </p>
 </section>
 <section id="stress-and-risk-translation" class="level2"
@@ -1357,26 +1497,33 @@ Stress and risk translation</h2>
 <p><strong>H4.</strong> The ex-ante stress DiD does not show that
 econometric models hold up better in stress. Of 30 TSFM × asset ×
 horizon cells (1h and 1d), one interval excludes zero: Moirai-2 on BTC
-at 1h (<span class="math inline">\(+0.483\)</span>, <span
-class="math inline">\([0.066, 0.866]\)</span>). Point estimates are
-positive for Chronos-2 and Moirai-2 and negative for TimesFM 2.5 and
-TiRex at 1h, a split that follows the PR start dates of Table 3; stress
-windows number 47–188 at 1h and 12–52 at 1d.
+at 1h
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.483</mn></mrow><annotation encoding="application/x-tex">+0.483</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0.066</mn><mo>,</mo><mn>0.866</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0.066, 0.866]</annotation></semantics></math>).
+Point estimates are positive for Chronos-2 and Moirai-2 and negative for
+TimesFM 2.5 and TiRex at 1h, a split that follows the PR start dates of
+Table 3; stress windows number 47–188 at 1h and 12–52 at 1d.
 </p>
 <p><strong>VaR.</strong> For the 1d 99 % VaR on each model’s PR sample,
 the naive models under-cover under the normal quantile: <code>rw</code>
 violates in 2.7–3.3 % of days and <code>ewma</code> in 2.0–2.4 %, with
-Kupiec <span class="math inline">\(p \le 0.01\)</span> on every asset.
-ETH is miscalibrated for almost every model: 11 of 12 are rejected at 5
-% (violation rates 1.9–3.5 %), GARCH being the exception (<span
-class="math inline">\(p = 0.088\)</span>). With Student-<span
-class="math inline">\(t_5\)</span> quantiles most rejections disappear:
-<code>rw</code> is still rejected on BTC, and <code>rw</code>,
-<code>ewma</code>, TimesFM 2.5 and TiRex on ETH (<span
-class="math inline">\(p \le 0.043\)</span>); nothing is rejected on SOL.
-Christoffersen’s independence test never rejects (<span
-class="math inline">\(p \ge 0.25\)</span>). For VaR, the tail of the
-return distribution matters more than the choice of variance forecast.
+Kupiec
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≤</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">p \le 0.01</annotation></semantics></math>
+on every asset. ETH is miscalibrated for almost every model: 11 of 12
+are rejected at 5 % (violation rates 1.9–3.5 %), GARCH being the
+exception
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.088</mn></mrow><annotation encoding="application/x-tex">p = 0.088</annotation></semantics></math>).
+With
+Student-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mn>5</mn></msub><annotation encoding="application/x-tex">t_5</annotation></semantics></math>
+quantiles most rejections disappear: <code>rw</code> is still rejected
+on BTC, and <code>rw</code>, <code>ewma</code>, TimesFM 2.5 and TiRex on
+ETH
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≤</mo><mn>0.043</mn></mrow><annotation encoding="application/x-tex">p \le 0.043</annotation></semantics></math>);
+nothing is rejected on SOL. Christoffersen’s independence test never
+rejects
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≥</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">p \ge 0.25</annotation></semantics></math>).
+For VaR, the tail of the return distribution matters more than the
+choice of variance forecast.
 </p>
 </section>
 <section id="model-versus-market" class="level2" data-number="7.6">
@@ -1390,25 +1537,30 @@ the 1h sample keeps every 7th window. We report the QLIKE ratio, the
 share of windows in which implied variance exceeds realized variance
 (VRP &gt; 0), a Mincer–Zarnowitz regression <span class="citation"
 data-cites="mincer1969">(<a href="#ref-mincer1969"
-role="doc-biblioref">Mincer and Zarnowitz 1969</a>)</span> <span
-class="math inline">\(\log \mathrm{RV} = a + b \log F\)</span>, and a
-forecast-encompassing regression <span class="citation"
+role="doc-biblioref">Mincer and Zarnowitz 1969</a>)</span>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">V</mi></mrow><mo>=</mo><mi>a</mi><mo>+</mo><mi>b</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">\log \mathrm{RV} = a + b \log F</annotation></semantics></math>,
+and a forecast-encompassing regression <span class="citation"
 data-cites="chong1986">(<a href="#ref-chong1986"
-role="doc-biblioref">Chong and Hendry 1986</a>)</span> <span
-class="math inline">\(\log \mathrm{RV} = a + b_1 \log F_{\mathrm{dvol}}
-+ b_2 \log F_{\mathrm{bench}}\)</span>, both with HAC standard errors.
+role="doc-biblioref">Chong and Hendry 1986</a>)</span>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">V</mi></mrow><mo>=</mo><mi>a</mi><mo>+</mo><msub><mi>b</mi><mn>1</mn></msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>F</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>F</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\log \mathrm{RV} = a + b_1 \log F_{\mathrm{dvol}} + b_2 \log F_{\mathrm{bench}}</annotation></semantics></math>,
+both with HAC standard errors.
 </p>
 <div class="table-caption">
 <strong>Table 6.</strong> Deribit implied volatility against the
 econometric benchmark (descriptive). QLIKE ratio = mean QLIKE of
-<code>dvol</code> / benchmark; MZ <span
-class="math inline">\(R^2\)</span> of <code>dvol</code>, with the
-benchmark’s in parentheses; encompassing coefficients <span
-class="math inline">\(b_1\)</span> (<code>dvol</code>, with HAC <span
-class="math inline">\(p\)</span>-value) and <span
-class="math inline">\(b_2\)</span> (benchmark). Every <span
-class="math inline">\(b_2\)</span> has <span class="math inline">\(p
-&lt; 2 \times 10^{-5}\)</span>.
+<code>dvol</code> / benchmark; MZ
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>
+of <code>dvol</code>, with the benchmark’s in parentheses; encompassing
+coefficients
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mn>1</mn></msub><annotation encoding="application/x-tex">b_1</annotation></semantics></math>
+(<code>dvol</code>, with HAC
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-value)
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mn>2</mn></msub><annotation encoding="application/x-tex">b_2</annotation></semantics></math>
+(benchmark). Every
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mn>2</mn></msub><annotation encoding="application/x-tex">b_2</annotation></semantics></math>
+has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>2</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">p &lt; 2 \times 10^{-5}</annotation></semantics></math>.
 </div>
 <div class="table-wrap">
 <table>
@@ -1416,18 +1568,20 @@ class="math inline">\(b_2\)</span> has <span class="math inline">\(p
 <tr>
 <th>Horizon</th>
 <th>Asset</th>
-<th style="text-align: right;"><span
-class="math inline">\(n\)</span></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></th>
 <th style="text-align: right;">QLIKE ratio</th>
 <th style="text-align: right;">VRP &gt; 0</th>
-<th style="text-align: right;">MZ <span
-class="math inline">\(b\)</span></th>
-<th style="text-align: right;">MZ <span
-class="math inline">\(R^2\)</span> (bench)</th>
-<th style="text-align: right;"><span class="math inline">\(b_1\)</span>
-(<span class="math inline">\(p\)</span>)</th>
-<th style="text-align: right;"><span
-class="math inline">\(b_2\)</span></th>
+<th style="text-align: right;">MZ
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></th>
+<th style="text-align: right;">MZ
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>
+(bench)</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mn>1</mn></msub><annotation encoding="application/x-tex">b_1</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>)</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mn>2</mn></msub><annotation encoding="application/x-tex">b_2</annotation></semantics></math></th>
 </tr>
 </thead>
 <tbody>
@@ -1506,15 +1660,19 @@ variance in 74–81 % of windows. This is what a volatility risk premium
 implies: option prices compensate sellers for variance risk, so implied
 variance is an upward-biased forecast of realized variance, and QLIKE
 charges for the bias. It also explains less of log RV than the benchmark
-(<span class="math inline">\(R^2\)</span> 0.28–0.46 against 0.50–0.60),
-although the gap narrows with the horizon. Yet implied variance is not
-redundant. In the encompassing regression the benchmark keeps most of
-the weight (<span class="math inline">\(b_2\)</span> from 0.66 to 0.99),
-but <code>dvol</code> adds information at 1d on both assets (<span
-class="math inline">\(b_1\)</span> of 0.27 on BTC and 0.24 on ETH, <span
-class="math inline">\(p &lt; 10^{-6}\)</span>). At 1h its weight is
-small (0.05–0.09) despite 7,106 windows, and at 1w it is of the same
-size as at 1d but only marginal (<span class="math inline">\(p\)</span>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>
+0.28–0.46 against 0.50–0.60), although the gap narrows with the horizon.
+Yet implied variance is not redundant. In the encompassing regression
+the benchmark keeps most of the weight
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mn>2</mn></msub><annotation encoding="application/x-tex">b_2</annotation></semantics></math>
+from 0.66 to 0.99), but <code>dvol</code> adds information at 1d on both
+assets
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mn>1</mn></msub><annotation encoding="application/x-tex">b_1</annotation></semantics></math>
+of 0.27 on BTC and 0.24 on ETH,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup></mrow><annotation encoding="application/x-tex">p &lt; 10^{-6}</annotation></semantics></math>).
+At 1h its weight is small (0.05–0.09) despite 7,106 windows, and at 1w
+it is of the same size as at 1d but only marginal
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
 from 0.037 to 0.062, with 291 windows). The market forecast is the wrong
 level but carries forward-looking information that past realized
 variance does not, mostly at the daily horizon; a benchmark that ignores
@@ -1581,15 +1739,16 @@ which favours small checkpoints (Moirai-2 runs in its small version) and
 rules out ensembles. All data come from one venue, and BTC, ETH and SOL
 are highly correlated, so Holm, valid under dependence, is conservative.
 The 0.05 equivalence margin needs about four years at any horizon. The
-power study used the pre-freeze Chronos-2 series (<span
-class="math inline">\(\hat\theta = +0.031\)</span> at 1h), while the
-frozen-code pooled 1h ratio of 0.830 corresponds to <span
-class="math inline">\(\hat\theta \approx -0.19\)</span>, and live tails
-may be heavier than those of one PR year. Amendment A4 was adopted after
-three 1h windows had closed and the provisional score of the first had
-been displayed once; its design used pre-live data only. Finally, since
-the DiD does not isolate contamination, a staggered event study across
-release dates is planned, but it is not pre-registered.
+power study used the pre-freeze Chronos-2 series
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>θ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>+</mi><mn>0.031</mn></mrow><annotation encoding="application/x-tex">\hat\theta = +0.031</annotation></semantics></math>
+at 1h), while the frozen-code pooled 1h ratio of 0.830 corresponds to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>θ</mi><mo accent="true">̂</mo></mover><mo>≈</mo><mi>−</mi><mn>0.19</mn></mrow><annotation encoding="application/x-tex">\hat\theta \approx -0.19</annotation></semantics></math>,
+and live tails may be heavier than those of one PR year. Amendment A4
+was adopted after three 1h windows had closed and the provisional score
+of the first had been displayed once; its design used pre-live data
+only. Finally, since the DiD does not isolate contamination, a staggered
+event study across release dates is planned, but it is not
+pre-registered.
 </p>
 </section>
 <section id="reproducibility" class="level1" data-number="9">
@@ -1913,8 +2072,9 @@ heavy tails, 0.05 alone is unreachable within two years</td>
 <tr>
 <td>A5</td>
 <td>H2 recipe frozen: <code>chronos-2-ft</code>, LoRA, learning rate
-<span class="math inline">\(10^{-5}\)</span>, 1,000 steps, batch 64,
-trained on 2020–2025; holdout 2026-01-01 to 2026-11-28</td>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup><annotation encoding="application/x-tex">10^{-5}</annotation></semantics></math>,
+1,000 steps, batch 64, trained on 2020–2025; holdout 2026-01-01 to
+2026-11-28</td>
 <td>Makes H2 testable without hyperparameter search on test data</td>
 </tr>
 <tr>
@@ -1938,22 +2098,23 @@ the chain if it breaks. No forecast window was lost</td>
 <p>The design of Section 6.3 rests on this table.</p>
 <div class="table-caption">
 <strong>Table 7.</strong> Days needed for 80 % power (pooled across
-assets, <span class="math inline">\(\alpha/9\)</span>, <span
-class="math inline">\(\theta = 0\)</span> for equivalence).
-</div>
+assets,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mi>/</mi><mn>9</mn></mrow><annotation encoding="application/x-tex">\alpha/9</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\theta = 0</annotation></semantics></math>
+for equivalence). </div>
 <div class="table-wrap">
 <table>
 <thead>
 <tr>
 <th>Horizon</th>
-<th style="text-align: right;">DM, <span
-class="math inline">\(\lvert\theta\rvert = 0.10\)</span></th>
-<th style="text-align: right;">DM, <span
-class="math inline">\(\lvert\theta\rvert = 0.20\)</span></th>
-<th style="text-align: right;">Equivalence, <span
-class="math inline">\(m = 0.05\)</span></th>
-<th style="text-align: right;">Equivalence, <span
-class="math inline">\(m = 0.10\)</span></th>
+<th style="text-align: right;">DM,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>θ</mi><mo stretchy="false" form="postfix">|</mo><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">\lvert\theta\rvert = 0.10</annotation></semantics></math></th>
+<th style="text-align: right;">DM,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>θ</mi><mo stretchy="false" form="postfix">|</mo><mo>=</mo><mn>0.20</mn></mrow><annotation encoding="application/x-tex">\lvert\theta\rvert = 0.20</annotation></semantics></math></th>
+<th style="text-align: right;">Equivalence,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">m = 0.05</annotation></semantics></math></th>
+<th style="text-align: right;">Equivalence,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">m = 0.10</annotation></semantics></math></th>
 </tr>
 </thead>
 <tbody>
