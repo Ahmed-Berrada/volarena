@@ -19,6 +19,9 @@ crypto price distributions). VolArena is narrower: realized volatility of crypto
 1h, 1d and 1w, QLIKE against properly specified econometric benchmarks (seasonal HAR at 1h),
 and third-party timestamps on every forecast.
 
+> **Status: code and protocol frozen, live test running.** The first look at the live results is on 27 February 2027, and
+> monthly after that. The backtest results below are final. The project closes with the live verdict.
+
 ## What the backtest found
 
 **Thesis.** Three evaluation shortcuts can manufacture a foundation-model win in volatility
