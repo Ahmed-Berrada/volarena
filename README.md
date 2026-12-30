@@ -203,4 +203,4 @@ data is redistributed ([PROTOCOL.md § 9](docs/PROTOCOL.md#9-data-terms)).
 
 ## License
 
-MIT for the code. The forecasts and scores are CC BY 4.0.
+Code: © 2026 Ahmed Berrada. All rights reserved. The forecasts and scores are CC BY 4.0.
