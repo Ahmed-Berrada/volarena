@@ -245,7 +245,8 @@ frozen protocol**. PROTOCOL.md and PREREGISTRATION.md describe the implementatio
 1. Analysis as early as the data allow, no fixed calendar date and no separate interim:
    replaced by the group-sequential plan of [POWER.md](POWER.md) (amendment A4). The
    2027-02-14 and 2027-12-01 dates above are superseded.
-2. Defaults accepted: publish only derived DVOL forecasts. These choices stand: TOST bootstrap 2,000 replications, placebo split 2024-01-01, MDE scaling.
+2. Defaults accepted: publish only derived DVOL forecasts. These
+   choices stand: TOST bootstrap 2,000 replications, placebo split 2024-01-01, MDE scaling.
 3. The project iterates towards a product. There is no end date.
 
 ## 9. Status (2026-11-30)
