@@ -1005,7 +1005,7 @@ def _footer(now: pd.Timestamp) -> str:
         f"<a href='{BLOB}/docs/PROTOCOL.md'>Protocol</a> · "
         f"<a href='{BLOB}/docs/PREREGISTRATION.md'>Pre-registration</a> · "
         f"<a href='{BLOB}/docs/DATA_API.md'>Data API</a></p>"
-        "<p>Code under the MIT licence; forecasts and scores under CC BY 4.0. Headings set in "
+        "<p>Code © 2026 Ahmed Berrada, all rights reserved; forecasts and scores under CC BY 4.0. Headings set in "
         "Source Serif 4 (SIL Open Font License). TiRex is built with technology from NXAI. "
         "This site sets no cookies and loads nothing from third parties.</p></footer>"
     )

@@ -55,7 +55,7 @@ assets.
 - **Power study**: [docs/POWER.md](docs/POWER.md): why the confirmatory horizon is 1h
 - **Architecture and operations**: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - **Data API**: [docs/DATA_API.md](docs/DATA_API.md)
-- History: [preliminary results](docs/results-preliminary.md) and the [study plan review](docs/plan-review.fr.md) (in French), both superseded
+- History: [preliminary results](docs/results-preliminary.md), superseded
 
 ## How it works
 

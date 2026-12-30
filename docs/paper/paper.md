@@ -740,7 +740,7 @@ release dates is planned, but it is not pre-registered.
 
 # Reproducibility
 
-Code (MIT) is on `main` of `github.com/Ahmed-Berrada/volarena` at tag `protocol-v1.0`;
+Code (all rights reserved) is on `main` of `github.com/Ahmed-Berrada/volarena` at tag `protocol-v1.0`;
 forecasts, scores, ledger and proofs (CC BY 4.0) are static files on the branch `live`.
 <!-- source: README.md; docs/DATA_API.md -->
 

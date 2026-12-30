@@ -5,7 +5,7 @@ the hourly target from 1-minute returns (60 per hour, sum of squares), re-scores
 frozen backtest forecasts against it, and reports the common-window QLIKE ratios at 1h and
 1d next to the primary ones. No forecast is recomputed.
 
-    VOLARENA_RAW_DIR=/srv/backups/volarena/raw uv run python scripts/rv1_robustness.py
+    VOLARENA_RAW_DIR=~/.cache/volarena/raw uv run python scripts/rv1_robustness.py
 """
 
 from __future__ import annotations
